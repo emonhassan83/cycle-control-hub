@@ -1,138 +1,71 @@
-# Medico - Database Schema & Seeding Guide
+# Database & Seeding
 
-This guide details the PostgreSQL database schema, Prisma migrations, and database seeding strategy for **Medico**.
+CycleHub stores data in **MongoDB Atlas** through Mongoose 9. Atlas runs as a replica set, which the API needs for transactions (bookings, stock, webhooks).
 
----
+## Databases
 
-## 1. Schema Overview
+| Database | Purpose | Rules |
+| :--- | :--- | :--- |
+| `cyclehub` (`MONGODB_DB`) | All CycleHub collections | The only database the API, seed and migration scripts write to |
+| Legacy bicycle database (the name inside `DATABASE_URL`) | Old Cycle Control Hub data | Never written. Only read by `npm run migrate:users` |
 
-Medico uses **Prisma ORM** with PostgreSQL. The schema is organized into logical domains:
+`DATABASE_URL` is the Atlas connection string; `MONGODB_DB` selects the database. Schemas and indexes are defined only in `server/src/database/schemas/*.schema.ts`, and registered in `server/src/database/models.ts`. See `docs/plan.md` section 4 for the data model.
 
-1. **User & Identity**: `User`, `Admin`, `Doctor`, `Receptionist`, `Patient`.
-2. **Clinical Specializations**: `Specialties`, `DoctorSpecialties`.
-3. **Availability & Scheduling**: `Schedule`, `DoctorSchedules`.
-4. **Appointments & Clinical Workflow**: `Appointment`, `Prescription`, `Review`.
-5. **Billing & Transactions**: `Payment`.
+## Seeding (`npm run seed`)
 
----
-
-## 2. Running Migrations
-
-### Apply Migrations Locally:
-```bash
-cd server
-
-# Create and apply new migrations based on schema.prisma changes
-npx prisma migrate dev --name <migration-name>
-
-# Regenerate Prisma Client
-npx prisma generate
-```
-
-### Apply Migrations in Production:
-```bash
-npx prisma migrate deploy
-```
-
-### Reset Database (Development Only):
-```bash
-npx prisma migrate reset
-```
-
----
-
-## 3. Database Seeding
-
-The seeding script populates initial data:
-- Super Admin account with default credentials.
-- Clinical specialties (Cardiology, Neurology, Pediatrics, Orthopedics, Dermatology, etc.).
-- Sample Doctors, Receptionists, and Patients.
-
-### Execute Seeding:
-```bash
-cd server
-npm run seed
-```
-
-### Seed Script Structure (`server/prisma/seed.ts`):
-```typescript
-import { PrismaClient, UserRole, UserStatus, Gender } from '@prisma/client';
-import bcrypt from 'bcrypt';
-
-const prisma = new PrismaClient();
-
-async function main() {
-  const hashedPassword = await bcrypt.hash('Admin@1234', 12);
-
-  // 1. Seed Super Admin
-  const adminEmail = 'admin@medico.com';
-  const existingAdmin = await prisma.user.findUnique({
-    where: { email: adminEmail }
-  });
-
-  if (!existingAdmin) {
-    await prisma.$transaction(async (tx) => {
-      const user = await tx.user.create({
-        data: {
-          email: adminEmail,
-          password: hashedPassword,
-          role: UserRole.ADMIN,
-          needPasswordChange: false,
-          status: UserStatus.ACTIVE,
-        }
-      });
-
-      await tx.admin.create({
-        data: {
-          email: user.email,
-          firstName: 'Super',
-          lastName: 'Admin',
-          contactNumber: '+8801700000000',
-        }
-      });
-    });
-    console.log('Seeded default Admin: admin@medico.com');
-  }
-
-  // 2. Seed Medical Specialties
-  const specialties = [
-    { title: 'Cardiology', icon: 'https://cdn-icons-png.flaticon.com/512/822/822143.png' },
-    { title: 'Neurology', icon: 'https://cdn-icons-png.flaticon.com/512/3209/3209072.png' },
-    { title: 'Orthopedics', icon: 'https://cdn-icons-png.flaticon.com/512/2864/2864402.png' },
-    { title: 'Pediatrics', icon: 'https://cdn-icons-png.flaticon.com/512/3063/3063822.png' },
-    { title: 'Dermatology', icon: 'https://cdn-icons-png.flaticon.com/512/4882/4882672.png' },
-  ];
-
-  for (const item of specialties) {
-    const exists = await prisma.specialties.findFirst({
-      where: { title: item.title }
-    });
-    if (!exists) {
-      await prisma.specialties.create({ data: item });
-    }
-  }
-
-  console.log('Database seeding completed successfully!');
-}
-
-main()
-  .catch((e) => {
-    console.error(e);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
-```
-
----
-
-## 4. Prisma Studio
-
-To inspect and manage database records interactively through a web UI:
+Run from `server/`:
 
 ```bash
-cd server
-npx prisma studio
+npm run seed              # loads demo data; refuses if the database already has collections
+npm run seed -- --reset   # drops the whole MONGODB_DB database first, then seeds
 ```
-Access Prisma Studio at `http://localhost:5555`.
+
+Safety rules built into `server/scripts/seed.ts`:
+
+- It writes only to `MONGODB_DB`, and refuses if that name equals the legacy database named in `DATABASE_URL` (or `cycle-control-manager`).
+- It refuses to run with `NODE_ENV=production` unless `--allow-production` is passed. Do not do that without owner approval.
+- It refuses a non-empty database unless `--reset` is given. **`--reset` drops the entire database.** Check `MONGODB_DB` first.
+- After inserting, it runs `syncIndexes()` so all indexes (unique, TTL, compound) exist.
+
+### What is seeded
+
+Data comes from `server/scripts/fixtures/demo-data.json` (exported once from the Phase 1 client mocks; amounts converted to cents, dates shifted so "today" matches the day you seed) and is loaded by `server/scripts/seed-data.ts`. It creates:
+
+- Two operating organizations (with branches, fleet, rental rates, parts with fitment, stock, orders, bookings, work orders) and three more in the approval queue.
+- Users for every role, the catalog (makes, models, categories, brands), plans, coupons and reviews.
+
+### Demo accounts (development only)
+
+All seeded users share the password `Password123`. **Never use these accounts or this password outside local or demo environments.**
+
+| Account | Role |
+| :--- | :--- |
+| `admin@cyclehub.example` | super admin |
+| `owner@ironhorizon.example` | business owner |
+| `riley@ironhorizon.example` | staff |
+| `sam@ironhorizon.example` | mechanic |
+| `jordan@example.com` | customer |
+
+## Legacy user migration (`npm run migrate:users`)
+
+Copies accounts from the legacy `users` collection into `cyclehub`. Nothing else from the legacy database is migrated (bicycle collections stay untouched, decision Q2).
+
+```bash
+npm run migrate:users             # DRY RUN (default): prints what would happen, writes nothing
+npm run migrate:users -- --apply  # performs the copy
+```
+
+- Roles: `admin` becomes `super_admin`, `seller` becomes `business_owner` plus a `pending` organization (no branch yet; the owner adds branches during onboarding), `buyer` becomes `customer`.
+- bcrypt hashes are kept, so users keep their passwords. Soft-deleted legacy users are skipped. Users already migrated (same `legacyId`) or whose email already exists are skipped, so re-running is safe.
+- The legacy database is only read. Target and legacy database names must differ.
+- **Do not run `--apply` without owner approval** (plan task 2.16). The dry run reported 6 users (3 sellers) at the time of writing.
+
+## Indexes
+
+- Mongoose `autoIndex` is **on** in development and test, **off** when `NODE_ENV=production` (so serverless cold starts do not build indexes).
+- `npm run seed` runs `syncIndexes()`. For a database that already has data (for example production), run `npm run db:indexes`, which only creates/updates indexes; see `docs/DEPLOYMENT.md`.
+- Indexes that matter for correctness, not just speed: `UnitDayLock` unique `(unit, day)` (double-booking guard) and its TTL on `expiresAt` (unpaid holds), `WebhookEvent` unique `(provider, eventId)` (webhook idempotency), unique user email, `Counter`-based references, refresh and auth-token TTLs. Without them the guarantees in `server/README.md` do not hold.
+
+## Resetting a local database
+
+Use `npm run seed -- --reset` against a **personal development database** only. Tests never touch Atlas; they use an in-memory database (see `docs/TESTING_WORKFLOW.md`).

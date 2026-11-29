@@ -15,14 +15,15 @@ node_modules/
 # ------------------------------------------------------------------------------
 # Environment Variables & Sensitive Credentials
 # ------------------------------------------------------------------------------
-.env
 .env*.local
 .env.development.local
 .env.test.local
 .env.production.local
 *.env
 client/.env*
+!client/.env.example
 server/.env*
+!server/.env.example
 __CREDENTIAL_INFO.txt
 __CREDENTIAL_INFO
 _credential*.txt
@@ -78,7 +79,6 @@ Thumbs.db
 # IDE & Editor Configurations
 # ------------------------------------------------------------------------------
 .idea/
-.vscode/
 *.sublime-project
 *.sublime-workspace
 *.suo
@@ -104,3 +104,4 @@ api.js
 temp_*.bat
 temp_*.sh
 
+config.bat

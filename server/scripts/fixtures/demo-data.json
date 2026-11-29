@@ -1,0 +1,5292 @@
+{
+ "organizations": [
+  {
+   "id": "org_iron",
+   "name": "Iron Horizon Moto Co.",
+   "slug": "iron-horizon",
+   "status": "approved",
+   "plan": "pro",
+   "ownerName": "Dana Whitaker",
+   "email": "owner@ironhorizon.example",
+   "branchCount": 3,
+   "fleetSize": 46,
+   "joinedAt": "2025-03-14",
+   "monthlyGmv": 184300,
+   "commissionRate": 0.08,
+   "stripeConnect": "active"
+  },
+  {
+   "id": "org_ridge",
+   "name": "Blue Ridge Rides",
+   "slug": "blue-ridge-rides",
+   "status": "approved",
+   "plan": "starter",
+   "ownerName": "Marcus Bell",
+   "email": "hello@blueridgerides.example",
+   "branchCount": 2,
+   "fleetSize": 18,
+   "joinedAt": "2025-08-02",
+   "monthlyGmv": 61750,
+   "commissionRate": 0.1,
+   "stripeConnect": "active"
+  },
+  {
+   "id": "org_mesa",
+   "name": "Mesa Moto Garage",
+   "slug": "mesa-moto-garage",
+   "status": "pending",
+   "plan": "starter",
+   "ownerName": "Lucia Ortega",
+   "email": "lucia@mesamoto.example",
+   "branchCount": 1,
+   "fleetSize": 7,
+   "joinedAt": "2026-11-21",
+   "monthlyGmv": 0,
+   "commissionRate": 0.1,
+   "stripeConnect": "pending"
+  },
+  {
+   "id": "org_tidal",
+   "name": "Tidewater Cycle Works",
+   "slug": "tidewater-cycle-works",
+   "status": "pending",
+   "plan": "pro",
+   "ownerName": "Ben Okafor",
+   "email": "ben@tidewater.example",
+   "branchCount": 2,
+   "fleetSize": 12,
+   "joinedAt": "2026-11-25",
+   "monthlyGmv": 0,
+   "commissionRate": 0.08,
+   "stripeConnect": "not_started"
+  },
+  {
+   "id": "org_north",
+   "name": "Northline Motorsports",
+   "slug": "northline-motorsports",
+   "status": "suspended",
+   "plan": "starter",
+   "ownerName": "Erik Lund",
+   "email": "erik@northline.example",
+   "branchCount": 1,
+   "fleetSize": 5,
+   "joinedAt": "2025-11-09",
+   "monthlyGmv": 3200,
+   "commissionRate": 0.1,
+   "stripeConnect": "restricted"
+  }
+ ],
+ "branches": [
+  {
+   "id": "br_den",
+   "organizationId": "org_iron",
+   "slug": "denver",
+   "name": "Denver Basecamp",
+   "city": "Denver",
+   "state": "CO",
+   "address": "2150 Blake St, Denver, CO 80205",
+   "phone": "(303) 555-0142",
+   "hours": "Mon–Sun · 8:00–18:00",
+   "region": "Rocky Mountains",
+   "blurb": "Gateway to Independence Pass, Trail Ridge Road and the Million Dollar Highway.",
+   "media": "scene-mountains"
+  },
+  {
+   "id": "br_las",
+   "organizationId": "org_iron",
+   "slug": "las-vegas",
+   "name": "Las Vegas Desert Hub",
+   "city": "Las Vegas",
+   "state": "NV",
+   "address": "4820 S Valley View Blvd, Las Vegas, NV 89118",
+   "phone": "(702) 555-0188",
+   "hours": "Mon–Sun · 7:00–19:00",
+   "region": "Desert Southwest",
+   "blurb": "Red rock, open desert and canyon country within a day's ride.",
+   "media": "scene-desert"
+  },
+  {
+   "id": "br_lax",
+   "organizationId": "org_iron",
+   "slug": "los-angeles",
+   "name": "Los Angeles Coast",
+   "city": "Los Angeles",
+   "state": "CA",
+   "address": "1301 W Olympic Blvd, Los Angeles, CA 90015",
+   "phone": "(213) 555-0117",
+   "hours": "Mon–Sun · 8:00–18:00",
+   "region": "Pacific Coast",
+   "blurb": "Start the Pacific Coast Highway, the Angeles Crest or a run to Big Sur.",
+   "media": "scene-coast"
+  },
+  {
+   "id": "br_ash",
+   "organizationId": "org_ridge",
+   "slug": "asheville",
+   "name": "Asheville Ridge Station",
+   "city": "Asheville",
+   "state": "NC",
+   "address": "88 Riverside Dr, Asheville, NC 28801",
+   "phone": "(828) 555-0163",
+   "hours": "Tue–Sun · 8:30–17:30",
+   "region": "Blue Ridge",
+   "blurb": "Minutes from the Blue Ridge Parkway and the Tail of the Dragon.",
+   "media": "scene-forest"
+  },
+  {
+   "id": "br_mia",
+   "organizationId": "org_ridge",
+   "slug": "miami",
+   "name": "Miami Bayfront",
+   "city": "Miami",
+   "state": "FL",
+   "address": "601 Biscayne Blvd, Miami, FL 33132",
+   "phone": "(305) 555-0129",
+   "hours": "Mon–Sun · 8:00–19:00",
+   "region": "Florida Keys",
+   "blurb": "Island-hop the Overseas Highway all the way to Key West.",
+   "media": "scene-keys"
+  }
+ ],
+ "motorcycles": [
+  {
+   "id": "m_r1300gs",
+   "slug": "bmw-r-1300-gs-2025",
+   "make": "BMW",
+   "model": "R 1300 GS",
+   "year": 2025,
+   "category": "adventure",
+   "tagline": "The benchmark adventure tourer.",
+   "description": "A boxer-twin all-rounder that is equally composed on mountain passes, gravel roads and long interstate days. Electronic suspension and a full rider-aid suite make it the easy choice for multi-day trips.",
+   "highlights": [
+    "Adaptive ride height",
+    "Heated grips & seat",
+    "Hard luggage ready",
+    "Riding modes Pro"
+   ],
+   "specs": {
+    "engine": "1,300 cc boxer twin",
+    "displacementCc": 1300,
+    "powerHp": 145,
+    "torqueNm": 149,
+    "wetWeightKg": 237,
+    "seatHeightMm": 850,
+    "fuelCapacityL": 19,
+    "transmission": "6-speed, quickshifter",
+    "abs": true,
+    "cruiseControl": true,
+    "riderModes": 4
+   },
+   "color": "Racing Blue",
+   "media": "bike-adventure-blue"
+  },
+  {
+   "id": "m_multi_v4s",
+   "slug": "ducati-multistrada-v4-s-2025",
+   "make": "Ducati",
+   "model": "Multistrada V4 S",
+   "year": 2025,
+   "category": "adventure",
+   "tagline": "Sport-bike pace, touring comfort.",
+   "description": "A V4 adventure-sport machine with radar-assisted cruise and semi-active suspension. Built for riders who want to cover distance quickly without giving up comfort.",
+   "highlights": [
+    "Adaptive cruise (radar)",
+    "Skyhook suspension",
+    "Cornering lights",
+    "Hands-free ignition"
+   ],
+   "specs": {
+    "engine": "1,158 cc V4",
+    "displacementCc": 1158,
+    "powerHp": 170,
+    "torqueNm": 124,
+    "wetWeightKg": 243,
+    "seatHeightMm": 840,
+    "fuelCapacityL": 22,
+    "transmission": "6-speed, quickshifter",
+    "abs": true,
+    "cruiseControl": true,
+    "riderModes": 4
+   },
+   "color": "Ducati Red",
+   "media": "bike-adventure-red"
+  },
+  {
+   "id": "m_tiger900",
+   "slug": "triumph-tiger-900-rally-pro-2025",
+   "make": "Triumph",
+   "model": "Tiger 900 Rally Pro",
+   "year": 2025,
+   "category": "adventure",
+   "tagline": "Off-road capable, road refined.",
+   "description": "Long-travel suspension and a characterful triple make this the pick for riders heading off the pavement. Comfortable enough for a week on the road.",
+   "highlights": [
+    "21-inch front wheel",
+    "Off-Road Pro mode",
+    "Tyre pressure monitoring",
+    "Heated grips"
+   ],
+   "specs": {
+    "engine": "888 cc inline triple",
+    "displacementCc": 888,
+    "powerHp": 107,
+    "torqueNm": 90,
+    "wetWeightKg": 228,
+    "seatHeightMm": 860,
+    "fuelCapacityL": 20,
+    "transmission": "6-speed, quickshifter",
+    "abs": true,
+    "cruiseControl": true,
+    "riderModes": 6
+   },
+   "color": "Sapphire Black",
+   "media": "bike-adventure-graphite"
+  },
+  {
+   "id": "m_himalayan",
+   "slug": "royal-enfield-himalayan-450-2025",
+   "make": "Royal Enfield",
+   "model": "Himalayan 450",
+   "year": 2025,
+   "category": "adventure",
+   "tagline": "Light, honest and go-anywhere.",
+   "description": "An approachable single-cylinder adventure bike with a low seat option. Ideal for newer riders and anyone who values simplicity over spec sheets.",
+   "highlights": [
+    "Low seat option",
+    "Navigation display",
+    "Light weight",
+    "Ride-by-wire"
+   ],
+   "specs": {
+    "engine": "452 cc single",
+    "displacementCc": 452,
+    "powerHp": 40,
+    "torqueNm": 40,
+    "wetWeightKg": 196,
+    "seatHeightMm": 825,
+    "fuelCapacityL": 17,
+    "transmission": "6-speed",
+    "abs": true,
+    "cruiseControl": false,
+    "riderModes": 2
+   },
+   "color": "Kamet White",
+   "media": "bike-adventure-sand"
+  },
+  {
+   "id": "m_roadglide",
+   "slug": "harley-davidson-road-glide-2025",
+   "make": "Harley-Davidson",
+   "model": "Road Glide",
+   "year": 2025,
+   "category": "touring",
+   "tagline": "Big-twin touring, done properly.",
+   "description": "Frame-mounted fairing, a torque-rich V-twin and serious luggage capacity. The classic way to cross a state line or three.",
+   "highlights": [
+    "Infotainment with nav",
+    "Hard saddlebags",
+    "Cruise control",
+    "Cornering ABS"
+   ],
+   "specs": {
+    "engine": "1,923 cc V-twin",
+    "displacementCc": 1923,
+    "powerHp": 107,
+    "torqueNm": 176,
+    "wetWeightKg": 380,
+    "seatHeightMm": 690,
+    "fuelCapacityL": 22.7,
+    "transmission": "6-speed",
+    "abs": true,
+    "cruiseControl": true,
+    "riderModes": 4
+   },
+   "color": "Vivid Black",
+   "media": "bike-touring-black"
+  },
+  {
+   "id": "m_goldwing",
+   "slug": "honda-gold-wing-tour-2025",
+   "make": "Honda",
+   "model": "Gold Wing Tour",
+   "year": 2025,
+   "category": "touring",
+   "tagline": "First class for two.",
+   "description": "A flat-six luxury tourer with a dual-clutch gearbox, airbag-grade comfort and room for a passenger and a week of luggage.",
+   "highlights": [
+    "Dual-clutch transmission",
+    "Top box & panniers",
+    "Heated seats",
+    "Apple CarPlay"
+   ],
+   "specs": {
+    "engine": "1,833 cc flat six",
+    "displacementCc": 1833,
+    "powerHp": 125,
+    "torqueNm": 170,
+    "wetWeightKg": 390,
+    "seatHeightMm": 745,
+    "fuelCapacityL": 21,
+    "transmission": "7-speed DCT",
+    "abs": true,
+    "cruiseControl": true,
+    "riderModes": 4
+   },
+   "color": "Pearl Glare White",
+   "media": "bike-touring-pearl"
+  },
+  {
+   "id": "m_chief",
+   "slug": "indian-chief-dark-horse-2025",
+   "make": "Indian",
+   "model": "Chief Dark Horse",
+   "year": 2025,
+   "category": "cruiser",
+   "tagline": "Low, loud and unhurried.",
+   "description": "A stripped-back cruiser with a big V-twin and a low seat. Perfect for boulevard cruising and relaxed backroad loops.",
+   "highlights": [
+    "Low 662 mm seat",
+    "Keyless ignition",
+    "Ride modes",
+    "Round touchscreen"
+   ],
+   "specs": {
+    "engine": "1,890 cc V-twin",
+    "displacementCc": 1890,
+    "powerHp": 92,
+    "torqueNm": 162,
+    "wetWeightKg": 304,
+    "seatHeightMm": 662,
+    "fuelCapacityL": 15.1,
+    "transmission": "6-speed",
+    "abs": true,
+    "cruiseControl": true,
+    "riderModes": 3
+   },
+   "color": "Black Smoke",
+   "media": "bike-cruiser-black"
+  },
+  {
+   "id": "m_zx6r",
+   "slug": "kawasaki-ninja-zx-6r-2025",
+   "make": "Kawasaki",
+   "model": "Ninja ZX-6R",
+   "year": 2025,
+   "category": "sport",
+   "tagline": "Track-bred middleweight.",
+   "description": "A high-revving supersport with race-derived chassis geometry. Best for experienced riders who want precision on canyon roads.",
+   "highlights": [
+    "Quickshifter",
+    "Traction control",
+    "TFT display",
+    "Power modes"
+   ],
+   "specs": {
+    "engine": "636 cc inline four",
+    "displacementCc": 636,
+    "powerHp": 127,
+    "torqueNm": 70,
+    "wetWeightKg": 198,
+    "seatHeightMm": 830,
+    "fuelCapacityL": 17,
+    "transmission": "6-speed, quickshifter",
+    "abs": true,
+    "cruiseControl": false,
+    "riderModes": 4
+   },
+   "color": "Lime Green",
+   "media": "bike-sport-green"
+  },
+  {
+   "id": "m_mt09",
+   "slug": "yamaha-mt-09-2025",
+   "make": "Yamaha",
+   "model": "MT-09",
+   "year": 2025,
+   "category": "naked",
+   "tagline": "Torque-first city weapon.",
+   "description": "A punchy triple in a light, upright chassis. Equally good in town and on twisty backroads.",
+   "highlights": [
+    "Cornering ABS",
+    "Quickshifter",
+    "Cruise control",
+    "Smartphone link"
+   ],
+   "specs": {
+    "engine": "890 cc inline triple",
+    "displacementCc": 890,
+    "powerHp": 117,
+    "torqueNm": 93,
+    "wetWeightKg": 193,
+    "seatHeightMm": 825,
+    "fuelCapacityL": 14,
+    "transmission": "6-speed, quickshifter",
+    "abs": true,
+    "cruiseControl": true,
+    "riderModes": 4
+   },
+   "color": "Midnight Cyan",
+   "media": "bike-naked-cyan"
+  },
+  {
+   "id": "m_scram1200",
+   "slug": "triumph-scrambler-1200-x-2025",
+   "make": "Triumph",
+   "model": "Scrambler 1200 X",
+   "year": 2025,
+   "category": "scrambler",
+   "tagline": "Modern classic with real off-road chops.",
+   "description": "Retro style backed by long-travel suspension and a torquey parallel twin. Ideal for gravel detours and coffee stops alike.",
+   "highlights": [
+    "Off-road mode",
+    "Cornering ABS",
+    "Twin-pod clocks",
+    "High pipes"
+   ],
+   "specs": {
+    "engine": "1,200 cc parallel twin",
+    "displacementCc": 1200,
+    "powerHp": 89,
+    "torqueNm": 110,
+    "wetWeightKg": 228,
+    "seatHeightMm": 820,
+    "fuelCapacityL": 15,
+    "transmission": "6-speed",
+    "abs": true,
+    "cruiseControl": true,
+    "riderModes": 5
+   },
+   "color": "Ash Grey",
+   "media": "bike-scrambler-olive"
+  },
+  {
+   "id": "m_690enduro",
+   "slug": "ktm-690-enduro-r-2025",
+   "make": "KTM",
+   "model": "690 Enduro R",
+   "year": 2025,
+   "category": "dual-sport",
+   "tagline": "A dirt bike that can do highways.",
+   "description": "A tall, light single built for trails, fire roads and the ride to get there. For confident riders who plan to leave the tarmac.",
+   "highlights": [
+    "WP XPLOR suspension",
+    "Off-road ABS",
+    "Rally-ready ergonomics",
+    "Lightweight"
+   ],
+   "specs": {
+    "engine": "693 cc single",
+    "displacementCc": 693,
+    "powerHp": 74,
+    "torqueNm": 73,
+    "wetWeightKg": 159,
+    "seatHeightMm": 910,
+    "fuelCapacityL": 13.5,
+    "transmission": "6-speed",
+    "abs": true,
+    "cruiseControl": false,
+    "riderModes": 2
+   },
+   "color": "KTM Orange",
+   "media": "bike-dualsport-orange"
+  },
+  {
+   "id": "m_srs",
+   "slug": "zero-sr-s-2025",
+   "make": "Zero",
+   "model": "SR/S",
+   "year": 2025,
+   "category": "electric",
+   "tagline": "Silent torque, zero fuel stops in town.",
+   "description": "A fully electric sport-tourer with instant torque and a quiet, smooth ride. City and day-trip friendly with fast charging.",
+   "highlights": [
+    "17.3 kWh battery",
+    "Fast charging",
+    "Regenerative braking",
+    "No gear changes"
+   ],
+   "specs": {
+    "engine": "Z-Force electric motor, 17.3 kWh",
+    "displacementCc": 0,
+    "powerHp": 110,
+    "torqueNm": 190,
+    "wetWeightKg": 234,
+    "seatHeightMm": 793,
+    "fuelCapacityL": 0,
+    "transmission": "Direct drive",
+    "abs": true,
+    "cruiseControl": true,
+    "riderModes": 4
+   },
+   "color": "Skyline Blue",
+   "media": "bike-electric-blue"
+  }
+ ],
+ "rentalOffers": [
+  {
+   "id": "ro_m_r1300gs_br_den",
+   "modelId": "m_r1300gs",
+   "branchId": "br_den",
+   "dailyRate": 229,
+   "weeklyRate": 1374,
+   "deposit": 1500,
+   "mileageLimitPerDay": 250,
+   "overagePerMile": 0.35,
+   "unitsAvailable": 1,
+   "rating": 4.5,
+   "reviewCount": 82,
+   "minAge": 21
+  },
+  {
+   "id": "ro_m_r1300gs_br_las",
+   "modelId": "m_r1300gs",
+   "branchId": "br_las",
+   "dailyRate": 219,
+   "weeklyRate": 1314,
+   "deposit": 1500,
+   "mileageLimitPerDay": 250,
+   "overagePerMile": 0.35,
+   "unitsAvailable": 0,
+   "rating": 4.5,
+   "reviewCount": 82,
+   "minAge": 21
+  },
+  {
+   "id": "ro_m_r1300gs_br_lax",
+   "modelId": "m_r1300gs",
+   "branchId": "br_lax",
+   "dailyRate": 239,
+   "weeklyRate": 1434,
+   "deposit": 2000,
+   "mileageLimitPerDay": 250,
+   "overagePerMile": 0.35,
+   "unitsAvailable": 0,
+   "rating": 5,
+   "reviewCount": 82,
+   "minAge": 21
+  },
+  {
+   "id": "ro_m_r1300gs_br_ash",
+   "modelId": "m_r1300gs",
+   "branchId": "br_ash",
+   "dailyRate": 225,
+   "weeklyRate": 1350,
+   "deposit": 1500,
+   "mileageLimitPerDay": 250,
+   "overagePerMile": 0.35,
+   "unitsAvailable": 1,
+   "rating": 5,
+   "reviewCount": 82,
+   "minAge": 21
+  },
+  {
+   "id": "ro_m_multi_v4s_br_den",
+   "modelId": "m_multi_v4s",
+   "branchId": "br_den",
+   "dailyRate": 259,
+   "weeklyRate": 1554,
+   "deposit": 2000,
+   "mileageLimitPerDay": 250,
+   "overagePerMile": 0.35,
+   "unitsAvailable": 0,
+   "rating": 4.4,
+   "reviewCount": 172,
+   "minAge": 21
+  },
+  {
+   "id": "ro_m_multi_v4s_br_lax",
+   "modelId": "m_multi_v4s",
+   "branchId": "br_lax",
+   "dailyRate": 269,
+   "weeklyRate": 1614,
+   "deposit": 2000,
+   "mileageLimitPerDay": 250,
+   "overagePerMile": 0.35,
+   "unitsAvailable": 4,
+   "rating": 4.6,
+   "reviewCount": 172,
+   "minAge": 21
+  },
+  {
+   "id": "ro_m_tiger900_br_den",
+   "modelId": "m_tiger900",
+   "branchId": "br_den",
+   "dailyRate": 189,
+   "weeklyRate": 1134,
+   "deposit": 1500,
+   "mileageLimitPerDay": 250,
+   "overagePerMile": 0.35,
+   "unitsAvailable": 4,
+   "rating": 5,
+   "reviewCount": 144,
+   "minAge": 21
+  },
+  {
+   "id": "ro_m_tiger900_br_las",
+   "modelId": "m_tiger900",
+   "branchId": "br_las",
+   "dailyRate": 179,
+   "weeklyRate": 1074,
+   "deposit": 1500,
+   "mileageLimitPerDay": 250,
+   "overagePerMile": 0.35,
+   "unitsAvailable": 3,
+   "rating": 4.4,
+   "reviewCount": 144,
+   "minAge": 21
+  },
+  {
+   "id": "ro_m_tiger900_br_ash",
+   "modelId": "m_tiger900",
+   "branchId": "br_ash",
+   "dailyRate": 185,
+   "weeklyRate": 1110,
+   "deposit": 1500,
+   "mileageLimitPerDay": 250,
+   "overagePerMile": 0.35,
+   "unitsAvailable": 4,
+   "rating": 4.7,
+   "reviewCount": 144,
+   "minAge": 21
+  },
+  {
+   "id": "ro_m_himalayan_br_den",
+   "modelId": "m_himalayan",
+   "branchId": "br_den",
+   "dailyRate": 119,
+   "weeklyRate": 714,
+   "deposit": 1000,
+   "mileageLimitPerDay": 250,
+   "overagePerMile": 0.35,
+   "unitsAvailable": 3,
+   "rating": 4.6,
+   "reviewCount": 85,
+   "minAge": 21
+  },
+  {
+   "id": "ro_m_himalayan_br_lax",
+   "modelId": "m_himalayan",
+   "branchId": "br_lax",
+   "dailyRate": 125,
+   "weeklyRate": 750,
+   "deposit": 1000,
+   "mileageLimitPerDay": 250,
+   "overagePerMile": 0.35,
+   "unitsAvailable": 2,
+   "rating": 4.4,
+   "reviewCount": 85,
+   "minAge": 21
+  },
+  {
+   "id": "ro_m_himalayan_br_ash",
+   "modelId": "m_himalayan",
+   "branchId": "br_ash",
+   "dailyRate": 115,
+   "weeklyRate": 690,
+   "deposit": 1000,
+   "mileageLimitPerDay": 250,
+   "overagePerMile": 0.35,
+   "unitsAvailable": 3,
+   "rating": 4.7,
+   "reviewCount": 85,
+   "minAge": 21
+  },
+  {
+   "id": "ro_m_roadglide_br_las",
+   "modelId": "m_roadglide",
+   "branchId": "br_las",
+   "dailyRate": 249,
+   "weeklyRate": 1494,
+   "deposit": 2000,
+   "mileageLimitPerDay": 250,
+   "overagePerMile": 0.35,
+   "unitsAvailable": 0,
+   "rating": 5,
+   "reviewCount": 199,
+   "minAge": 21
+  },
+  {
+   "id": "ro_m_roadglide_br_lax",
+   "modelId": "m_roadglide",
+   "branchId": "br_lax",
+   "dailyRate": 259,
+   "weeklyRate": 1554,
+   "deposit": 2000,
+   "mileageLimitPerDay": 250,
+   "overagePerMile": 0.35,
+   "unitsAvailable": 0,
+   "rating": 4.4,
+   "reviewCount": 199,
+   "minAge": 21
+  },
+  {
+   "id": "ro_m_roadglide_br_mia",
+   "modelId": "m_roadglide",
+   "branchId": "br_mia",
+   "dailyRate": 245,
+   "weeklyRate": 1470,
+   "deposit": 2000,
+   "mileageLimitPerDay": 250,
+   "overagePerMile": 0.35,
+   "unitsAvailable": 1,
+   "rating": 4.9,
+   "reviewCount": 199,
+   "minAge": 21
+  },
+  {
+   "id": "ro_m_roadglide_br_ash",
+   "modelId": "m_roadglide",
+   "branchId": "br_ash",
+   "dailyRate": 239,
+   "weeklyRate": 1434,
+   "deposit": 2000,
+   "mileageLimitPerDay": 250,
+   "overagePerMile": 0.35,
+   "unitsAvailable": 1,
+   "rating": 5,
+   "reviewCount": 199,
+   "minAge": 21
+  },
+  {
+   "id": "ro_m_goldwing_br_las",
+   "modelId": "m_goldwing",
+   "branchId": "br_las",
+   "dailyRate": 279,
+   "weeklyRate": 1674,
+   "deposit": 2000,
+   "mileageLimitPerDay": 250,
+   "overagePerMile": 0.35,
+   "unitsAvailable": 3,
+   "rating": 4.8,
+   "reviewCount": 79,
+   "minAge": 21
+  },
+  {
+   "id": "ro_m_goldwing_br_mia",
+   "modelId": "m_goldwing",
+   "branchId": "br_mia",
+   "dailyRate": 269,
+   "weeklyRate": 1614,
+   "deposit": 2000,
+   "mileageLimitPerDay": 250,
+   "overagePerMile": 0.35,
+   "unitsAvailable": 4,
+   "rating": 4.9,
+   "reviewCount": 79,
+   "minAge": 21
+  },
+  {
+   "id": "ro_m_chief_br_lax",
+   "modelId": "m_chief",
+   "branchId": "br_lax",
+   "dailyRate": 209,
+   "weeklyRate": 1254,
+   "deposit": 1500,
+   "mileageLimitPerDay": 250,
+   "overagePerMile": 0.35,
+   "unitsAvailable": 3,
+   "rating": 4.7,
+   "reviewCount": 64,
+   "minAge": 21
+  },
+  {
+   "id": "ro_m_chief_br_mia",
+   "modelId": "m_chief",
+   "branchId": "br_mia",
+   "dailyRate": 199,
+   "weeklyRate": 1194,
+   "deposit": 1500,
+   "mileageLimitPerDay": 250,
+   "overagePerMile": 0.35,
+   "unitsAvailable": 4,
+   "rating": 4.8,
+   "reviewCount": 64,
+   "minAge": 21
+  },
+  {
+   "id": "ro_m_chief_br_las",
+   "modelId": "m_chief",
+   "branchId": "br_las",
+   "dailyRate": 205,
+   "weeklyRate": 1230,
+   "deposit": 1500,
+   "mileageLimitPerDay": 250,
+   "overagePerMile": 0.35,
+   "unitsAvailable": 3,
+   "rating": 4.8,
+   "reviewCount": 64,
+   "minAge": 21
+  },
+  {
+   "id": "ro_m_zx6r_br_lax",
+   "modelId": "m_zx6r",
+   "branchId": "br_lax",
+   "dailyRate": 169,
+   "weeklyRate": 1014,
+   "deposit": 1000,
+   "mileageLimitPerDay": 250,
+   "overagePerMile": 0.35,
+   "unitsAvailable": 4,
+   "rating": 4.4,
+   "reviewCount": 126,
+   "minAge": 21
+  },
+  {
+   "id": "ro_m_mt09_br_lax",
+   "modelId": "m_mt09",
+   "branchId": "br_lax",
+   "dailyRate": 149,
+   "weeklyRate": 894,
+   "deposit": 1000,
+   "mileageLimitPerDay": 250,
+   "overagePerMile": 0.35,
+   "unitsAvailable": 1,
+   "rating": 4.4,
+   "reviewCount": 121,
+   "minAge": 21
+  },
+  {
+   "id": "ro_m_mt09_br_mia",
+   "modelId": "m_mt09",
+   "branchId": "br_mia",
+   "dailyRate": 145,
+   "weeklyRate": 870,
+   "deposit": 1000,
+   "mileageLimitPerDay": 250,
+   "overagePerMile": 0.35,
+   "unitsAvailable": 2,
+   "rating": 4.7,
+   "reviewCount": 121,
+   "minAge": 21
+  },
+  {
+   "id": "ro_m_mt09_br_den",
+   "modelId": "m_mt09",
+   "branchId": "br_den",
+   "dailyRate": 149,
+   "weeklyRate": 894,
+   "deposit": 1000,
+   "mileageLimitPerDay": 250,
+   "overagePerMile": 0.35,
+   "unitsAvailable": 2,
+   "rating": 4.6,
+   "reviewCount": 121,
+   "minAge": 21
+  },
+  {
+   "id": "ro_m_scram1200_br_den",
+   "modelId": "m_scram1200",
+   "branchId": "br_den",
+   "dailyRate": 179,
+   "weeklyRate": 1074,
+   "deposit": 1500,
+   "mileageLimitPerDay": 250,
+   "overagePerMile": 0.35,
+   "unitsAvailable": 0,
+   "rating": 4.4,
+   "reviewCount": 139,
+   "minAge": 21
+  },
+  {
+   "id": "ro_m_scram1200_br_ash",
+   "modelId": "m_scram1200",
+   "branchId": "br_ash",
+   "dailyRate": 175,
+   "weeklyRate": 1050,
+   "deposit": 1500,
+   "mileageLimitPerDay": 250,
+   "overagePerMile": 0.35,
+   "unitsAvailable": 0,
+   "rating": 4.5,
+   "reviewCount": 139,
+   "minAge": 21
+  },
+  {
+   "id": "ro_m_690enduro_br_den",
+   "modelId": "m_690enduro",
+   "branchId": "br_den",
+   "dailyRate": 159,
+   "weeklyRate": 954,
+   "deposit": 1000,
+   "mileageLimitPerDay": 250,
+   "overagePerMile": 0.35,
+   "unitsAvailable": 0,
+   "rating": 4.5,
+   "reviewCount": 126,
+   "minAge": 21
+  },
+  {
+   "id": "ro_m_690enduro_br_las",
+   "modelId": "m_690enduro",
+   "branchId": "br_las",
+   "dailyRate": 155,
+   "weeklyRate": 930,
+   "deposit": 1000,
+   "mileageLimitPerDay": 250,
+   "overagePerMile": 0.35,
+   "unitsAvailable": 4,
+   "rating": 4.6,
+   "reviewCount": 126,
+   "minAge": 21
+  },
+  {
+   "id": "ro_m_srs_br_lax",
+   "modelId": "m_srs",
+   "branchId": "br_lax",
+   "dailyRate": 159,
+   "weeklyRate": 954,
+   "deposit": 1000,
+   "mileageLimitPerDay": 250,
+   "overagePerMile": 0.35,
+   "unitsAvailable": 4,
+   "rating": 4.8,
+   "reviewCount": 86,
+   "minAge": 21
+  },
+  {
+   "id": "ro_m_srs_br_mia",
+   "modelId": "m_srs",
+   "branchId": "br_mia",
+   "dailyRate": 155,
+   "weeklyRate": 930,
+   "deposit": 1000,
+   "mileageLimitPerDay": 250,
+   "overagePerMile": 0.35,
+   "unitsAvailable": 0,
+   "rating": 4.5,
+   "reviewCount": 86,
+   "minAge": 21
+  }
+ ],
+ "insuranceOptions": [
+  {
+   "tier": "basic",
+   "name": "Basic Protection",
+   "pricePerDay": 19,
+   "deductible": 2500,
+   "coverage": [
+    "State-minimum liability",
+    "Collision damage up to vehicle value",
+    "24/7 roadside assistance"
+   ]
+  },
+  {
+   "tier": "premium",
+   "name": "Premium Protection",
+   "pricePerDay": 39,
+   "deductible": 500,
+   "coverage": [
+    "Enhanced liability (up to $300k)",
+    "Collision & theft with $500 deductible",
+    "Tyre & windscreen cover",
+    "Trip interruption cover",
+    "24/7 priority roadside assistance"
+   ]
+  }
+ ],
+ "rentalAddOns": [
+  {
+   "id": "ao_helmet",
+   "name": "Premium helmet",
+   "description": "Full-face or modular, sanitised and sized at pickup.",
+   "pricePerDay": 12
+  },
+  {
+   "id": "ao_jacket",
+   "name": "Riding jacket & gloves",
+   "description": "CE-rated armoured textile set.",
+   "pricePerDay": 18
+  },
+  {
+   "id": "ao_comms",
+   "name": "Bluetooth intercom",
+   "description": "Mesh intercom for rider and passenger.",
+   "pricePerDay": 9
+  },
+  {
+   "id": "ao_gps",
+   "name": "Moto GPS",
+   "description": "Pre-loaded with our favourite routes.",
+   "pricePerDay": 8
+  },
+  {
+   "id": "ao_luggage",
+   "name": "Extra luggage",
+   "description": "Tank bag and waterproof tail bag.",
+   "pricePerDay": 10
+  },
+  {
+   "id": "ao_passenger",
+   "name": "Passenger kit",
+   "description": "Helmet, backrest and passenger pegs check.",
+   "pricePerDay": 15
+  }
+ ],
+ "experiences": [
+  {
+   "id": "ex_pch",
+   "slug": "pacific-coast-highway",
+   "name": "Pacific Coast Highway",
+   "region": "California",
+   "startBranchId": "br_lax",
+   "days": 5,
+   "distanceMi": 640,
+   "difficulty": "easy",
+   "priceFrom": 1495,
+   "summary": "Cliff-edge curves from Los Angeles to Big Sur and back through wine country.",
+   "highlights": [
+    "Big Sur & Bixby Bridge",
+    "Hearst Castle",
+    "Paso Robles wine country"
+   ],
+   "media": "scene-coast"
+  },
+  {
+   "id": "ex_canyon",
+   "slug": "grand-canyon-loop",
+   "name": "Grand Canyon Loop",
+   "region": "Nevada · Arizona · Utah",
+   "startBranchId": "br_las",
+   "days": 7,
+   "distanceMi": 1120,
+   "difficulty": "moderate",
+   "priceFrom": 2190,
+   "summary": "Red rock, Route 66 and the South Rim on a week-long desert classic.",
+   "highlights": [
+    "Grand Canyon South Rim",
+    "Monument Valley",
+    "Zion National Park"
+   ],
+   "media": "scene-desert"
+  },
+  {
+   "id": "ex_rockies",
+   "slug": "rocky-mountain-passes",
+   "name": "Rocky Mountain High Passes",
+   "region": "Colorado",
+   "startBranchId": "br_den",
+   "days": 6,
+   "distanceMi": 890,
+   "difficulty": "challenging",
+   "priceFrom": 1890,
+   "summary": "Twelve passes above 10,000 ft, including the Million Dollar Highway.",
+   "highlights": [
+    "Independence Pass",
+    "Million Dollar Highway",
+    "Trail Ridge Road"
+   ],
+   "media": "scene-mountains"
+  },
+  {
+   "id": "ex_blueridge",
+   "slug": "blue-ridge-parkway",
+   "name": "Blue Ridge Parkway",
+   "region": "North Carolina · Virginia",
+   "startBranchId": "br_ash",
+   "days": 4,
+   "distanceMi": 520,
+   "difficulty": "easy",
+   "priceFrom": 1190,
+   "summary": "Endless sweepers through autumn forests and Appalachian overlooks.",
+   "highlights": [
+    "Mount Mitchell",
+    "Linn Cove Viaduct",
+    "Tail of the Dragon (optional)"
+   ],
+   "media": "scene-forest"
+  },
+  {
+   "id": "ex_keys",
+   "slug": "overseas-highway-key-west",
+   "name": "Overseas Highway to Key West",
+   "region": "Florida",
+   "startBranchId": "br_mia",
+   "days": 3,
+   "distanceMi": 330,
+   "difficulty": "easy",
+   "priceFrom": 790,
+   "summary": "Forty-two bridges, turquoise water and sunset at Mallory Square.",
+   "highlights": [
+    "Seven Mile Bridge",
+    "Bahia Honda",
+    "Key West sunset"
+   ],
+   "media": "scene-keys"
+  }
+ ],
+ "makes": [
+  {
+   "name": "BMW",
+   "slug": "bmw",
+   "models": [
+    {
+     "name": "R 1300 GS",
+     "years": [
+      2026,
+      2025,
+      2024
+     ]
+    },
+    {
+     "name": "R 1250 GS",
+     "years": [
+      2023,
+      2022,
+      2021,
+      2020,
+      2019
+     ]
+    },
+    {
+     "name": "F 900 GS",
+     "years": [
+      2026,
+      2025,
+      2024
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Ducati",
+   "slug": "ducati",
+   "models": [
+    {
+     "name": "Multistrada V4 S",
+     "years": [
+      2026,
+      2025,
+      2024,
+      2023,
+      2022,
+      2021
+     ]
+    },
+    {
+     "name": "Monster",
+     "years": [
+      2026,
+      2025,
+      2024,
+      2023,
+      2022,
+      2021
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Harley-Davidson",
+   "slug": "harley-davidson",
+   "models": [
+    {
+     "name": "Road Glide",
+     "years": [
+      2026,
+      2025,
+      2024,
+      2023,
+      2022,
+      2021,
+      2020,
+      2019,
+      2018,
+      2017
+     ]
+    },
+    {
+     "name": "Street Glide",
+     "years": [
+      2026,
+      2025,
+      2024,
+      2023,
+      2022,
+      2021,
+      2020,
+      2019,
+      2018,
+      2017
+     ]
+    },
+    {
+     "name": "Pan America 1250",
+     "years": [
+      2026,
+      2025,
+      2024,
+      2023,
+      2022,
+      2021
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Honda",
+   "slug": "honda",
+   "models": [
+    {
+     "name": "Gold Wing Tour",
+     "years": [
+      2026,
+      2025,
+      2024,
+      2023,
+      2022,
+      2021,
+      2020,
+      2019,
+      2018
+     ]
+    },
+    {
+     "name": "Africa Twin",
+     "years": [
+      2026,
+      2025,
+      2024,
+      2023,
+      2022,
+      2021,
+      2020,
+      2019,
+      2018,
+      2017,
+      2016
+     ]
+    },
+    {
+     "name": "CB650R",
+     "years": [
+      2026,
+      2025,
+      2024,
+      2023,
+      2022,
+      2021,
+      2020,
+      2019
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Indian",
+   "slug": "indian",
+   "models": [
+    {
+     "name": "Chief Dark Horse",
+     "years": [
+      2026,
+      2025,
+      2024,
+      2023,
+      2022
+     ]
+    },
+    {
+     "name": "Scout",
+     "years": [
+      2026,
+      2025,
+      2024,
+      2023,
+      2022,
+      2021,
+      2020,
+      2019,
+      2018,
+      2017,
+      2016,
+      2015
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Kawasaki",
+   "slug": "kawasaki",
+   "models": [
+    {
+     "name": "Ninja ZX-6R",
+     "years": [
+      2026,
+      2025,
+      2024,
+      2023,
+      2022,
+      2021,
+      2020,
+      2019
+     ]
+    },
+    {
+     "name": "Versys 650",
+     "years": [
+      2026,
+      2025,
+      2024,
+      2023,
+      2022,
+      2021,
+      2020,
+      2019,
+      2018,
+      2017,
+      2016,
+      2015
+     ]
+    }
+   ]
+  },
+  {
+   "name": "KTM",
+   "slug": "ktm",
+   "models": [
+    {
+     "name": "690 Enduro R",
+     "years": [
+      2026,
+      2025,
+      2024,
+      2023,
+      2022,
+      2021,
+      2020,
+      2019
+     ]
+    },
+    {
+     "name": "1290 Super Adventure S",
+     "years": [
+      2026,
+      2025,
+      2024,
+      2023,
+      2022,
+      2021,
+      2020,
+      2019,
+      2018,
+      2017
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Royal Enfield",
+   "slug": "royal-enfield",
+   "models": [
+    {
+     "name": "Himalayan 450",
+     "years": [
+      2026,
+      2025,
+      2024
+     ]
+    },
+    {
+     "name": "Interceptor 650",
+     "years": [
+      2026,
+      2025,
+      2024,
+      2023,
+      2022,
+      2021,
+      2020,
+      2019
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Triumph",
+   "slug": "triumph",
+   "models": [
+    {
+     "name": "Tiger 900 Rally Pro",
+     "years": [
+      2026,
+      2025,
+      2024,
+      2023,
+      2022,
+      2021,
+      2020
+     ]
+    },
+    {
+     "name": "Scrambler 1200 X",
+     "years": [
+      2026,
+      2025,
+      2024
+     ]
+    },
+    {
+     "name": "Street Triple RS",
+     "years": [
+      2026,
+      2025,
+      2024,
+      2023,
+      2022,
+      2021,
+      2020,
+      2019,
+      2018,
+      2017
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Yamaha",
+   "slug": "yamaha",
+   "models": [
+    {
+     "name": "MT-09",
+     "years": [
+      2026,
+      2025,
+      2024,
+      2023,
+      2022,
+      2021,
+      2020,
+      2019,
+      2018,
+      2017,
+      2016,
+      2015,
+      2014
+     ]
+    },
+    {
+     "name": "Ténéré 700",
+     "years": [
+      2026,
+      2025,
+      2024,
+      2023,
+      2022,
+      2021,
+      2020,
+      2019
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Zero",
+   "slug": "zero",
+   "models": [
+    {
+     "name": "SR/S",
+     "years": [
+      2026,
+      2025,
+      2024,
+      2023,
+      2022,
+      2021,
+      2020
+     ]
+    }
+   ]
+  }
+ ],
+ "categories": [
+  {
+   "id": "c_brakes",
+   "slug": "brakes",
+   "name": "Brakes",
+   "group": "parts",
+   "icon": "disc"
+  },
+  {
+   "id": "c_filters",
+   "slug": "filters-fluids",
+   "name": "Filters & Fluids",
+   "group": "parts",
+   "icon": "droplet"
+  },
+  {
+   "id": "c_exhaust",
+   "slug": "exhaust",
+   "name": "Exhaust",
+   "group": "parts",
+   "icon": "wind"
+  },
+  {
+   "id": "c_tires",
+   "slug": "tires",
+   "name": "Tires",
+   "group": "parts",
+   "icon": "circle-dot"
+  },
+  {
+   "id": "c_drive",
+   "slug": "chain-sprockets",
+   "name": "Chain & Sprockets",
+   "group": "parts",
+   "icon": "link"
+  },
+  {
+   "id": "c_electrical",
+   "slug": "batteries-electrical",
+   "name": "Batteries & Electrical",
+   "group": "parts",
+   "icon": "battery-charging"
+  },
+  {
+   "id": "c_lighting",
+   "slug": "lighting",
+   "name": "Lighting",
+   "group": "parts",
+   "icon": "lightbulb"
+  },
+  {
+   "id": "c_suspension",
+   "slug": "suspension",
+   "name": "Suspension",
+   "group": "parts",
+   "icon": "arrow-down-up"
+  },
+  {
+   "id": "c_helmets",
+   "slug": "helmets",
+   "name": "Helmets",
+   "group": "gear",
+   "icon": "hard-hat"
+  },
+  {
+   "id": "c_jackets",
+   "slug": "jackets",
+   "name": "Jackets",
+   "group": "gear",
+   "icon": "shirt"
+  },
+  {
+   "id": "c_gloves",
+   "slug": "gloves",
+   "name": "Gloves",
+   "group": "gear",
+   "icon": "hand"
+  },
+  {
+   "id": "c_boots",
+   "slug": "boots",
+   "name": "Boots",
+   "group": "gear",
+   "icon": "footprints"
+  },
+  {
+   "id": "c_luggage",
+   "slug": "luggage",
+   "name": "Luggage",
+   "group": "accessories",
+   "icon": "briefcase"
+  },
+  {
+   "id": "c_protection",
+   "slug": "protection",
+   "name": "Crash Protection",
+   "group": "accessories",
+   "icon": "shield"
+  },
+  {
+   "id": "c_comms",
+   "slug": "communication",
+   "name": "Communication",
+   "group": "accessories",
+   "icon": "headphones"
+  }
+ ],
+ "brands": [
+  {
+   "id": "b_oem",
+   "slug": "oem-genuine",
+   "name": "OEM Genuine",
+   "tagline": "Factory original parts"
+  },
+  {
+   "id": "b_apex",
+   "slug": "apex-moto-works",
+   "name": "Apex Moto Works",
+   "tagline": "Performance parts since 1998"
+  },
+  {
+   "id": "b_torque",
+   "slug": "torqueforge",
+   "name": "TorqueForge",
+   "tagline": "Drivetrain & exhaust"
+  },
+  {
+   "id": "b_nordvik",
+   "slug": "nordvik",
+   "name": "Nordvik",
+   "tagline": "Adventure riding apparel"
+  },
+  {
+   "id": "b_stratos",
+   "slug": "stratos",
+   "name": "Stratos",
+   "tagline": "Helmets engineered for distance"
+  },
+  {
+   "id": "b_halcyon",
+   "slug": "halcyon",
+   "name": "Halcyon",
+   "tagline": "Lighting & electrical"
+  },
+  {
+   "id": "b_ironclad",
+   "slug": "ironclad",
+   "name": "Ironclad",
+   "tagline": "Luggage & protection"
+  },
+  {
+   "id": "b_grip",
+   "slug": "gripline",
+   "name": "Gripline",
+   "tagline": "Tires for every road"
+  }
+ ],
+ "products": [
+  {
+   "id": "p_pads_gs",
+   "slug": "sintered-brake-pads-front-gs",
+   "sku": "APX-BP-1301",
+   "name": "Sintered Front Brake Pads",
+   "brandId": "b_apex",
+   "categoryId": "c_brakes",
+   "origin": "aftermarket",
+   "price": 64.95,
+   "rating": 4.7,
+   "reviewCount": 212,
+   "stock": "in_stock",
+   "fitment": [
+    {
+     "make": "BMW",
+     "model": "R 1300 GS",
+     "yearFrom": 2024,
+     "yearTo": 2026
+    },
+    {
+     "make": "BMW",
+     "model": "R 1250 GS",
+     "yearFrom": 2019,
+     "yearTo": 2023
+    }
+   ],
+   "description": "High-friction sintered compound for consistent stopping in wet and dry conditions. Sold per caliper.",
+   "specs": {
+    "Compound": "Sintered HH",
+    "Position": "Front",
+    "Sold as": "Per caliper"
+   },
+   "badges": [
+    "best_seller"
+   ],
+   "media": "part-brake"
+  },
+  {
+   "id": "p_pads_multi",
+   "slug": "sintered-brake-pads-front-multistrada",
+   "sku": "APX-BP-1158",
+   "name": "Sintered Front Brake Pads",
+   "brandId": "b_apex",
+   "categoryId": "c_brakes",
+   "origin": "aftermarket",
+   "price": 69.95,
+   "rating": 4.6,
+   "reviewCount": 88,
+   "stock": "in_stock",
+   "fitment": [
+    {
+     "make": "Ducati",
+     "model": "Multistrada V4 S",
+     "yearFrom": 2021,
+     "yearTo": 2026
+    },
+    {
+     "make": "Ducati",
+     "model": "Monster",
+     "yearFrom": 2021,
+     "yearTo": 2026
+    }
+   ],
+   "description": "Race-derived sintered pads for Brembo Stylema calipers.",
+   "specs": {
+    "Compound": "Sintered HH",
+    "Position": "Front",
+    "Sold as": "Per caliper"
+   },
+   "badges": [],
+   "media": "part-brake"
+  },
+  {
+   "id": "p_rotor_hd",
+   "slug": "floating-brake-rotor-touring",
+   "sku": "APX-BR-1923",
+   "name": "Floating Brake Rotor 300 mm",
+   "brandId": "b_apex",
+   "categoryId": "c_brakes",
+   "origin": "aftermarket",
+   "price": 289,
+   "compareAtPrice": 339,
+   "rating": 4.8,
+   "reviewCount": 41,
+   "stock": "low_stock",
+   "fitment": [
+    {
+     "make": "Harley-Davidson",
+     "model": "Road Glide",
+     "yearFrom": 2017,
+     "yearTo": 2026
+    },
+    {
+     "make": "Harley-Davidson",
+     "model": "Street Glide",
+     "yearFrom": 2017,
+     "yearTo": 2026
+    }
+   ],
+   "description": "Stainless floating rotor with lightweight aluminium carrier. Reduces unsprung weight and fade.",
+   "specs": {
+    "Diameter": "300 mm",
+    "Material": "Stainless / 7075 alloy",
+    "Mounting": "Floating"
+   },
+   "badges": [
+    "deal"
+   ],
+   "media": "part-brake"
+  },
+  {
+   "id": "p_oil_kit_gs",
+   "slug": "oil-service-kit-boxer",
+   "sku": "OEM-OK-1300",
+   "name": "Oil Service Kit (Boxer)",
+   "brandId": "b_oem",
+   "categoryId": "c_filters",
+   "origin": "oem",
+   "price": 89,
+   "rating": 4.9,
+   "reviewCount": 156,
+   "stock": "in_stock",
+   "fitment": [
+    {
+     "make": "BMW",
+     "model": "R 1300 GS",
+     "yearFrom": 2024,
+     "yearTo": 2026
+    },
+    {
+     "make": "BMW",
+     "model": "R 1250 GS",
+     "yearFrom": 2019,
+     "yearTo": 2023
+    }
+   ],
+   "description": "Genuine oil filter, crush washer and 4.5 L of approved 5W-40 synthetic oil.",
+   "specs": {
+    "Includes": "Filter, washer, 4.5 L oil",
+    "Viscosity": "5W-40",
+    "Interval": "6,000 mi"
+   },
+   "badges": [],
+   "media": "part-oil"
+  },
+  {
+   "id": "p_oil_kit_vtwin",
+   "slug": "oil-service-kit-v-twin",
+   "sku": "OEM-OK-1923",
+   "name": "Oil Service Kit (Big Twin)",
+   "brandId": "b_oem",
+   "categoryId": "c_filters",
+   "origin": "oem",
+   "price": 79,
+   "rating": 4.8,
+   "reviewCount": 233,
+   "stock": "in_stock",
+   "fitment": [
+    {
+     "make": "Harley-Davidson",
+     "model": "Road Glide",
+     "yearFrom": 2017,
+     "yearTo": 2026
+    },
+    {
+     "make": "Harley-Davidson",
+     "model": "Street Glide",
+     "yearFrom": 2017,
+     "yearTo": 2026
+    }
+   ],
+   "description": "Filter, drain plug O-ring and 5 qt of 20W-50 synthetic.",
+   "specs": {
+    "Includes": "Filter, O-ring, 5 qt oil",
+    "Viscosity": "20W-50",
+    "Interval": "5,000 mi"
+   },
+   "badges": [
+    "best_seller"
+   ],
+   "media": "part-oil"
+  },
+  {
+   "id": "p_air_triple",
+   "slug": "high-flow-air-filter-triple",
+   "sku": "APX-AF-0890",
+   "name": "High-Flow Air Filter",
+   "brandId": "b_apex",
+   "categoryId": "c_filters",
+   "origin": "aftermarket",
+   "price": 74.5,
+   "rating": 4.5,
+   "reviewCount": 64,
+   "stock": "in_stock",
+   "fitment": [
+    {
+     "make": "Yamaha",
+     "model": "MT-09",
+     "yearFrom": 2021,
+     "yearTo": 2026
+    },
+    {
+     "make": "Triumph",
+     "model": "Tiger 900 Rally Pro",
+     "yearFrom": 2020,
+     "yearTo": 2026
+    }
+   ],
+   "description": "Washable, reusable cotton-gauze filter. Lifetime element with 50,000 mi service intervals.",
+   "specs": {
+    "Type": "Washable cotton gauze",
+    "Warranty": "Lifetime"
+   },
+   "badges": [],
+   "media": "part-filter"
+  },
+  {
+   "id": "p_exhaust_mt09",
+   "slug": "titanium-slip-on-mt-09",
+   "sku": "TQF-EX-0909",
+   "name": "Titanium Slip-On Exhaust",
+   "brandId": "b_torque",
+   "categoryId": "c_exhaust",
+   "origin": "aftermarket",
+   "price": 749,
+   "compareAtPrice": 849,
+   "rating": 4.8,
+   "reviewCount": 52,
+   "stock": "in_stock",
+   "fitment": [
+    {
+     "make": "Yamaha",
+     "model": "MT-09",
+     "yearFrom": 2021,
+     "yearTo": 2026
+    }
+   ],
+   "description": "Hand-welded titanium muffler with carbon end cap. Saves 2.6 kg with a deeper, cleaner tone.",
+   "specs": {
+    "Material": "Titanium / carbon",
+    "Weight saving": "2.6 kg",
+    "Road legal": "Yes (with baffle)"
+   },
+   "badges": [
+    "deal",
+    "exclusive"
+   ],
+   "media": "part-exhaust"
+  },
+  {
+   "id": "p_exhaust_scram",
+   "slug": "stainless-high-pipe-scrambler",
+   "sku": "TQF-EX-1200",
+   "name": "Stainless High-Pipe System",
+   "brandId": "b_torque",
+   "categoryId": "c_exhaust",
+   "origin": "aftermarket",
+   "price": 1129,
+   "rating": 4.6,
+   "reviewCount": 19,
+   "stock": "backorder",
+   "fitment": [
+    {
+     "make": "Triumph",
+     "model": "Scrambler 1200 X",
+     "yearFrom": 2024,
+     "yearTo": 2026
+    }
+   ],
+   "description": "Twin high-mounted mufflers with heat shields. Ships in 3–4 weeks.",
+   "specs": {
+    "Material": "Brushed stainless",
+    "Configuration": "2-into-2"
+   },
+   "badges": [
+    "new"
+   ],
+   "media": "part-exhaust"
+  },
+  {
+   "id": "p_tire_adv",
+   "slug": "trailmax-adventure-tire-set",
+   "sku": "GRP-TR-ADV1",
+   "name": "TrailMax 70/30 Adventure Tire Set",
+   "brandId": "b_grip",
+   "categoryId": "c_tires",
+   "origin": "aftermarket",
+   "price": 389,
+   "rating": 4.7,
+   "reviewCount": 301,
+   "stock": "in_stock",
+   "fitment": [
+    {
+     "make": "BMW",
+     "model": "R 1300 GS",
+     "yearFrom": 2024,
+     "yearTo": 2026
+    },
+    {
+     "make": "BMW",
+     "model": "R 1250 GS",
+     "yearFrom": 2019,
+     "yearTo": 2023
+    },
+    {
+     "make": "Triumph",
+     "model": "Tiger 900 Rally Pro",
+     "yearFrom": 2020,
+     "yearTo": 2026
+    },
+    {
+     "make": "Honda",
+     "model": "Africa Twin",
+     "yearFrom": 2016,
+     "yearTo": 2026
+    }
+   ],
+   "description": "70% road / 30% off-road dual compound. Long life with confident gravel grip.",
+   "specs": {
+    "Front": "120/70 R19 or 90/90-21",
+    "Rear": "170/60 R17 or 150/70 R18",
+    "Usage": "70 road / 30 off-road"
+   },
+   "badges": [
+    "best_seller"
+   ],
+   "media": "part-tire"
+  },
+  {
+   "id": "p_tire_sport",
+   "slug": "apexgrip-sport-tire-set",
+   "sku": "GRP-TR-SPT2",
+   "name": "ApexGrip Sport Tire Set",
+   "brandId": "b_grip",
+   "categoryId": "c_tires",
+   "origin": "aftermarket",
+   "price": 359,
+   "rating": 4.8,
+   "reviewCount": 144,
+   "stock": "in_stock",
+   "fitment": [
+    {
+     "make": "Kawasaki",
+     "model": "Ninja ZX-6R",
+     "yearFrom": 2019,
+     "yearTo": 2026
+    },
+    {
+     "make": "Yamaha",
+     "model": "MT-09",
+     "yearFrom": 2014,
+     "yearTo": 2026
+    },
+    {
+     "make": "Triumph",
+     "model": "Street Triple RS",
+     "yearFrom": 2017,
+     "yearTo": 2026
+    }
+   ],
+   "description": "Dual-compound sport tire with fast warm-up and high edge grip.",
+   "specs": {
+    "Front": "120/70 ZR17",
+    "Rear": "180/55 ZR17",
+    "Usage": "Road / occasional track"
+   },
+   "badges": [],
+   "media": "part-tire"
+  },
+  {
+   "id": "p_chain_kit",
+   "slug": "x-ring-chain-sprocket-kit",
+   "sku": "TQF-CK-525",
+   "name": "X-Ring Chain & Sprocket Kit (525)",
+   "brandId": "b_torque",
+   "categoryId": "c_drive",
+   "origin": "aftermarket",
+   "price": 219,
+   "rating": 4.6,
+   "reviewCount": 97,
+   "stock": "in_stock",
+   "fitment": [
+    {
+     "make": "Triumph",
+     "model": "Tiger 900 Rally Pro",
+     "yearFrom": 2020,
+     "yearTo": 2026
+    },
+    {
+     "make": "Yamaha",
+     "model": "MT-09",
+     "yearFrom": 2021,
+     "yearTo": 2026
+    },
+    {
+     "make": "KTM",
+     "model": "690 Enduro R",
+     "yearFrom": 2019,
+     "yearTo": 2026
+    }
+   ],
+   "description": "Gold X-ring chain with steel rear and front sprockets. Stock gearing.",
+   "specs": {
+    "Pitch": "525",
+    "Links": "118 (cut to fit)",
+    "Rivet": "Included"
+   },
+   "badges": [],
+   "media": "part-chain"
+  },
+  {
+   "id": "p_battery",
+   "slug": "lithium-battery-ytz14s",
+   "sku": "HAL-LB-14S",
+   "name": "Lithium Battery (YTZ14S equivalent)",
+   "brandId": "b_halcyon",
+   "categoryId": "c_electrical",
+   "origin": "aftermarket",
+   "price": 179,
+   "rating": 4.4,
+   "reviewCount": 210,
+   "stock": "in_stock",
+   "fitment": [
+    {
+     "make": "Yamaha",
+     "model": "MT-09",
+     "yearFrom": 2014,
+     "yearTo": 2026
+    },
+    {
+     "make": "Kawasaki",
+     "model": "Versys 650",
+     "yearFrom": 2015,
+     "yearTo": 2026
+    },
+    {
+     "make": "Honda",
+     "model": "Africa Twin",
+     "yearFrom": 2016,
+     "yearTo": 2026
+    }
+   ],
+   "description": "Saves 3 kg over lead-acid. Built-in battery management and 3-year warranty.",
+   "specs": {
+    "Chemistry": "LiFePO4",
+    "Cold cranking": "290 A",
+    "Warranty": "3 years"
+   },
+   "badges": [],
+   "media": "part-battery"
+  },
+  {
+   "id": "p_aux_lights",
+   "slug": "led-auxiliary-light-kit",
+   "sku": "HAL-AL-2000",
+   "name": "LED Auxiliary Light Kit",
+   "brandId": "b_halcyon",
+   "categoryId": "c_lighting",
+   "origin": "aftermarket",
+   "price": 329,
+   "compareAtPrice": 379,
+   "rating": 4.7,
+   "reviewCount": 175,
+   "stock": "in_stock",
+   "fitment": "universal",
+   "description": "Pair of 2,000-lumen spot/flood lights with switch and wiring harness.",
+   "specs": {
+    "Output": "2 × 2,000 lm",
+    "Pattern": "Spot / flood",
+    "Rating": "IP68"
+   },
+   "badges": [
+    "deal"
+   ],
+   "media": "part-light"
+  },
+  {
+   "id": "p_shock_gs",
+   "slug": "adjustable-rear-shock-adventure",
+   "sku": "APX-RS-ADV",
+   "name": "Adjustable Rear Shock",
+   "brandId": "b_apex",
+   "categoryId": "c_suspension",
+   "origin": "aftermarket",
+   "price": 1249,
+   "rating": 4.9,
+   "reviewCount": 23,
+   "stock": "low_stock",
+   "fitment": [
+    {
+     "make": "Triumph",
+     "model": "Tiger 900 Rally Pro",
+     "yearFrom": 2020,
+     "yearTo": 2026
+    },
+    {
+     "make": "Yamaha",
+     "model": "Ténéré 700",
+     "yearFrom": 2019,
+     "yearTo": 2026
+    }
+   ],
+   "description": "Remote preload, compression and rebound adjustment. Sprung for your weight at checkout.",
+   "specs": {
+    "Adjustment": "Preload / comp / rebound",
+    "Spring": "Custom rate"
+   },
+   "badges": [
+    "exclusive"
+   ],
+   "media": "part-shock"
+  },
+  {
+   "id": "p_helmet_modular",
+   "slug": "stratos-voyager-modular-helmet",
+   "sku": "STR-HM-VOY",
+   "name": "Voyager Modular Helmet",
+   "brandId": "b_stratos",
+   "categoryId": "c_helmets",
+   "origin": "aftermarket",
+   "price": 549,
+   "rating": 4.8,
+   "reviewCount": 412,
+   "stock": "in_stock",
+   "fitment": "universal",
+   "description": "DOT/ECE 22.06 modular helmet with drop-down sun visor and intercom pocket.",
+   "specs": {
+    "Certification": "DOT, ECE 22.06",
+    "Weight": "1,650 g",
+    "Shell": "Fibreglass composite"
+   },
+   "badges": [
+    "best_seller"
+   ],
+   "media": "gear-helmet"
+  },
+  {
+   "id": "p_helmet_adv",
+   "slug": "stratos-summit-adventure-helmet",
+   "sku": "STR-HA-SUM",
+   "name": "Summit Adventure Helmet",
+   "brandId": "b_stratos",
+   "categoryId": "c_helmets",
+   "origin": "aftermarket",
+   "price": 449,
+   "compareAtPrice": 499,
+   "rating": 4.6,
+   "reviewCount": 158,
+   "stock": "in_stock",
+   "fitment": "universal",
+   "description": "Peaked adventure helmet with goggle-ready eyeport and huge ventilation.",
+   "specs": {
+    "Certification": "DOT, ECE 22.06",
+    "Weight": "1,540 g",
+    "Shell": "Composite"
+   },
+   "badges": [
+    "deal"
+   ],
+   "media": "gear-helmet"
+  },
+  {
+   "id": "p_jacket_adv",
+   "slug": "nordvik-traverse-jacket",
+   "sku": "NRD-JK-TRV",
+   "name": "Traverse 3-Season Jacket",
+   "brandId": "b_nordvik",
+   "categoryId": "c_jackets",
+   "origin": "aftermarket",
+   "price": 499,
+   "rating": 4.7,
+   "reviewCount": 233,
+   "stock": "in_stock",
+   "fitment": "universal",
+   "description": "Waterproof laminated textile with removable thermal liner and Level 2 armour.",
+   "specs": {
+    "Armour": "CE Level 2",
+    "Waterproofing": "Laminated membrane",
+    "Season": "3-season"
+   },
+   "badges": [],
+   "media": "gear-jacket"
+  },
+  {
+   "id": "p_gloves",
+   "slug": "nordvik-ridgeline-gloves",
+   "sku": "NRD-GL-RDG",
+   "name": "Ridgeline Touring Gloves",
+   "brandId": "b_nordvik",
+   "categoryId": "c_gloves",
+   "origin": "aftermarket",
+   "price": 129,
+   "rating": 4.5,
+   "reviewCount": 189,
+   "stock": "in_stock",
+   "fitment": "universal",
+   "description": "Goatskin and textile with knuckle protection and touchscreen fingertips.",
+   "specs": {
+    "Material": "Goatskin / textile",
+    "Protection": "Hard knuckle",
+    "Waterproof": "Yes"
+   },
+   "badges": [
+    "new"
+   ],
+   "media": "gear-gloves"
+  },
+  {
+   "id": "p_boots",
+   "slug": "nordvik-pathfinder-boots",
+   "sku": "NRD-BT-PTH",
+   "name": "Pathfinder Adventure Boots",
+   "brandId": "b_nordvik",
+   "categoryId": "c_boots",
+   "origin": "aftermarket",
+   "price": 389,
+   "rating": 4.6,
+   "reviewCount": 97,
+   "stock": "in_stock",
+   "fitment": "universal",
+   "description": "Waterproof adventure boot with walkable sole and shin protection.",
+   "specs": {
+    "Certification": "CE EN 13634",
+    "Closure": "Buckles",
+    "Waterproof": "Yes"
+   },
+   "badges": [],
+   "media": "gear-boots"
+  },
+  {
+   "id": "p_panniers",
+   "slug": "ironclad-alloy-pannier-set",
+   "sku": "IRC-PN-ALU",
+   "name": "Alloy Pannier Set with Racks",
+   "brandId": "b_ironclad",
+   "categoryId": "c_luggage",
+   "origin": "aftermarket",
+   "price": 1099,
+   "rating": 4.8,
+   "reviewCount": 64,
+   "stock": "in_stock",
+   "fitment": [
+    {
+     "make": "BMW",
+     "model": "R 1300 GS",
+     "yearFrom": 2024,
+     "yearTo": 2026
+    },
+    {
+     "make": "Triumph",
+     "model": "Tiger 900 Rally Pro",
+     "yearFrom": 2020,
+     "yearTo": 2026
+    },
+    {
+     "make": "Honda",
+     "model": "Africa Twin",
+     "yearFrom": 2016,
+     "yearTo": 2026
+    }
+   ],
+   "description": "Lockable 37 L + 45 L aluminium cases with bike-specific quick-release racks.",
+   "specs": {
+    "Capacity": "37 L + 45 L",
+    "Material": "2 mm aluminium",
+    "Locks": "Keyed alike"
+   },
+   "badges": [
+    "best_seller"
+   ],
+   "media": "acc-luggage"
+  },
+  {
+   "id": "p_tankbag",
+   "slug": "ironclad-quicklock-tank-bag",
+   "sku": "IRC-TB-QL",
+   "name": "QuickLock Tank Bag 15 L",
+   "brandId": "b_ironclad",
+   "categoryId": "c_luggage",
+   "origin": "aftermarket",
+   "price": 159,
+   "rating": 4.4,
+   "reviewCount": 120,
+   "stock": "in_stock",
+   "fitment": "universal",
+   "description": "Expandable tank bag with clear map/phone window and rain cover.",
+   "specs": {
+    "Capacity": "11–15 L",
+    "Mount": "Ring lock (adapter sold separately)"
+   },
+   "badges": [],
+   "media": "acc-luggage"
+  },
+  {
+   "id": "p_crashbars",
+   "slug": "ironclad-crash-bars-boxer",
+   "sku": "IRC-CB-1300",
+   "name": "Upper & Lower Crash Bars",
+   "brandId": "b_ironclad",
+   "categoryId": "c_protection",
+   "origin": "aftermarket",
+   "price": 469,
+   "rating": 4.7,
+   "reviewCount": 38,
+   "stock": "in_stock",
+   "fitment": [
+    {
+     "make": "BMW",
+     "model": "R 1300 GS",
+     "yearFrom": 2024,
+     "yearTo": 2026
+    }
+   ],
+   "description": "Powder-coated steel bars protecting cylinders, radiator and fairing.",
+   "specs": {
+    "Material": "25 mm stainless steel",
+    "Finish": "Black powder coat"
+   },
+   "badges": [
+    "new"
+   ],
+   "media": "acc-protection"
+  },
+  {
+   "id": "p_skidplate",
+   "slug": "ironclad-skid-plate-enduro",
+   "sku": "IRC-SP-690",
+   "name": "Aluminium Skid Plate",
+   "brandId": "b_ironclad",
+   "categoryId": "c_protection",
+   "origin": "aftermarket",
+   "price": 239,
+   "rating": 4.6,
+   "reviewCount": 22,
+   "stock": "out_of_stock",
+   "fitment": [
+    {
+     "make": "KTM",
+     "model": "690 Enduro R",
+     "yearFrom": 2019,
+     "yearTo": 2026
+    }
+   ],
+   "description": "4 mm aluminium bash plate covering frame rails and engine cases.",
+   "specs": {
+    "Thickness": "4 mm",
+    "Material": "5052 aluminium"
+   },
+   "badges": [],
+   "media": "acc-protection"
+  },
+  {
+   "id": "p_intercom",
+   "slug": "mesh-intercom-duo",
+   "sku": "HAL-IC-DUO",
+   "name": "Mesh Intercom (Duo Pack)",
+   "brandId": "b_halcyon",
+   "categoryId": "c_comms",
+   "origin": "aftermarket",
+   "price": 399,
+   "compareAtPrice": 459,
+   "rating": 4.5,
+   "reviewCount": 266,
+   "stock": "in_stock",
+   "fitment": "universal",
+   "description": "Group mesh intercom with music sharing and voice commands. Two units.",
+   "specs": {
+    "Range": "Up to 1.2 mi",
+    "Riders": "Up to 24 (mesh)",
+    "Battery": "13 h talk"
+   },
+   "badges": [
+    "deal"
+   ],
+   "media": "acc-comms"
+  },
+  {
+   "id": "p_windscreen",
+   "slug": "touring-windscreen-tall",
+   "sku": "OEM-WS-RG",
+   "name": "Tall Touring Windscreen",
+   "brandId": "b_oem",
+   "categoryId": "c_protection",
+   "origin": "oem",
+   "price": 249,
+   "rating": 4.3,
+   "reviewCount": 45,
+   "stock": "in_stock",
+   "fitment": [
+    {
+     "make": "Harley-Davidson",
+     "model": "Road Glide",
+     "yearFrom": 2017,
+     "yearTo": 2026
+    }
+   ],
+   "description": "Genuine 15-inch tinted windscreen for reduced buffeting at highway speed.",
+   "specs": {
+    "Height": "15 in",
+    "Tint": "Light smoke"
+   },
+   "badges": [],
+   "media": "acc-protection"
+  },
+  {
+   "id": "p_ev_charger",
+   "slug": "portable-ev-charger-zero",
+   "sku": "OEM-EV-6KW",
+   "name": "Portable Rapid Charger 6 kW",
+   "brandId": "b_oem",
+   "categoryId": "c_electrical",
+   "origin": "oem",
+   "price": 1695,
+   "rating": 4.7,
+   "reviewCount": 14,
+   "stock": "low_stock",
+   "fitment": [
+    {
+     "make": "Zero",
+     "model": "SR/S",
+     "yearFrom": 2020,
+     "yearTo": 2026
+    }
+   ],
+   "description": "Accessory charger that adds up to 6 kW alongside the on-board charger.",
+   "specs": {
+    "Output": "6 kW",
+    "Connector": "J1772"
+   },
+   "badges": [],
+   "media": "part-battery"
+  }
+ ],
+ "saleListings": [
+  {
+   "id": "sl_1",
+   "slug": "2025-bmw-r-1300-gs-new",
+   "modelId": "m_r1300gs",
+   "organizationId": "org_iron",
+   "branchId": "br_den",
+   "condition": "new",
+   "price": 21995,
+   "msrp": 22495,
+   "mileage": 12,
+   "color": "Racing Blue",
+   "vinLast6": "A41290",
+   "status": "active",
+   "listedAt": "2026-11-02",
+   "features": [
+    "Comfort package",
+    "Adaptive headlight",
+    "Factory warranty"
+   ],
+   "media": "bike-adventure-blue"
+  },
+  {
+   "id": "sl_2",
+   "slug": "2023-bmw-r-1250-gs-used",
+   "modelId": "m_r1300gs",
+   "organizationId": "org_iron",
+   "branchId": "br_las",
+   "condition": "certified",
+   "price": 15490,
+   "mileage": 14200,
+   "color": "Triple Black",
+   "vinLast6": "B77231",
+   "status": "active",
+   "listedAt": "2026-10-18",
+   "features": [
+    "Ex-rental, full service history",
+    "New tires",
+    "Panniers included"
+   ],
+   "media": "bike-adventure-graphite"
+  },
+  {
+   "id": "sl_3",
+   "slug": "2025-ducati-multistrada-v4-s-new",
+   "modelId": "m_multi_v4s",
+   "organizationId": "org_iron",
+   "branchId": "br_lax",
+   "condition": "new",
+   "price": 27995,
+   "msrp": 28895,
+   "mileage": 8,
+   "color": "Ducati Red",
+   "vinLast6": "D10345",
+   "status": "active",
+   "listedAt": "2026-11-10",
+   "features": [
+    "Radar package",
+    "Spoked wheels",
+    "Factory warranty"
+   ],
+   "media": "bike-adventure-red"
+  },
+  {
+   "id": "sl_4",
+   "slug": "2024-harley-davidson-road-glide-used",
+   "modelId": "m_roadglide",
+   "organizationId": "org_iron",
+   "branchId": "br_las",
+   "condition": "used",
+   "price": 22750,
+   "mileage": 9850,
+   "color": "Vivid Black",
+   "vinLast6": "H55219",
+   "status": "active",
+   "listedAt": "2026-09-30",
+   "features": [
+    "Stage 1 intake",
+    "Tall windscreen",
+    "Heated grips"
+   ],
+   "media": "bike-touring-black"
+  },
+  {
+   "id": "sl_5",
+   "slug": "2025-honda-gold-wing-tour-new",
+   "modelId": "m_goldwing",
+   "organizationId": "org_ridge",
+   "branchId": "br_mia",
+   "condition": "new",
+   "price": 29499,
+   "msrp": 29999,
+   "mileage": 5,
+   "color": "Pearl Glare White",
+   "vinLast6": "G90011",
+   "status": "active",
+   "listedAt": "2026-11-15",
+   "features": [
+    "DCT",
+    "Airbag",
+    "Factory warranty"
+   ],
+   "media": "bike-touring-pearl"
+  },
+  {
+   "id": "sl_6",
+   "slug": "2024-indian-chief-dark-horse-used",
+   "modelId": "m_chief",
+   "organizationId": "org_ridge",
+   "branchId": "br_mia",
+   "condition": "certified",
+   "price": 15990,
+   "mileage": 6300,
+   "color": "Black Smoke",
+   "vinLast6": "I22874",
+   "status": "reserved",
+   "listedAt": "2026-10-05",
+   "features": [
+    "Certified pre-owned",
+    "12-month warranty",
+    "Solo seat"
+   ],
+   "media": "bike-cruiser-black"
+  },
+  {
+   "id": "sl_7",
+   "slug": "2025-kawasaki-ninja-zx-6r-new",
+   "modelId": "m_zx6r",
+   "organizationId": "org_iron",
+   "branchId": "br_lax",
+   "condition": "new",
+   "price": 11799,
+   "msrp": 11999,
+   "mileage": 3,
+   "color": "Lime Green",
+   "vinLast6": "K66120",
+   "status": "active",
+   "listedAt": "2026-11-20",
+   "features": [
+    "KRT livery",
+    "Quickshifter",
+    "Factory warranty"
+   ],
+   "media": "bike-sport-green"
+  },
+  {
+   "id": "sl_8",
+   "slug": "2023-yamaha-mt-09-used",
+   "modelId": "m_mt09",
+   "organizationId": "org_iron",
+   "branchId": "br_den",
+   "condition": "used",
+   "price": 8450,
+   "mileage": 11700,
+   "color": "Midnight Cyan",
+   "vinLast6": "Y30982",
+   "status": "active",
+   "listedAt": "2026-10-22",
+   "features": [
+    "Slip-on exhaust",
+    "Tail tidy",
+    "New chain"
+   ],
+   "media": "bike-naked-cyan"
+  },
+  {
+   "id": "sl_9",
+   "slug": "2025-triumph-scrambler-1200-x-new",
+   "modelId": "m_scram1200",
+   "organizationId": "org_ridge",
+   "branchId": "br_ash",
+   "condition": "new",
+   "price": 13995,
+   "msrp": 14295,
+   "mileage": 10,
+   "color": "Ash Grey",
+   "vinLast6": "T44410",
+   "status": "active",
+   "listedAt": "2026-11-08",
+   "features": [
+    "Off-road pack",
+    "Heated grips",
+    "Factory warranty"
+   ],
+   "media": "bike-scrambler-olive"
+  },
+  {
+   "id": "sl_10",
+   "slug": "2024-ktm-690-enduro-r-used",
+   "modelId": "m_690enduro",
+   "organizationId": "org_iron",
+   "branchId": "br_las",
+   "condition": "used",
+   "price": 9200,
+   "mileage": 4100,
+   "color": "KTM Orange",
+   "vinLast6": "K90215",
+   "status": "active",
+   "listedAt": "2026-11-01",
+   "features": [
+    "Rally tower",
+    "Skid plate",
+    "Hand guards"
+   ],
+   "media": "bike-dualsport-orange"
+  },
+  {
+   "id": "sl_11",
+   "slug": "2025-zero-sr-s-new",
+   "modelId": "m_srs",
+   "organizationId": "org_ridge",
+   "branchId": "br_mia",
+   "condition": "new",
+   "price": 21495,
+   "msrp": 21995,
+   "mileage": 2,
+   "color": "Skyline Blue",
+   "vinLast6": "Z11873",
+   "status": "active",
+   "listedAt": "2026-11-12",
+   "features": [
+    "Rapid charger",
+    "Factory warranty",
+    "Heated grips"
+   ],
+   "media": "bike-electric-blue"
+  },
+  {
+   "id": "sl_12",
+   "slug": "2024-royal-enfield-himalayan-450-used",
+   "modelId": "m_himalayan",
+   "organizationId": "org_iron",
+   "branchId": "br_den",
+   "condition": "certified",
+   "price": 5395,
+   "mileage": 3250,
+   "color": "Kamet White",
+   "vinLast6": "R50443",
+   "status": "active",
+   "listedAt": "2026-10-28",
+   "features": [
+    "Ex-rental, full service history",
+    "Crash bars",
+    "Low seat"
+   ],
+   "media": "bike-adventure-sand"
+  }
+ ],
+ "reviews": [
+  {
+   "id": "rv_1",
+   "targetId": "m_r1300gs",
+   "author": "Jordan P.",
+   "rating": 5,
+   "title": "Effortless over three passes",
+   "body": "Picked it up in Denver and rode Independence Pass the same afternoon. The bike was spotless and the luggage was already fitted.",
+   "date": "2026-10-12",
+   "ride": "Rocky Mountain loop",
+   "verified": true
+  },
+  {
+   "id": "rv_2",
+   "targetId": "m_r1300gs",
+   "author": "Samira K.",
+   "rating": 4,
+   "title": "Great bike, tall for me",
+   "body": "Handles beautifully. Ask for the low seat if you're under 5'8\".",
+   "date": "2026-09-03",
+   "verified": true
+  },
+  {
+   "id": "rv_3",
+   "targetId": "m_roadglide",
+   "author": "Chris D.",
+   "rating": 5,
+   "title": "Vegas to the Canyon in comfort",
+   "body": "Hours in the saddle and no fatigue. Staff walked us through everything at pickup.",
+   "date": "2026-08-21",
+   "ride": "Grand Canyon loop",
+   "verified": true
+  },
+  {
+   "id": "rv_4",
+   "targetId": "p_helmet_modular",
+   "author": "Alex R.",
+   "rating": 5,
+   "title": "Quiet and comfortable",
+   "body": "Noticeably quieter than my old lid at highway speed. Sun visor is perfect.",
+   "date": "2026-11-02",
+   "verified": true
+  },
+  {
+   "id": "rv_5",
+   "targetId": "p_helmet_modular",
+   "author": "Priya S.",
+   "rating": 4,
+   "title": "Runs slightly small",
+   "body": "Order a size up if you're between sizes. Otherwise excellent.",
+   "date": "2026-10-19",
+   "verified": true
+  },
+  {
+   "id": "rv_6",
+   "targetId": "p_pads_gs",
+   "author": "Tom H.",
+   "rating": 5,
+   "title": "Strong initial bite",
+   "body": "Fitted in 20 minutes. Much better feel than the worn originals.",
+   "date": "2026-10-01",
+   "verified": true
+  },
+  {
+   "id": "rv_7",
+   "targetId": "p_tire_adv",
+   "author": "Maya L.",
+   "rating": 5,
+   "title": "Gravel confidence",
+   "body": "Did 2,000 miles including forest roads. Wear is minimal.",
+   "date": "2026-09-15",
+   "verified": true
+  },
+  {
+   "id": "rv_8",
+   "targetId": "m_tiger900",
+   "author": "Diego M.",
+   "rating": 5,
+   "title": "Best rental experience I've had",
+   "body": "Online check-in, QR pickup and a 10-minute handover. Bike was perfect.",
+   "date": "2026-11-05",
+   "ride": "San Juan Skyway",
+   "verified": true
+  }
+ ],
+ "plans": [
+  {
+   "id": "pl_rider",
+   "audience": "customer",
+   "name": "Rider",
+   "priceMonthly": 0,
+   "priceYearly": 0,
+   "tagline": "Everything you need to ride and shop.",
+   "features": [
+    "Save bikes to My Garage",
+    "Fitment-matched parts",
+    "Order & rental tracking",
+    "Maintenance reminders"
+   ]
+  },
+  {
+   "id": "pl_rider_plus",
+   "audience": "customer",
+   "name": "Rider+",
+   "priceMonthly": 9.99,
+   "priceYearly": 99,
+   "tagline": "For riders who ride often.",
+   "highlighted": true,
+   "features": [
+    "Everything in Rider",
+    "10% off rentals",
+    "Free shipping on parts",
+    "2× loyalty points",
+    "Free rental add-on per trip"
+   ]
+  },
+  {
+   "id": "pl_road_club",
+   "audience": "customer",
+   "name": "Road Club",
+   "priceMonthly": 24.99,
+   "priceYearly": 249,
+   "tagline": "Our best rates and perks.",
+   "features": [
+    "Everything in Rider+",
+    "15% off rentals",
+    "Premium insurance at basic price",
+    "Priority service booking",
+    "Members-only experiences"
+   ]
+  },
+  {
+   "id": "pl_biz_starter",
+   "audience": "business",
+   "name": "Starter",
+   "priceMonthly": 79,
+   "priceYearly": 790,
+   "tagline": "Single location, getting started.",
+   "features": [
+    "1 branch",
+    "Up to 15 motorcycles",
+    "Rentals & parts storefront",
+    "3 staff seats",
+    "10% platform commission"
+   ]
+  },
+  {
+   "id": "pl_biz_pro",
+   "audience": "business",
+   "name": "Pro",
+   "priceMonthly": 199,
+   "priceYearly": 1990,
+   "tagline": "Growing multi-branch operators.",
+   "highlighted": true,
+   "features": [
+    "Up to 5 branches",
+    "Unlimited motorcycles",
+    "Maintenance & work orders",
+    "Fleet utilisation analytics",
+    "15 staff seats",
+    "8% platform commission"
+   ]
+  },
+  {
+   "id": "pl_biz_enterprise",
+   "audience": "business",
+   "name": "Enterprise",
+   "priceMonthly": 499,
+   "priceYearly": 4990,
+   "tagline": "Large fleets and dealer groups.",
+   "features": [
+    "Unlimited branches",
+    "Unlimited seats",
+    "Custom commission",
+    "Dedicated success manager",
+    "API access (Phase 2+)",
+    "6% platform commission"
+   ]
+  }
+ ],
+ "serviceOfferings": [
+  {
+   "id": "sv_minor",
+   "name": "Minor service",
+   "description": "Oil & filter, chain adjust, safety inspection, fluid top-up.",
+   "durationHours": 1.5,
+   "priceFrom": 189,
+   "interval": "Every 6,000 mi / 12 months"
+  },
+  {
+   "id": "sv_major",
+   "name": "Major service",
+   "description": "Minor service plus valve check, plugs, air filter, brake fluid.",
+   "durationHours": 4,
+   "priceFrom": 549,
+   "interval": "Every 12,000 mi / 24 months"
+  },
+  {
+   "id": "sv_tires",
+   "name": "Tire fitting",
+   "description": "Remove, fit and balance front and/or rear tires.",
+   "durationHours": 1,
+   "priceFrom": 79
+  },
+  {
+   "id": "sv_brakes",
+   "name": "Brake service",
+   "description": "Pads, fluid flush and caliper clean.",
+   "durationHours": 1.5,
+   "priceFrom": 159
+  },
+  {
+   "id": "sv_diag",
+   "name": "Diagnostics",
+   "description": "Electronic fault-code read and road test.",
+   "durationHours": 1,
+   "priceFrom": 99
+  },
+  {
+   "id": "sv_ppi",
+   "name": "Pre-purchase inspection",
+   "description": "120-point inspection with written report and photos.",
+   "durationHours": 2,
+   "priceFrom": 179
+  },
+  {
+   "id": "sv_accessory",
+   "name": "Accessory installation",
+   "description": "Lights, luggage, crash bars and electronics fitted.",
+   "durationHours": 2,
+   "priceFrom": 129
+  }
+ ],
+ "platformUsers": [
+  {
+   "id": "u_admin",
+   "name": "Avery Chen",
+   "email": "admin@cyclehub.example",
+   "role": "super_admin",
+   "status": "active",
+   "lastActiveAt": "2026-11-28",
+   "joinedAt": "2024-12-01"
+  },
+  {
+   "id": "u_owner",
+   "name": "Dana Whitaker",
+   "email": "owner@ironhorizon.example",
+   "role": "business_owner",
+   "organizationId": "org_iron",
+   "status": "active",
+   "lastActiveAt": "2026-11-28",
+   "joinedAt": "2025-03-14"
+  },
+  {
+   "id": "u_owner2",
+   "name": "Marcus Bell",
+   "email": "hello@blueridgerides.example",
+   "role": "business_owner",
+   "organizationId": "org_ridge",
+   "status": "active",
+   "lastActiveAt": "2026-11-27",
+   "joinedAt": "2025-08-02"
+  },
+  {
+   "id": "u_staff",
+   "name": "Riley Moreno",
+   "email": "riley@ironhorizon.example",
+   "role": "staff",
+   "organizationId": "org_iron",
+   "status": "active",
+   "lastActiveAt": "2026-11-28",
+   "joinedAt": "2025-04-01"
+  },
+  {
+   "id": "u_staff2",
+   "name": "Nina Patel",
+   "email": "nina@ironhorizon.example",
+   "role": "staff",
+   "organizationId": "org_iron",
+   "status": "active",
+   "lastActiveAt": "2026-11-27",
+   "joinedAt": "2025-06-11"
+  },
+  {
+   "id": "u_staff3",
+   "name": "Owen Brooks",
+   "email": "owen@blueridgerides.example",
+   "role": "staff",
+   "organizationId": "org_ridge",
+   "status": "invited",
+   "lastActiveAt": "2026-11-20",
+   "joinedAt": "2026-11-20"
+  },
+  {
+   "id": "u_mech",
+   "name": "Sam Okoye",
+   "email": "sam@ironhorizon.example",
+   "role": "mechanic",
+   "organizationId": "org_iron",
+   "status": "active",
+   "lastActiveAt": "2026-11-28",
+   "joinedAt": "2025-04-15"
+  },
+  {
+   "id": "u_mech2",
+   "name": "Theo Vance",
+   "email": "theo@ironhorizon.example",
+   "role": "mechanic",
+   "organizationId": "org_iron",
+   "status": "active",
+   "lastActiveAt": "2026-11-28",
+   "joinedAt": "2025-09-02"
+  },
+  {
+   "id": "u_mech3",
+   "name": "Lena Fischer",
+   "email": "lena@blueridgerides.example",
+   "role": "mechanic",
+   "organizationId": "org_ridge",
+   "status": "active",
+   "lastActiveAt": "2026-11-26",
+   "joinedAt": "2025-08-20"
+  },
+  {
+   "id": "u_cust",
+   "name": "Jordan Park",
+   "email": "jordan@example.com",
+   "role": "customer",
+   "status": "active",
+   "lastActiveAt": "2026-11-28",
+   "joinedAt": "2025-05-09"
+  },
+  {
+   "id": "u_cust2",
+   "name": "Samira Khan",
+   "email": "samira@example.com",
+   "role": "customer",
+   "status": "active",
+   "lastActiveAt": "2026-11-26",
+   "joinedAt": "2025-07-22"
+  },
+  {
+   "id": "u_cust3",
+   "name": "Chris Dalton",
+   "email": "chris@example.com",
+   "role": "customer",
+   "status": "active",
+   "lastActiveAt": "2026-11-24",
+   "joinedAt": "2025-10-03"
+  },
+  {
+   "id": "u_cust4",
+   "name": "Maya Lopez",
+   "email": "maya@example.com",
+   "role": "customer",
+   "status": "blocked",
+   "lastActiveAt": "2026-10-02",
+   "joinedAt": "2025-11-14"
+  },
+  {
+   "id": "u_cust5",
+   "name": "Diego Martins",
+   "email": "diego@example.com",
+   "role": "customer",
+   "status": "active",
+   "lastActiveAt": "2026-11-27",
+   "joinedAt": "2026-01-18"
+  }
+ ],
+ "demoUsers": {
+  "super_admin": {
+   "id": "u_admin",
+   "name": "Avery Chen",
+   "email": "admin@cyclehub.example",
+   "role": "super_admin",
+   "avatarInitials": "AC"
+  },
+  "business_owner": {
+   "id": "u_owner",
+   "name": "Dana Whitaker",
+   "email": "owner@ironhorizon.example",
+   "role": "business_owner",
+   "organizationId": "org_iron",
+   "branchIds": [
+    "br_den",
+    "br_las",
+    "br_lax"
+   ],
+   "avatarInitials": "DW"
+  },
+  "staff": {
+   "id": "u_staff",
+   "name": "Riley Moreno",
+   "email": "riley@ironhorizon.example",
+   "role": "staff",
+   "organizationId": "org_iron",
+   "branchIds": [
+    "br_den"
+   ],
+   "avatarInitials": "RM"
+  },
+  "mechanic": {
+   "id": "u_mech",
+   "name": "Sam Okoye",
+   "email": "sam@ironhorizon.example",
+   "role": "mechanic",
+   "organizationId": "org_iron",
+   "branchIds": [
+    "br_den"
+   ],
+   "avatarInitials": "SO"
+  },
+  "customer": {
+   "id": "u_cust",
+   "name": "Jordan Park",
+   "email": "jordan@example.com",
+   "role": "customer",
+   "avatarInitials": "JP"
+  }
+ },
+ "inventoryUnits": [
+  {
+   "id": "un_m_r1300gs_br_den_0",
+   "organizationId": "org_iron",
+   "branchId": "br_den",
+   "modelId": "m_r1300gs",
+   "vinLast6": "100000",
+   "plate": "CO-38O",
+   "purpose": "rental",
+   "condition": "used",
+   "status": "available",
+   "mileage": 2000,
+   "nextServiceAtMi": 6000,
+   "color": "Racing Blue"
+  },
+  {
+   "id": "un_m_r1300gs_br_den_1",
+   "organizationId": "org_iron",
+   "branchId": "br_den",
+   "modelId": "m_r1300gs",
+   "vinLast6": "107919",
+   "plate": "CO-39P",
+   "purpose": "both",
+   "condition": "used",
+   "status": "rented",
+   "mileage": 5517,
+   "nextServiceAtMi": 6000,
+   "color": "Racing Blue"
+  },
+  {
+   "id": "un_m_r1300gs_br_las_0",
+   "organizationId": "org_iron",
+   "branchId": "br_las",
+   "modelId": "m_r1300gs",
+   "vinLast6": "115838",
+   "plate": "NV-3AQ",
+   "purpose": "rental",
+   "condition": "used",
+   "status": "available",
+   "mileage": 9034,
+   "nextServiceAtMi": 12000,
+   "color": "Racing Blue"
+  },
+  {
+   "id": "un_m_r1300gs_br_las_1",
+   "organizationId": "org_iron",
+   "branchId": "br_las",
+   "modelId": "m_r1300gs",
+   "vinLast6": "123757",
+   "plate": "NV-3BR",
+   "purpose": "both",
+   "condition": "used",
+   "status": "reserved",
+   "mileage": 12551,
+   "nextServiceAtMi": 18000,
+   "color": "Racing Blue"
+  },
+  {
+   "id": "un_m_r1300gs_br_lax_0",
+   "organizationId": "org_iron",
+   "branchId": "br_lax",
+   "modelId": "m_r1300gs",
+   "vinLast6": "131676",
+   "plate": "CA-3CS",
+   "purpose": "rental",
+   "condition": "used",
+   "status": "maintenance",
+   "mileage": 16068,
+   "nextServiceAtMi": 18000,
+   "color": "Racing Blue"
+  },
+  {
+   "id": "un_m_r1300gs_br_lax_1",
+   "organizationId": "org_iron",
+   "branchId": "br_lax",
+   "modelId": "m_r1300gs",
+   "vinLast6": "139595",
+   "plate": "CA-3DT",
+   "purpose": "both",
+   "condition": "used",
+   "status": "available",
+   "mileage": 19585,
+   "nextServiceAtMi": 24000,
+   "color": "Racing Blue"
+  },
+  {
+   "id": "un_m_r1300gs_br_ash_0",
+   "organizationId": "org_ridge",
+   "branchId": "br_ash",
+   "modelId": "m_r1300gs",
+   "vinLast6": "147514",
+   "plate": "NC-3EU",
+   "purpose": "rental",
+   "condition": "used",
+   "status": "rented",
+   "mileage": 5102,
+   "nextServiceAtMi": 6000,
+   "color": "Racing Blue"
+  },
+  {
+   "id": "un_m_r1300gs_br_ash_1",
+   "organizationId": "org_ridge",
+   "branchId": "br_ash",
+   "modelId": "m_r1300gs",
+   "vinLast6": "155433",
+   "plate": "NC-3FV",
+   "purpose": "both",
+   "condition": "used",
+   "status": "available",
+   "mileage": 8619,
+   "nextServiceAtMi": 12000,
+   "color": "Racing Blue"
+  },
+  {
+   "id": "un_m_multi_v4s_br_den_0",
+   "organizationId": "org_iron",
+   "branchId": "br_den",
+   "modelId": "m_multi_v4s",
+   "vinLast6": "163352",
+   "plate": "CO-3GW",
+   "purpose": "rental",
+   "condition": "used",
+   "status": "rented",
+   "mileage": 12136,
+   "nextServiceAtMi": 18000,
+   "color": "Ducati Red"
+  },
+  {
+   "id": "un_m_multi_v4s_br_den_1",
+   "organizationId": "org_iron",
+   "branchId": "br_den",
+   "modelId": "m_multi_v4s",
+   "vinLast6": "171271",
+   "plate": "CO-3HX",
+   "purpose": "both",
+   "condition": "used",
+   "status": "available",
+   "mileage": 15653,
+   "nextServiceAtMi": 18000,
+   "color": "Ducati Red"
+  },
+  {
+   "id": "un_m_multi_v4s_br_lax_0",
+   "organizationId": "org_iron",
+   "branchId": "br_lax",
+   "modelId": "m_multi_v4s",
+   "vinLast6": "179190",
+   "plate": "CA-3IY",
+   "purpose": "rental",
+   "condition": "used",
+   "status": "reserved",
+   "mileage": 19170,
+   "nextServiceAtMi": 24000,
+   "color": "Ducati Red"
+  },
+  {
+   "id": "un_m_multi_v4s_br_lax_1",
+   "organizationId": "org_iron",
+   "branchId": "br_lax",
+   "modelId": "m_multi_v4s",
+   "vinLast6": "187109",
+   "plate": "CA-3JZ",
+   "purpose": "both",
+   "condition": "used",
+   "status": "maintenance",
+   "mileage": 4687,
+   "nextServiceAtMi": 6000,
+   "color": "Ducati Red"
+  },
+  {
+   "id": "un_m_tiger900_br_den_0",
+   "organizationId": "org_iron",
+   "branchId": "br_den",
+   "modelId": "m_tiger900",
+   "vinLast6": "195028",
+   "plate": "CO-3L0",
+   "purpose": "rental",
+   "condition": "used",
+   "status": "available",
+   "mileage": 8204,
+   "nextServiceAtMi": 12000,
+   "color": "Sapphire Black"
+  },
+  {
+   "id": "un_m_tiger900_br_den_1",
+   "organizationId": "org_iron",
+   "branchId": "br_den",
+   "modelId": "m_tiger900",
+   "vinLast6": "202947",
+   "plate": "CO-3M1",
+   "purpose": "both",
+   "condition": "used",
+   "status": "rented",
+   "mileage": 11721,
+   "nextServiceAtMi": 12000,
+   "color": "Sapphire Black"
+  },
+  {
+   "id": "un_m_tiger900_br_las_0",
+   "organizationId": "org_iron",
+   "branchId": "br_las",
+   "modelId": "m_tiger900",
+   "vinLast6": "210866",
+   "plate": "NV-3N2",
+   "purpose": "rental",
+   "condition": "used",
+   "status": "available",
+   "mileage": 15238,
+   "nextServiceAtMi": 18000,
+   "color": "Sapphire Black"
+  },
+  {
+   "id": "un_m_tiger900_br_las_1",
+   "organizationId": "org_iron",
+   "branchId": "br_las",
+   "modelId": "m_tiger900",
+   "vinLast6": "218785",
+   "plate": "NV-3O3",
+   "purpose": "both",
+   "condition": "used",
+   "status": "rented",
+   "mileage": 18755,
+   "nextServiceAtMi": 24000,
+   "color": "Sapphire Black"
+  },
+  {
+   "id": "un_m_tiger900_br_ash_0",
+   "organizationId": "org_ridge",
+   "branchId": "br_ash",
+   "modelId": "m_tiger900",
+   "vinLast6": "226704",
+   "plate": "NC-3P4",
+   "purpose": "rental",
+   "condition": "used",
+   "status": "available",
+   "mileage": 4272,
+   "nextServiceAtMi": 6000,
+   "color": "Sapphire Black"
+  },
+  {
+   "id": "un_m_tiger900_br_ash_1",
+   "organizationId": "org_ridge",
+   "branchId": "br_ash",
+   "modelId": "m_tiger900",
+   "vinLast6": "234623",
+   "plate": "NC-3Q5",
+   "purpose": "both",
+   "condition": "used",
+   "status": "reserved",
+   "mileage": 7789,
+   "nextServiceAtMi": 12000,
+   "color": "Sapphire Black"
+  },
+  {
+   "id": "un_m_himalayan_br_den_0",
+   "organizationId": "org_iron",
+   "branchId": "br_den",
+   "modelId": "m_himalayan",
+   "vinLast6": "242542",
+   "plate": "CO-3R6",
+   "purpose": "rental",
+   "condition": "used",
+   "status": "maintenance",
+   "mileage": 11306,
+   "nextServiceAtMi": 12000,
+   "color": "Kamet White"
+  },
+  {
+   "id": "un_m_himalayan_br_den_1",
+   "organizationId": "org_iron",
+   "branchId": "br_den",
+   "modelId": "m_himalayan",
+   "vinLast6": "250461",
+   "plate": "CO-3S7",
+   "purpose": "both",
+   "condition": "used",
+   "status": "available",
+   "mileage": 14823,
+   "nextServiceAtMi": 18000,
+   "color": "Kamet White"
+  },
+  {
+   "id": "un_m_himalayan_br_lax_0",
+   "organizationId": "org_iron",
+   "branchId": "br_lax",
+   "modelId": "m_himalayan",
+   "vinLast6": "258380",
+   "plate": "CA-3T8",
+   "purpose": "rental",
+   "condition": "used",
+   "status": "rented",
+   "mileage": 18340,
+   "nextServiceAtMi": 24000,
+   "color": "Kamet White"
+  },
+  {
+   "id": "un_m_himalayan_br_lax_1",
+   "organizationId": "org_iron",
+   "branchId": "br_lax",
+   "modelId": "m_himalayan",
+   "vinLast6": "266299",
+   "plate": "CA-3U9",
+   "purpose": "both",
+   "condition": "used",
+   "status": "available",
+   "mileage": 3857,
+   "nextServiceAtMi": 6000,
+   "color": "Kamet White"
+  },
+  {
+   "id": "un_m_himalayan_br_ash_0",
+   "organizationId": "org_ridge",
+   "branchId": "br_ash",
+   "modelId": "m_himalayan",
+   "vinLast6": "274218",
+   "plate": "NC-3VA",
+   "purpose": "rental",
+   "condition": "used",
+   "status": "rented",
+   "mileage": 7374,
+   "nextServiceAtMi": 12000,
+   "color": "Kamet White"
+  },
+  {
+   "id": "un_m_himalayan_br_ash_1",
+   "organizationId": "org_ridge",
+   "branchId": "br_ash",
+   "modelId": "m_himalayan",
+   "vinLast6": "282137",
+   "plate": "NC-3WB",
+   "purpose": "both",
+   "condition": "used",
+   "status": "available",
+   "mileage": 10891,
+   "nextServiceAtMi": 12000,
+   "color": "Kamet White"
+  },
+  {
+   "id": "un_m_roadglide_br_las_0",
+   "organizationId": "org_iron",
+   "branchId": "br_las",
+   "modelId": "m_roadglide",
+   "vinLast6": "290056",
+   "plate": "NV-3XC",
+   "purpose": "rental",
+   "condition": "used",
+   "status": "reserved",
+   "mileage": 14408,
+   "nextServiceAtMi": 18000,
+   "color": "Vivid Black"
+  },
+  {
+   "id": "un_m_roadglide_br_las_1",
+   "organizationId": "org_iron",
+   "branchId": "br_las",
+   "modelId": "m_roadglide",
+   "vinLast6": "297975",
+   "plate": "NV-3YD",
+   "purpose": "both",
+   "condition": "used",
+   "status": "maintenance",
+   "mileage": 17925,
+   "nextServiceAtMi": 18000,
+   "color": "Vivid Black"
+  },
+  {
+   "id": "un_m_roadglide_br_lax_0",
+   "organizationId": "org_iron",
+   "branchId": "br_lax",
+   "modelId": "m_roadglide",
+   "vinLast6": "305894",
+   "plate": "CA-3ZE",
+   "purpose": "rental",
+   "condition": "used",
+   "status": "available",
+   "mileage": 3442,
+   "nextServiceAtMi": 6000,
+   "color": "Vivid Black"
+  },
+  {
+   "id": "un_m_roadglide_br_lax_1",
+   "organizationId": "org_iron",
+   "branchId": "br_lax",
+   "modelId": "m_roadglide",
+   "vinLast6": "313813",
+   "plate": "CA-40F",
+   "purpose": "both",
+   "condition": "used",
+   "status": "rented",
+   "mileage": 6959,
+   "nextServiceAtMi": 12000,
+   "color": "Vivid Black"
+  },
+  {
+   "id": "un_m_roadglide_br_mia_0",
+   "organizationId": "org_ridge",
+   "branchId": "br_mia",
+   "modelId": "m_roadglide",
+   "vinLast6": "321732",
+   "plate": "FL-41G",
+   "purpose": "rental",
+   "condition": "used",
+   "status": "available",
+   "mileage": 10476,
+   "nextServiceAtMi": 12000,
+   "color": "Vivid Black"
+  },
+  {
+   "id": "un_m_roadglide_br_mia_1",
+   "organizationId": "org_ridge",
+   "branchId": "br_mia",
+   "modelId": "m_roadglide",
+   "vinLast6": "329651",
+   "plate": "FL-42H",
+   "purpose": "both",
+   "condition": "used",
+   "status": "rented",
+   "mileage": 13993,
+   "nextServiceAtMi": 18000,
+   "color": "Vivid Black"
+  },
+  {
+   "id": "un_m_roadglide_br_ash_0",
+   "organizationId": "org_ridge",
+   "branchId": "br_ash",
+   "modelId": "m_roadglide",
+   "vinLast6": "337570",
+   "plate": "NC-43I",
+   "purpose": "rental",
+   "condition": "used",
+   "status": "available",
+   "mileage": 17510,
+   "nextServiceAtMi": 18000,
+   "color": "Vivid Black"
+  },
+  {
+   "id": "un_m_roadglide_br_ash_1",
+   "organizationId": "org_ridge",
+   "branchId": "br_ash",
+   "modelId": "m_roadglide",
+   "vinLast6": "345489",
+   "plate": "NC-44J",
+   "purpose": "both",
+   "condition": "used",
+   "status": "reserved",
+   "mileage": 3027,
+   "nextServiceAtMi": 6000,
+   "color": "Vivid Black"
+  },
+  {
+   "id": "un_m_goldwing_br_las_0",
+   "organizationId": "org_iron",
+   "branchId": "br_las",
+   "modelId": "m_goldwing",
+   "vinLast6": "353408",
+   "plate": "NV-45K",
+   "purpose": "rental",
+   "condition": "used",
+   "status": "maintenance",
+   "mileage": 6544,
+   "nextServiceAtMi": 12000,
+   "color": "Pearl Glare White"
+  },
+  {
+   "id": "un_m_goldwing_br_las_1",
+   "organizationId": "org_iron",
+   "branchId": "br_las",
+   "modelId": "m_goldwing",
+   "vinLast6": "361327",
+   "plate": "NV-46L",
+   "purpose": "both",
+   "condition": "used",
+   "status": "available",
+   "mileage": 10061,
+   "nextServiceAtMi": 12000,
+   "color": "Pearl Glare White"
+  },
+  {
+   "id": "un_m_goldwing_br_mia_0",
+   "organizationId": "org_ridge",
+   "branchId": "br_mia",
+   "modelId": "m_goldwing",
+   "vinLast6": "369246",
+   "plate": "FL-47M",
+   "purpose": "rental",
+   "condition": "used",
+   "status": "rented",
+   "mileage": 13578,
+   "nextServiceAtMi": 18000,
+   "color": "Pearl Glare White"
+  },
+  {
+   "id": "un_m_goldwing_br_mia_1",
+   "organizationId": "org_ridge",
+   "branchId": "br_mia",
+   "modelId": "m_goldwing",
+   "vinLast6": "377165",
+   "plate": "FL-48N",
+   "purpose": "both",
+   "condition": "used",
+   "status": "available",
+   "mileage": 17095,
+   "nextServiceAtMi": 18000,
+   "color": "Pearl Glare White"
+  },
+  {
+   "id": "un_m_chief_br_lax_0",
+   "organizationId": "org_iron",
+   "branchId": "br_lax",
+   "modelId": "m_chief",
+   "vinLast6": "385084",
+   "plate": "CA-49O",
+   "purpose": "rental",
+   "condition": "used",
+   "status": "rented",
+   "mileage": 2612,
+   "nextServiceAtMi": 6000,
+   "color": "Black Smoke"
+  },
+  {
+   "id": "un_m_chief_br_lax_1",
+   "organizationId": "org_iron",
+   "branchId": "br_lax",
+   "modelId": "m_chief",
+   "vinLast6": "393003",
+   "plate": "CA-4AP",
+   "purpose": "both",
+   "condition": "used",
+   "status": "available",
+   "mileage": 6129,
+   "nextServiceAtMi": 12000,
+   "color": "Black Smoke"
+  },
+  {
+   "id": "un_m_chief_br_mia_0",
+   "organizationId": "org_ridge",
+   "branchId": "br_mia",
+   "modelId": "m_chief",
+   "vinLast6": "400922",
+   "plate": "FL-4BQ",
+   "purpose": "rental",
+   "condition": "used",
+   "status": "reserved",
+   "mileage": 9646,
+   "nextServiceAtMi": 12000,
+   "color": "Black Smoke"
+  },
+  {
+   "id": "un_m_chief_br_mia_1",
+   "organizationId": "org_ridge",
+   "branchId": "br_mia",
+   "modelId": "m_chief",
+   "vinLast6": "408841",
+   "plate": "FL-4CR",
+   "purpose": "both",
+   "condition": "used",
+   "status": "maintenance",
+   "mileage": 13163,
+   "nextServiceAtMi": 18000,
+   "color": "Black Smoke"
+  },
+  {
+   "id": "un_m_chief_br_las_0",
+   "organizationId": "org_iron",
+   "branchId": "br_las",
+   "modelId": "m_chief",
+   "vinLast6": "416760",
+   "plate": "NV-4DS",
+   "purpose": "rental",
+   "condition": "used",
+   "status": "available",
+   "mileage": 16680,
+   "nextServiceAtMi": 18000,
+   "color": "Black Smoke"
+  },
+  {
+   "id": "un_m_chief_br_las_1",
+   "organizationId": "org_iron",
+   "branchId": "br_las",
+   "modelId": "m_chief",
+   "vinLast6": "424679",
+   "plate": "NV-4ET",
+   "purpose": "both",
+   "condition": "used",
+   "status": "rented",
+   "mileage": 2197,
+   "nextServiceAtMi": 6000,
+   "color": "Black Smoke"
+  },
+  {
+   "id": "un_m_zx6r_br_lax_0",
+   "organizationId": "org_iron",
+   "branchId": "br_lax",
+   "modelId": "m_zx6r",
+   "vinLast6": "432598",
+   "plate": "CA-4FU",
+   "purpose": "rental",
+   "condition": "used",
+   "status": "available",
+   "mileage": 5714,
+   "nextServiceAtMi": 6000,
+   "color": "Lime Green"
+  },
+  {
+   "id": "un_m_zx6r_br_lax_1",
+   "organizationId": "org_iron",
+   "branchId": "br_lax",
+   "modelId": "m_zx6r",
+   "vinLast6": "440517",
+   "plate": "CA-4GV",
+   "purpose": "both",
+   "condition": "used",
+   "status": "rented",
+   "mileage": 9231,
+   "nextServiceAtMi": 12000,
+   "color": "Lime Green"
+  },
+  {
+   "id": "un_m_mt09_br_lax_0",
+   "organizationId": "org_iron",
+   "branchId": "br_lax",
+   "modelId": "m_mt09",
+   "vinLast6": "448436",
+   "plate": "CA-4HW",
+   "purpose": "rental",
+   "condition": "used",
+   "status": "available",
+   "mileage": 12748,
+   "nextServiceAtMi": 18000,
+   "color": "Midnight Cyan"
+  },
+  {
+   "id": "un_m_mt09_br_lax_1",
+   "organizationId": "org_iron",
+   "branchId": "br_lax",
+   "modelId": "m_mt09",
+   "vinLast6": "456355",
+   "plate": "CA-4IX",
+   "purpose": "both",
+   "condition": "used",
+   "status": "reserved",
+   "mileage": 16265,
+   "nextServiceAtMi": 18000,
+   "color": "Midnight Cyan"
+  },
+  {
+   "id": "un_m_mt09_br_mia_0",
+   "organizationId": "org_ridge",
+   "branchId": "br_mia",
+   "modelId": "m_mt09",
+   "vinLast6": "464274",
+   "plate": "FL-4JY",
+   "purpose": "rental",
+   "condition": "used",
+   "status": "maintenance",
+   "mileage": 19782,
+   "nextServiceAtMi": 24000,
+   "color": "Midnight Cyan"
+  },
+  {
+   "id": "un_m_mt09_br_mia_1",
+   "organizationId": "org_ridge",
+   "branchId": "br_mia",
+   "modelId": "m_mt09",
+   "vinLast6": "472193",
+   "plate": "FL-4KZ",
+   "purpose": "both",
+   "condition": "used",
+   "status": "available",
+   "mileage": 5299,
+   "nextServiceAtMi": 6000,
+   "color": "Midnight Cyan"
+  },
+  {
+   "id": "un_m_mt09_br_den_0",
+   "organizationId": "org_iron",
+   "branchId": "br_den",
+   "modelId": "m_mt09",
+   "vinLast6": "480112",
+   "plate": "CO-4M0",
+   "purpose": "rental",
+   "condition": "used",
+   "status": "rented",
+   "mileage": 8816,
+   "nextServiceAtMi": 12000,
+   "color": "Midnight Cyan"
+  },
+  {
+   "id": "un_m_mt09_br_den_1",
+   "organizationId": "org_iron",
+   "branchId": "br_den",
+   "modelId": "m_mt09",
+   "vinLast6": "488031",
+   "plate": "CO-4N1",
+   "purpose": "both",
+   "condition": "used",
+   "status": "available",
+   "mileage": 12333,
+   "nextServiceAtMi": 18000,
+   "color": "Midnight Cyan"
+  },
+  {
+   "id": "un_m_scram1200_br_den_0",
+   "organizationId": "org_iron",
+   "branchId": "br_den",
+   "modelId": "m_scram1200",
+   "vinLast6": "495950",
+   "plate": "CO-4O2",
+   "purpose": "rental",
+   "condition": "used",
+   "status": "rented",
+   "mileage": 15850,
+   "nextServiceAtMi": 18000,
+   "color": "Ash Grey"
+  },
+  {
+   "id": "un_m_scram1200_br_den_1",
+   "organizationId": "org_iron",
+   "branchId": "br_den",
+   "modelId": "m_scram1200",
+   "vinLast6": "503869",
+   "plate": "CO-4P3",
+   "purpose": "both",
+   "condition": "used",
+   "status": "available",
+   "mileage": 19367,
+   "nextServiceAtMi": 24000,
+   "color": "Ash Grey"
+  },
+  {
+   "id": "un_m_scram1200_br_ash_0",
+   "organizationId": "org_ridge",
+   "branchId": "br_ash",
+   "modelId": "m_scram1200",
+   "vinLast6": "511788",
+   "plate": "NC-4Q4",
+   "purpose": "rental",
+   "condition": "used",
+   "status": "reserved",
+   "mileage": 4884,
+   "nextServiceAtMi": 6000,
+   "color": "Ash Grey"
+  },
+  {
+   "id": "un_m_scram1200_br_ash_1",
+   "organizationId": "org_ridge",
+   "branchId": "br_ash",
+   "modelId": "m_scram1200",
+   "vinLast6": "519707",
+   "plate": "NC-4R5",
+   "purpose": "both",
+   "condition": "used",
+   "status": "maintenance",
+   "mileage": 8401,
+   "nextServiceAtMi": 12000,
+   "color": "Ash Grey"
+  },
+  {
+   "id": "un_m_690enduro_br_den_0",
+   "organizationId": "org_iron",
+   "branchId": "br_den",
+   "modelId": "m_690enduro",
+   "vinLast6": "527626",
+   "plate": "CO-4S6",
+   "purpose": "rental",
+   "condition": "used",
+   "status": "available",
+   "mileage": 11918,
+   "nextServiceAtMi": 12000,
+   "color": "KTM Orange"
+  },
+  {
+   "id": "un_m_690enduro_br_den_1",
+   "organizationId": "org_iron",
+   "branchId": "br_den",
+   "modelId": "m_690enduro",
+   "vinLast6": "535545",
+   "plate": "CO-4T7",
+   "purpose": "both",
+   "condition": "used",
+   "status": "rented",
+   "mileage": 15435,
+   "nextServiceAtMi": 18000,
+   "color": "KTM Orange"
+  },
+  {
+   "id": "un_m_690enduro_br_las_0",
+   "organizationId": "org_iron",
+   "branchId": "br_las",
+   "modelId": "m_690enduro",
+   "vinLast6": "543464",
+   "plate": "NV-4U8",
+   "purpose": "rental",
+   "condition": "used",
+   "status": "available",
+   "mileage": 18952,
+   "nextServiceAtMi": 24000,
+   "color": "KTM Orange"
+  },
+  {
+   "id": "un_m_690enduro_br_las_1",
+   "organizationId": "org_iron",
+   "branchId": "br_las",
+   "modelId": "m_690enduro",
+   "vinLast6": "551383",
+   "plate": "NV-4V9",
+   "purpose": "both",
+   "condition": "used",
+   "status": "rented",
+   "mileage": 4469,
+   "nextServiceAtMi": 6000,
+   "color": "KTM Orange"
+  },
+  {
+   "id": "un_m_srs_br_lax_0",
+   "organizationId": "org_iron",
+   "branchId": "br_lax",
+   "modelId": "m_srs",
+   "vinLast6": "559302",
+   "plate": "CA-4WA",
+   "purpose": "rental",
+   "condition": "used",
+   "status": "available",
+   "mileage": 7986,
+   "nextServiceAtMi": 12000,
+   "color": "Skyline Blue"
+  },
+  {
+   "id": "un_m_srs_br_lax_1",
+   "organizationId": "org_iron",
+   "branchId": "br_lax",
+   "modelId": "m_srs",
+   "vinLast6": "567221",
+   "plate": "CA-4XB",
+   "purpose": "both",
+   "condition": "used",
+   "status": "reserved",
+   "mileage": 11503,
+   "nextServiceAtMi": 12000,
+   "color": "Skyline Blue"
+  },
+  {
+   "id": "un_m_srs_br_mia_0",
+   "organizationId": "org_ridge",
+   "branchId": "br_mia",
+   "modelId": "m_srs",
+   "vinLast6": "575140",
+   "plate": "FL-4YC",
+   "purpose": "rental",
+   "condition": "used",
+   "status": "maintenance",
+   "mileage": 15020,
+   "nextServiceAtMi": 18000,
+   "color": "Skyline Blue"
+  },
+  {
+   "id": "un_m_srs_br_mia_1",
+   "organizationId": "org_ridge",
+   "branchId": "br_mia",
+   "modelId": "m_srs",
+   "vinLast6": "583059",
+   "plate": "FL-4ZD",
+   "purpose": "both",
+   "condition": "used",
+   "status": "available",
+   "mileage": 18537,
+   "nextServiceAtMi": 24000,
+   "color": "Skyline Blue"
+  }
+ ],
+ "stockLevels": [
+  {
+   "productId": "p_pads_gs",
+   "branchId": "br_den",
+   "onHand": 5,
+   "reserved": 0,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_pads_gs",
+   "branchId": "br_las",
+   "onHand": 8,
+   "reserved": 1,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_pads_gs",
+   "branchId": "br_lax",
+   "onHand": 6,
+   "reserved": 2,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_pads_multi",
+   "branchId": "br_den",
+   "onHand": 6,
+   "reserved": 1,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_pads_multi",
+   "branchId": "br_las",
+   "onHand": 9,
+   "reserved": 2,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_pads_multi",
+   "branchId": "br_lax",
+   "onHand": 7,
+   "reserved": 0,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_rotor_hd",
+   "branchId": "br_den",
+   "onHand": 3,
+   "reserved": 2,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_rotor_hd",
+   "branchId": "br_las",
+   "onHand": 1,
+   "reserved": 0,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_rotor_hd",
+   "branchId": "br_lax",
+   "onHand": 4,
+   "reserved": 1,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_oil_kit_gs",
+   "branchId": "br_den",
+   "onHand": 8,
+   "reserved": 0,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_oil_kit_gs",
+   "branchId": "br_las",
+   "onHand": 6,
+   "reserved": 1,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_oil_kit_gs",
+   "branchId": "br_lax",
+   "onHand": 9,
+   "reserved": 2,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_oil_kit_vtwin",
+   "branchId": "br_den",
+   "onHand": 9,
+   "reserved": 1,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_oil_kit_vtwin",
+   "branchId": "br_las",
+   "onHand": 7,
+   "reserved": 2,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_oil_kit_vtwin",
+   "branchId": "br_lax",
+   "onHand": 5,
+   "reserved": 0,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_air_triple",
+   "branchId": "br_den",
+   "onHand": 5,
+   "reserved": 2,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_air_triple",
+   "branchId": "br_las",
+   "onHand": 8,
+   "reserved": 0,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_air_triple",
+   "branchId": "br_lax",
+   "onHand": 6,
+   "reserved": 1,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_exhaust_mt09",
+   "branchId": "br_den",
+   "onHand": 6,
+   "reserved": 0,
+   "reorderPoint": 1
+  },
+  {
+   "productId": "p_exhaust_mt09",
+   "branchId": "br_las",
+   "onHand": 9,
+   "reserved": 1,
+   "reorderPoint": 1
+  },
+  {
+   "productId": "p_exhaust_mt09",
+   "branchId": "br_lax",
+   "onHand": 7,
+   "reserved": 2,
+   "reorderPoint": 1
+  },
+  {
+   "productId": "p_exhaust_scram",
+   "branchId": "br_den",
+   "onHand": 1,
+   "reserved": 1,
+   "reorderPoint": 1
+  },
+  {
+   "productId": "p_exhaust_scram",
+   "branchId": "br_las",
+   "onHand": 0,
+   "reserved": 0,
+   "reorderPoint": 1
+  },
+  {
+   "productId": "p_exhaust_scram",
+   "branchId": "br_lax",
+   "onHand": 2,
+   "reserved": 0,
+   "reorderPoint": 1
+  },
+  {
+   "productId": "p_tire_adv",
+   "branchId": "br_den",
+   "onHand": 8,
+   "reserved": 2,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_tire_adv",
+   "branchId": "br_las",
+   "onHand": 6,
+   "reserved": 0,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_tire_adv",
+   "branchId": "br_lax",
+   "onHand": 9,
+   "reserved": 1,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_tire_sport",
+   "branchId": "br_den",
+   "onHand": 9,
+   "reserved": 0,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_tire_sport",
+   "branchId": "br_las",
+   "onHand": 7,
+   "reserved": 1,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_tire_sport",
+   "branchId": "br_lax",
+   "onHand": 5,
+   "reserved": 2,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_chain_kit",
+   "branchId": "br_den",
+   "onHand": 5,
+   "reserved": 1,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_chain_kit",
+   "branchId": "br_las",
+   "onHand": 8,
+   "reserved": 2,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_chain_kit",
+   "branchId": "br_lax",
+   "onHand": 6,
+   "reserved": 0,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_battery",
+   "branchId": "br_den",
+   "onHand": 6,
+   "reserved": 2,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_battery",
+   "branchId": "br_las",
+   "onHand": 9,
+   "reserved": 0,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_battery",
+   "branchId": "br_lax",
+   "onHand": 7,
+   "reserved": 1,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_aux_lights",
+   "branchId": "br_den",
+   "onHand": 7,
+   "reserved": 0,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_aux_lights",
+   "branchId": "br_las",
+   "onHand": 5,
+   "reserved": 1,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_aux_lights",
+   "branchId": "br_lax",
+   "onHand": 8,
+   "reserved": 2,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_shock_gs",
+   "branchId": "br_den",
+   "onHand": 4,
+   "reserved": 1,
+   "reorderPoint": 1
+  },
+  {
+   "productId": "p_shock_gs",
+   "branchId": "br_las",
+   "onHand": 2,
+   "reserved": 2,
+   "reorderPoint": 1
+  },
+  {
+   "productId": "p_shock_gs",
+   "branchId": "br_lax",
+   "onHand": 5,
+   "reserved": 0,
+   "reorderPoint": 1
+  },
+  {
+   "productId": "p_helmet_modular",
+   "branchId": "br_den",
+   "onHand": 9,
+   "reserved": 2,
+   "reorderPoint": 1
+  },
+  {
+   "productId": "p_helmet_modular",
+   "branchId": "br_las",
+   "onHand": 7,
+   "reserved": 0,
+   "reorderPoint": 1
+  },
+  {
+   "productId": "p_helmet_modular",
+   "branchId": "br_lax",
+   "onHand": 5,
+   "reserved": 1,
+   "reorderPoint": 1
+  },
+  {
+   "productId": "p_helmet_adv",
+   "branchId": "br_den",
+   "onHand": 5,
+   "reserved": 0,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_helmet_adv",
+   "branchId": "br_las",
+   "onHand": 8,
+   "reserved": 1,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_helmet_adv",
+   "branchId": "br_lax",
+   "onHand": 6,
+   "reserved": 2,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_jacket_adv",
+   "branchId": "br_den",
+   "onHand": 6,
+   "reserved": 1,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_jacket_adv",
+   "branchId": "br_las",
+   "onHand": 9,
+   "reserved": 2,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_jacket_adv",
+   "branchId": "br_lax",
+   "onHand": 7,
+   "reserved": 0,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_gloves",
+   "branchId": "br_den",
+   "onHand": 7,
+   "reserved": 2,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_gloves",
+   "branchId": "br_las",
+   "onHand": 5,
+   "reserved": 0,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_gloves",
+   "branchId": "br_lax",
+   "onHand": 8,
+   "reserved": 1,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_boots",
+   "branchId": "br_den",
+   "onHand": 8,
+   "reserved": 0,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_boots",
+   "branchId": "br_las",
+   "onHand": 6,
+   "reserved": 1,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_boots",
+   "branchId": "br_lax",
+   "onHand": 9,
+   "reserved": 2,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_panniers",
+   "branchId": "br_den",
+   "onHand": 9,
+   "reserved": 1,
+   "reorderPoint": 1
+  },
+  {
+   "productId": "p_panniers",
+   "branchId": "br_las",
+   "onHand": 7,
+   "reserved": 2,
+   "reorderPoint": 1
+  },
+  {
+   "productId": "p_panniers",
+   "branchId": "br_lax",
+   "onHand": 5,
+   "reserved": 0,
+   "reorderPoint": 1
+  },
+  {
+   "productId": "p_tankbag",
+   "branchId": "br_den",
+   "onHand": 5,
+   "reserved": 2,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_tankbag",
+   "branchId": "br_las",
+   "onHand": 8,
+   "reserved": 0,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_tankbag",
+   "branchId": "br_lax",
+   "onHand": 6,
+   "reserved": 1,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_crashbars",
+   "branchId": "br_den",
+   "onHand": 6,
+   "reserved": 0,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_crashbars",
+   "branchId": "br_las",
+   "onHand": 9,
+   "reserved": 1,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_crashbars",
+   "branchId": "br_lax",
+   "onHand": 7,
+   "reserved": 2,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_skidplate",
+   "branchId": "br_den",
+   "onHand": 1,
+   "reserved": 1,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_skidplate",
+   "branchId": "br_las",
+   "onHand": 0,
+   "reserved": 0,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_skidplate",
+   "branchId": "br_lax",
+   "onHand": 2,
+   "reserved": 0,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_intercom",
+   "branchId": "br_den",
+   "onHand": 8,
+   "reserved": 2,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_intercom",
+   "branchId": "br_las",
+   "onHand": 6,
+   "reserved": 0,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_intercom",
+   "branchId": "br_lax",
+   "onHand": 9,
+   "reserved": 1,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_windscreen",
+   "branchId": "br_den",
+   "onHand": 9,
+   "reserved": 0,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_windscreen",
+   "branchId": "br_las",
+   "onHand": 7,
+   "reserved": 1,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_windscreen",
+   "branchId": "br_lax",
+   "onHand": 5,
+   "reserved": 2,
+   "reorderPoint": 4
+  },
+  {
+   "productId": "p_ev_charger",
+   "branchId": "br_den",
+   "onHand": 1,
+   "reserved": 1,
+   "reorderPoint": 1
+  },
+  {
+   "productId": "p_ev_charger",
+   "branchId": "br_las",
+   "onHand": 4,
+   "reserved": 2,
+   "reorderPoint": 1
+  },
+  {
+   "productId": "p_ev_charger",
+   "branchId": "br_lax",
+   "onHand": 2,
+   "reserved": 0,
+   "reorderPoint": 1
+  }
+ ],
+ "suppliers": [
+  {
+   "id": "sp_1",
+   "organizationId": "org_iron",
+   "name": "Summit Powersports Distribution",
+   "contact": "Kelly Grant",
+   "email": "orders@summitpsd.example",
+   "leadTimeDays": 3,
+   "openPOs": 2
+  },
+  {
+   "id": "sp_2",
+   "organizationId": "org_iron",
+   "name": "Western Moto Supply",
+   "contact": "Raj Iyer",
+   "email": "raj@westernmoto.example",
+   "leadTimeDays": 5,
+   "openPOs": 1
+  },
+  {
+   "id": "sp_3",
+   "organizationId": "org_iron",
+   "name": "Ironclad Direct",
+   "contact": "Hana Novak",
+   "email": "trade@ironclad.example",
+   "leadTimeDays": 10,
+   "openPOs": 1
+  },
+  {
+   "id": "sp_4",
+   "organizationId": "org_iron",
+   "name": "OEM Parts Network",
+   "contact": "Dealer desk",
+   "email": "dealer@oemnet.example",
+   "leadTimeDays": 7,
+   "openPOs": 0
+  }
+ ],
+ "garage": [
+  {
+   "id": "gv_1",
+   "customerId": "u_cust",
+   "nickname": "The Mule",
+   "make": "BMW",
+   "model": "R 1250 GS",
+   "year": 2023,
+   "mileage": 17940,
+   "lastServiceAt": "2026-06-14",
+   "nextServiceDueMi": 18000,
+   "healthScore": 78
+  },
+  {
+   "id": "gv_2",
+   "customerId": "u_cust",
+   "nickname": "Weekend toy",
+   "make": "Yamaha",
+   "model": "MT-09",
+   "year": 2021,
+   "mileage": 6420,
+   "lastServiceAt": "2026-04-02",
+   "nextServiceDueMi": 12000,
+   "healthScore": 92
+  }
+ ],
+ "workOrders": [
+  {
+   "id": "wo_301",
+   "number": "CH-W-301",
+   "organizationId": "org_iron",
+   "branchId": "br_den",
+   "customerId": "u_cust",
+   "customerName": "Jordan Park",
+   "vehicle": "2023 BMW R 1250 GS",
+   "mileage": 17940,
+   "serviceIds": [
+    "sv_minor",
+    "sv_brakes"
+   ],
+   "complaint": "Due for service. Front brake lever feels soft.",
+   "status": "in_progress",
+   "priority": "normal",
+   "mechanicId": "u_mech",
+   "mechanicName": "Sam Okoye",
+   "scheduledFor": "2026-11-28",
+   "partsUsed": [
+    {
+     "productId": "p_oil_kit_gs",
+     "name": "Oil Service Kit (Boxer)",
+     "quantity": 1,
+     "unitCost": 52
+    },
+    {
+     "productId": "p_pads_gs",
+     "name": "Sintered Front Brake Pads",
+     "quantity": 2,
+     "unitCost": 34
+    }
+   ],
+   "laborHours": 2.5,
+   "laborRate": 120,
+   "notes": [
+    {
+     "author": "Sam Okoye",
+     "at": "2026-11-28T09:40",
+     "text": "Front pads at 1.5 mm. Replacing both calipers and bleeding the system."
+    }
+   ],
+   "checklist": [
+    {
+     "label": "Tires & pressures",
+     "result": "pass"
+    },
+    {
+     "label": "Brakes & fluid",
+     "result": "attention"
+    },
+    {
+     "label": "Chain & sprockets",
+     "result": "pass"
+    },
+    {
+     "label": "Lights & electrics",
+     "result": "pass"
+    },
+    {
+     "label": "Oil level & leaks",
+     "result": "pass"
+    },
+    {
+     "label": "Suspension & steering",
+     "result": "pass"
+    },
+    {
+     "label": "Controls & cables",
+     "result": "pass"
+    },
+    {
+     "label": "Test ride",
+     "result": "pending"
+    }
+   ],
+   "photos": 4
+  },
+  {
+   "id": "wo_302",
+   "number": "CH-W-302",
+   "organizationId": "org_iron",
+   "branchId": "br_den",
+   "customerId": "u_cust3",
+   "customerName": "Chris Dalton",
+   "vehicle": "2023 Yamaha MT-09",
+   "mileage": 11700,
+   "serviceIds": [
+    "sv_ppi"
+   ],
+   "complaint": "Pre-purchase inspection before listing.",
+   "status": "inspecting",
+   "priority": "high",
+   "mechanicId": "u_mech",
+   "mechanicName": "Sam Okoye",
+   "scheduledFor": "2026-11-28",
+   "partsUsed": [],
+   "laborHours": 0.5,
+   "laborRate": 120,
+   "notes": [],
+   "checklist": [
+    {
+     "label": "Tires & pressures",
+     "result": "pass"
+    },
+    {
+     "label": "Brakes & fluid",
+     "result": "pass"
+    },
+    {
+     "label": "Chain & sprockets",
+     "result": "attention"
+    },
+    {
+     "label": "Lights & electrics",
+     "result": "pending"
+    },
+    {
+     "label": "Oil level & leaks",
+     "result": "pending"
+    },
+    {
+     "label": "Suspension & steering",
+     "result": "pending"
+    },
+    {
+     "label": "Controls & cables",
+     "result": "pending"
+    },
+    {
+     "label": "Test ride",
+     "result": "pending"
+    }
+   ],
+   "photos": 6
+  },
+  {
+   "id": "wo_303",
+   "number": "CH-W-303",
+   "organizationId": "org_iron",
+   "branchId": "br_den",
+   "customerId": "u_cust5",
+   "customerName": "Diego Martins",
+   "vehicle": "2024 KTM 690 Enduro R",
+   "mileage": 4100,
+   "serviceIds": [
+    "sv_accessory"
+   ],
+   "complaint": "Fit skid plate and aux lights.",
+   "status": "awaiting_parts",
+   "priority": "low",
+   "mechanicId": "u_mech",
+   "mechanicName": "Sam Okoye",
+   "scheduledFor": "2026-11-29",
+   "partsUsed": [],
+   "laborHours": 0,
+   "laborRate": 120,
+   "notes": [
+    {
+     "author": "Riley Moreno",
+     "at": "2026-11-27T16:10",
+     "text": "Skid plate on backorder from supplier, ETA Dec 3."
+    }
+   ],
+   "checklist": [
+    {
+     "label": "Tires & pressures",
+     "result": "pending"
+    },
+    {
+     "label": "Brakes & fluid",
+     "result": "pending"
+    },
+    {
+     "label": "Chain & sprockets",
+     "result": "pending"
+    },
+    {
+     "label": "Lights & electrics",
+     "result": "pending"
+    },
+    {
+     "label": "Oil level & leaks",
+     "result": "pending"
+    },
+    {
+     "label": "Suspension & steering",
+     "result": "pending"
+    },
+    {
+     "label": "Controls & cables",
+     "result": "pending"
+    },
+    {
+     "label": "Test ride",
+     "result": "pending"
+    }
+   ],
+   "photos": 0
+  },
+  {
+   "id": "wo_304",
+   "number": "CH-W-304",
+   "organizationId": "org_iron",
+   "branchId": "br_den",
+   "customerId": "u_cust2",
+   "customerName": "Samira Khan",
+   "vehicle": "2024 Triumph Tiger 900 Rally Pro",
+   "mileage": 9300,
+   "serviceIds": [
+    "sv_tires"
+   ],
+   "complaint": "Rear tire worn, replace both.",
+   "status": "scheduled",
+   "priority": "normal",
+   "mechanicId": "u_mech2",
+   "mechanicName": "Theo Vance",
+   "scheduledFor": "2026-11-29",
+   "partsUsed": [],
+   "laborHours": 0,
+   "laborRate": 120,
+   "notes": [],
+   "checklist": [
+    {
+     "label": "Tires & pressures",
+     "result": "pending"
+    },
+    {
+     "label": "Brakes & fluid",
+     "result": "pending"
+    },
+    {
+     "label": "Chain & sprockets",
+     "result": "pending"
+    },
+    {
+     "label": "Lights & electrics",
+     "result": "pending"
+    },
+    {
+     "label": "Oil level & leaks",
+     "result": "pending"
+    },
+    {
+     "label": "Suspension & steering",
+     "result": "pending"
+    },
+    {
+     "label": "Controls & cables",
+     "result": "pending"
+    },
+    {
+     "label": "Test ride",
+     "result": "pending"
+    }
+   ],
+   "photos": 0
+  },
+  {
+   "id": "wo_305",
+   "number": "CH-W-305",
+   "organizationId": "org_iron",
+   "branchId": "br_las",
+   "customerId": "u_cust5",
+   "customerName": "Diego Martins",
+   "vehicle": "Fleet · Road Glide (NV-3K1)",
+   "mileage": 15220,
+   "serviceIds": [
+    "sv_major"
+   ],
+   "complaint": "Fleet major service at 15k.",
+   "status": "quality_check",
+   "priority": "normal",
+   "mechanicId": "u_mech2",
+   "mechanicName": "Theo Vance",
+   "scheduledFor": "2026-11-27",
+   "partsUsed": [
+    {
+     "productId": "p_oil_kit_vtwin",
+     "name": "Oil Service Kit (Big Twin)",
+     "quantity": 1,
+     "unitCost": 46
+    }
+   ],
+   "laborHours": 4,
+   "laborRate": 120,
+   "notes": [],
+   "checklist": [
+    {
+     "label": "Tires & pressures",
+     "result": "pass"
+    },
+    {
+     "label": "Brakes & fluid",
+     "result": "pass"
+    },
+    {
+     "label": "Chain & sprockets",
+     "result": "pass"
+    },
+    {
+     "label": "Lights & electrics",
+     "result": "pass"
+    },
+    {
+     "label": "Oil level & leaks",
+     "result": "pass"
+    },
+    {
+     "label": "Suspension & steering",
+     "result": "pass"
+    },
+    {
+     "label": "Controls & cables",
+     "result": "pass"
+    },
+    {
+     "label": "Test ride",
+     "result": "pending"
+    }
+   ],
+   "photos": 3
+  },
+  {
+   "id": "wo_306",
+   "number": "CH-W-306",
+   "organizationId": "org_iron",
+   "branchId": "br_den",
+   "customerId": "u_cust",
+   "customerName": "Jordan Park",
+   "vehicle": "2023 BMW R 1250 GS",
+   "mileage": 11820,
+   "serviceIds": [
+    "sv_minor"
+   ],
+   "complaint": "6k service.",
+   "status": "completed",
+   "priority": "normal",
+   "mechanicId": "u_mech",
+   "mechanicName": "Sam Okoye",
+   "scheduledFor": "2026-06-14",
+   "partsUsed": [
+    {
+     "productId": "p_oil_kit_gs",
+     "name": "Oil Service Kit (Boxer)",
+     "quantity": 1,
+     "unitCost": 52
+    }
+   ],
+   "laborHours": 1.5,
+   "laborRate": 120,
+   "notes": [],
+   "checklist": [
+    {
+     "label": "Tires & pressures",
+     "result": "pass"
+    },
+    {
+     "label": "Brakes & fluid",
+     "result": "pass"
+    },
+    {
+     "label": "Chain & sprockets",
+     "result": "pass"
+    },
+    {
+     "label": "Lights & electrics",
+     "result": "pass"
+    },
+    {
+     "label": "Oil level & leaks",
+     "result": "pass"
+    },
+    {
+     "label": "Suspension & steering",
+     "result": "pass"
+    },
+    {
+     "label": "Controls & cables",
+     "result": "pass"
+    },
+    {
+     "label": "Test ride",
+     "result": "pass"
+    }
+   ],
+   "photos": 2
+  },
+  {
+   "id": "wo_307",
+   "number": "CH-W-307",
+   "organizationId": "org_iron",
+   "branchId": "br_den",
+   "customerId": "u_cust3",
+   "customerName": "Chris Dalton",
+   "vehicle": "2021 Ducati Monster",
+   "mileage": 8050,
+   "serviceIds": [
+    "sv_diag"
+   ],
+   "complaint": "Intermittent warning light on cold start.",
+   "status": "requested",
+   "priority": "normal",
+   "scheduledFor": "2026-11-30",
+   "partsUsed": [],
+   "laborHours": 0,
+   "laborRate": 120,
+   "notes": [],
+   "checklist": [
+    {
+     "label": "Tires & pressures",
+     "result": "pending"
+    },
+    {
+     "label": "Brakes & fluid",
+     "result": "pending"
+    },
+    {
+     "label": "Chain & sprockets",
+     "result": "pending"
+    },
+    {
+     "label": "Lights & electrics",
+     "result": "pending"
+    },
+    {
+     "label": "Oil level & leaks",
+     "result": "pending"
+    },
+    {
+     "label": "Suspension & steering",
+     "result": "pending"
+    },
+    {
+     "label": "Controls & cables",
+     "result": "pending"
+    },
+    {
+     "label": "Test ride",
+     "result": "pending"
+    }
+   ],
+   "photos": 0
+  }
+ ],
+ "bookings": [
+  {
+   "id": "bk_1001",
+   "reference": "CH-R-1001",
+   "organizationId": "org_iron",
+   "branchId": "br_den",
+   "customerId": "u_cust",
+   "customerName": "Jordan Park",
+   "modelId": "m_r1300gs",
+   "unitId": "un_m_r1300gs_br_den_0",
+   "start": "2026-11-28",
+   "end": "2026-12-02",
+   "status": "confirmed",
+   "insurance": "premium",
+   "addOnIds": [
+    "ao_helmet",
+    "ao_comms"
+   ],
+   "total": 1191,
+   "deposit": 2000,
+   "depositStatus": "held",
+   "licenseVerified": true
+  },
+  {
+   "id": "bk_1002",
+   "reference": "CH-R-1002",
+   "organizationId": "org_iron",
+   "branchId": "br_den",
+   "customerId": "u_cust2",
+   "customerName": "Samira Khan",
+   "modelId": "m_tiger900",
+   "unitId": "un_m_tiger900_br_den_0",
+   "start": "2026-11-28",
+   "end": "2026-11-30",
+   "status": "confirmed",
+   "insurance": "basic",
+   "addOnIds": [],
+   "total": 416,
+   "deposit": 1500,
+   "depositStatus": "held",
+   "licenseVerified": false
+  },
+  {
+   "id": "bk_1003",
+   "reference": "CH-R-1003",
+   "organizationId": "org_iron",
+   "branchId": "br_den",
+   "customerId": "u_cust3",
+   "customerName": "Chris Dalton",
+   "modelId": "m_mt09",
+   "unitId": "un_m_mt09_br_den_1",
+   "start": "2026-11-24",
+   "end": "2026-11-28",
+   "status": "checked_out",
+   "insurance": "basic",
+   "addOnIds": [
+    "ao_gps"
+   ],
+   "total": 704,
+   "deposit": 1000,
+   "depositStatus": "held",
+   "licenseVerified": true
+  },
+  {
+   "id": "bk_1004",
+   "reference": "CH-R-1004",
+   "organizationId": "org_iron",
+   "branchId": "br_las",
+   "customerId": "u_cust5",
+   "customerName": "Diego Martins",
+   "modelId": "m_roadglide",
+   "unitId": "un_m_roadglide_br_las_0",
+   "start": "2026-11-26",
+   "end": "2026-12-03",
+   "status": "checked_out",
+   "insurance": "premium",
+   "addOnIds": [
+    "ao_luggage",
+    "ao_passenger"
+   ],
+   "total": 2268,
+   "deposit": 2000,
+   "depositStatus": "held",
+   "licenseVerified": true
+  },
+  {
+   "id": "bk_1005",
+   "reference": "CH-R-1005",
+   "organizationId": "org_iron",
+   "branchId": "br_lax",
+   "customerId": "u_cust",
+   "customerName": "Jordan Park",
+   "modelId": "m_multi_v4s",
+   "unitId": "un_m_multi_v4s_br_lax_0",
+   "start": "2026-12-18",
+   "end": "2026-12-22",
+   "status": "pending_payment",
+   "insurance": "premium",
+   "addOnIds": [],
+   "total": 1232,
+   "deposit": 2000,
+   "depositStatus": "none",
+   "licenseVerified": true
+  },
+  {
+   "id": "bk_1006",
+   "reference": "CH-R-1006",
+   "organizationId": "org_iron",
+   "branchId": "br_den",
+   "customerId": "u_cust2",
+   "customerName": "Samira Khan",
+   "modelId": "m_scram1200",
+   "unitId": "un_m_scram1200_br_den_0",
+   "start": "2026-11-15",
+   "end": "2026-11-18",
+   "status": "completed",
+   "insurance": "basic",
+   "addOnIds": [],
+   "total": 594,
+   "deposit": 1500,
+   "depositStatus": "released",
+   "licenseVerified": true
+  },
+  {
+   "id": "bk_1007",
+   "reference": "CH-R-1007",
+   "organizationId": "org_iron",
+   "branchId": "br_den",
+   "customerId": "u_cust5",
+   "customerName": "Diego Martins",
+   "modelId": "m_690enduro",
+   "unitId": "un_m_690enduro_br_den_0",
+   "start": "2026-11-29",
+   "end": "2026-12-01",
+   "status": "confirmed",
+   "insurance": "basic",
+   "addOnIds": [
+    "ao_jacket"
+   ],
+   "total": 390,
+   "deposit": 1000,
+   "depositStatus": "held",
+   "licenseVerified": true
+  },
+  {
+   "id": "bk_1008",
+   "reference": "CH-R-1008",
+   "organizationId": "org_iron",
+   "branchId": "br_las",
+   "customerId": "u_cust3",
+   "customerName": "Chris Dalton",
+   "modelId": "m_goldwing",
+   "unitId": "un_m_goldwing_br_las_0",
+   "start": "2026-11-10",
+   "end": "2026-11-14",
+   "status": "completed",
+   "insurance": "premium",
+   "addOnIds": [
+    "ao_passenger"
+   ],
+   "total": 1350,
+   "deposit": 2000,
+   "depositStatus": "captured",
+   "licenseVerified": true
+  },
+  {
+   "id": "bk_1009",
+   "reference": "CH-R-1009",
+   "organizationId": "org_ridge",
+   "branchId": "br_ash",
+   "customerId": "u_cust",
+   "customerName": "Jordan Park",
+   "modelId": "m_roadglide",
+   "unitId": "un_m_roadglide_br_ash_0",
+   "start": "2026-10-03",
+   "end": "2026-10-07",
+   "status": "completed",
+   "insurance": "basic",
+   "addOnIds": [],
+   "total": 1032,
+   "deposit": 2000,
+   "depositStatus": "released",
+   "licenseVerified": true
+  },
+  {
+   "id": "bk_1010",
+   "reference": "CH-R-1010",
+   "organizationId": "org_iron",
+   "branchId": "br_den",
+   "customerId": "u_cust4",
+   "customerName": "Maya Lopez",
+   "modelId": "m_himalayan",
+   "unitId": "un_m_himalayan_br_den_0",
+   "start": "2026-11-20",
+   "end": "2026-11-22",
+   "status": "cancelled",
+   "insurance": "basic",
+   "addOnIds": [],
+   "total": 276,
+   "deposit": 1000,
+   "depositStatus": "released",
+   "licenseVerified": false
+  }
+ ]
+}
