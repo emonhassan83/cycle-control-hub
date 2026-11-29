@@ -1,5 +1,6 @@
 import "server-only";
 import { cookies, headers } from "next/headers";
+import { gatewayHeadersFrom } from "./gateway";
 import { ACCESS_COOKIE } from "@/lib/auth/tokens";
 
 /**
@@ -58,13 +59,9 @@ const toQuery = (q?: Query) => {
 };
 
 /** Headers that let the API rate-limit per browser instead of per Next.js server. */
-async function gatewayHeaders(): Promise<Record<string, string>> {
-  const secret = process.env.GATEWAY_SECRET;
-  if (!secret) return {};
+export async function gatewayHeaders(): Promise<Record<string, string>> {
   try {
-    const h = await headers();
-    const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "";
-    return ip ? { "X-Gateway-Secret": secret, "X-Client-IP": ip } : {};
+    return gatewayHeadersFrom(await headers());
   } catch {
     return {}; // outside a request (build time)
   }

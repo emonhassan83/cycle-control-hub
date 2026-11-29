@@ -29,7 +29,7 @@ export default async function StaffHandoverRunPage({ params }: Props) {
         description={`${booking.customerName} · ${booking.bike}${unit ? ` · ${unit.plate}` : ""}`}
       />
       <HandoverFlow
-        key={`${booking.reference}-${mode}`}
+        key={booking.reference}
         mode={mode}
         booking={{
           id: booking.id,

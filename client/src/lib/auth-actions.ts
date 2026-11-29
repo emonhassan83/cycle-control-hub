@@ -2,7 +2,7 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { API_BASE_URL, ApiError, api } from "@/lib/api/client";
+import { API_BASE_URL, ApiError, api, gatewayHeaders } from "@/lib/api/client";
 import { ACCESS_COOKIE, ACCESS_MAX_AGE, REFRESH_COOKIE, cookieBase, readRefreshCookie } from "@/lib/auth/tokens";
 import { roleHome } from "@/lib/session";
 import type { Role } from "@/types";
@@ -40,7 +40,7 @@ function toFormState(e: unknown): FormState {
 async function authCall(path: string, body: unknown) {
   const res = await fetch(`${API_BASE_URL}${path}`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    headers: { "Content-Type": "application/json", Accept: "application/json", ...(await gatewayHeaders()) },
     body: JSON.stringify(body),
     cache: "no-store",
   });
@@ -83,7 +83,7 @@ export async function signOut() {
   const refresh = jar.get(REFRESH_COOKIE)?.value;
   if (refresh) {
     // Revoke the refresh-token family server-side; sign out locally even if the API is unreachable.
-    await fetch(`${API_BASE_URL}/auth/logout`, { method: "POST", headers: { Cookie: `${REFRESH_COOKIE}=${encodeURIComponent(refresh)}` }, cache: "no-store" }).catch(() => null);
+    await fetch(`${API_BASE_URL}/auth/logout`, { method: "POST", headers: { Cookie: `${REFRESH_COOKIE}=${encodeURIComponent(refresh)}`, ...(await gatewayHeaders()) }, cache: "no-store" }).catch(() => null);
   }
   jar.delete(ACCESS_COOKIE);
   jar.delete(REFRESH_COOKIE);

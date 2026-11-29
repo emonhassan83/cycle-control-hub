@@ -13,7 +13,7 @@
 | Phase 1 — Inspection, Planning & UI/UX | **Completed** (approved 2026-11-29) | — |
 | Phase 2 — NestJS Backend | **Completed** (approved 2026-11-29; live Stripe check deferred until test keys — §12.3) | — |
 | Phase 3 — Frontend/API Integration | **Completed** — approved 2026-11-29 (§12.5–12.6) | Phase 3 acceptance criteria met + approval |
-| Phase 4 — Testing & Final QA | **In Progress** | Phase 3 acceptance criteria met + approval |
+| Phase 4 — Testing & Final QA | **Completed** — approved 2026-11-29 (§12.7); live Stripe Blocked on test keys | Phase 3 acceptance criteria met + approval |
 
 ---
 
@@ -368,13 +368,13 @@ Test mode only during development; keys in server env; Stripe CLI for local webh
 
 | ID | Task | Status |
 | :--- | :--- | :--- |
-| 4.1 | Unit tests (pricing, availability, stock, permissions) | Not Started |
-| 4.2 | Integration/API tests (all roles, cross-org isolation) | Not Started |
-| 4.3 | Concurrency tests: duplicate bookings, stock oversell | Not Started |
-| 4.4 | Stripe: payments, refunds, duplicate webhooks, subscription lifecycle | Not Started |
-| 4.5 | E2E (Playwright) for primary journeys per role | Not Started |
-| 4.6 | Responsive + browser matrix (Chrome, Firefox, Safari/WebKit, Edge; mobile) | Not Started |
-| 4.7 | Fix + retest; final QA report (passed / failed / blocked / unresolved) | Not Started |
+| 4.1 | Unit tests (pricing, availability, stock, permissions) | Completed — 40 unit specs (permission model added; availability/stock covered by the API concurrency tests) |
+| 4.2 | Integration/API tests (all roles, cross-org isolation) | Completed — 48 API tests (security + money lifecycle added) |
+| 4.3 | Concurrency tests: duplicate bookings, stock oversell | Completed (Phase 2 tests, re-run green) |
+| 4.4 | Stripe: payments, refunds, duplicate webhooks, subscription lifecycle | Completed in simulation mode (refunds, deposits, subscription activation, webhook idempotency); live Stripe test mode Blocked on test keys + Stripe CLI; subscription cancel not testable in simulation |
+| 4.5 | E2E (Playwright) for primary journeys per role | Completed — `e2e/`, 28 tests |
+| 4.6 | Responsive + browser matrix (Chrome, Firefox, Safari/WebKit, Edge; mobile) | Completed — Chromium, Firefox, WebKit × desktop + phone (168 runs); real Edge/Safari not run |
+| 4.7 | Fix + retest; final QA report (passed / failed / blocked / unresolved) | Completed (§12.7) |
 
 ---
 
@@ -525,6 +525,48 @@ Not yet verified: live Stripe test mode (Checkout, Connect transfers, deposits, 
 
 Not yet verified: live Stripe test mode (hosted Checkout, Customer Portal, Connect onboarding); mobile widths and other browsers (Phase 4). Test records created during verification remain in the dev database: bookings CH-R-1011 (unpaid) and CH-R-1012; orders CH-O-2 and CH-O-3; the "Phoenix Outpost" branch; staff invite `jules@ironhorizon.example`; a KTM 690 listing; a BMW F 900 GS rate; and completed bookings CH-R-1001/1002. Run `npm run seed -- --reset` followed by `npm run migrate:users -- --apply` for a clean database.
 
+### 12.7 Phase 4 QA report (2026-11-29)
+
+Owner decisions 2026-11-29:
+- **Database:** browser tests run on a fresh, seeded in-memory database.
+- **Browsers:** Chromium, Firefox and WebKit, at desktop and phone sizes.
+- **Scope:** critical journeys and security only.
+
+How to run the tests is in `docs/TESTING_WORKFLOW.md`.
+
+| Suite | Result |
+| :--- | :--- |
+| Server unit specs (`npm test`) | **40/40 passed**: pricing, payment math and the permission model (new) |
+| Server API tests (`npm run test:e2e`, in-memory replica set) | **48/48 passed**. 24 new: `payments-lifecycle` (14: rental cancel refund rule and no double refund; deposit capture capped at the deposit, release, no double return; order refund once and never above paid, other org 404; membership and business subscription activation) and `security` (10: can't simulate or read another customer's payment, admin commission override gated, validated and audited, gateway client-IP headers ignored without the secret, per-client buckets and audit IP with it) |
+| Browser tests (`e2e/`, Playwright 1.65) | **168/168 passed**: 28 tests × 6 projects (Chromium, Firefox, WebKit × desktop and phone). That covers access and security (13), customer journeys (4), operations journeys (6: staff, mechanic, owner, admin) and a page sweep per role (5: 74 pages checked for errors and horizontal scroll). Flakiness checks: the access suite passed 233/234 over 3 repeats, the one failure being a test-timing issue that is now fixed; sign-out passed 48/48 over 8 repeats; the full suite passed 168/168 on the final run |
+| Static checks | Client `tsc`, `eslint src` and `next build` pass; server typecheck, oxlint (existing intentional DTO-spread warnings only) and `nest build` pass; e2e `tsc` passes |
+
+**Defects found and fixed in Phase 4:**
+1. **Login rate limit shared by every visitor (high).** Login, register, password reset, logout and the silent token refresh called the API without the gateway's client-IP headers. In production every visitor would have shared one bucket of 10 logins per minute. All server-side API calls now send the headers (`client/src/lib/api/gateway.ts`).
+2. **Pay and booking-success pages returned 404 (high, regression from late Phase 3).** The new single-payment lookup's id check had lost a `d` and rejected ids containing digits. Fixed in `lib/data/account.ts` and `rentals/book/success`.
+3. **Sign-out did nothing in Safari/WebKit (medium).** The sign-out form sat inside the account dropdown, which unmounts on click, and WebKit then dropped the submit. It is now called from the menu's click handler.
+4. **Handover completion summary vanished (low).** Completing a handover refreshed the page into return mode and remounted the form. The form now keeps its starting mode.
+5. **Booking page crashed when the cached offer list was stale (low).** The picked offer is now always included.
+6. **Test-environment issues only:**
+   - `next build` bakes catalog fetches from whichever API it was built against, so the e2e config clears `.next/cache/fetch-cache` before starting.
+   - WebKit drops `Secure` cookies on plain-http localhost; the `INSECURE_COOKIES=1` opt-out is for tests only.
+   - Seeded held deposits had no intent id (fixed in Phase 3).
+
+**Blocked:**
+- Live Stripe test mode: hosted Checkout, Customer Portal, Connect onboarding and transfers, real webhook delivery. This needs `STRIPE_SECRET_KEY` (sk_test), `STRIPE_WEBHOOK_SECRET` and the Stripe CLI.
+
+**Not covered / unresolved:**
+- Subscription cancellation (there is no cancel in simulation mode).
+- Real Edge and Safari (Edge is Chromium-based; WebKit stands in for Safari).
+- Keyboard-only, screen-reader and Lighthouse passes.
+- Vercel deployment (untested).
+- Known product gaps from §12.5 remain:
+  - local-only listing reserve and test-ride buttons
+  - URL-only photo uploads until Cloudinary is configured
+  - "not available yet" features
+
+**Dev database:** the Phase 4 suites never touch Atlas. The Phase 3 test records listed in §12.6 are still in `cyclehub`.
+
 ## 13. Change Log
 
 | Date | Change |
@@ -534,4 +576,5 @@ Not yet verified: live Stripe test mode (hosted Checkout, Customer Portal, Conne
 | 2026-11-28 | Phase 1: legacy tagged, Next.js client scaffolded, design system, mock data, home page, auth pages and portal shell done; remaining screens in progress (§12) |
 | 2026-11-28 | Phase 1 UI complete: all public pages and five portals built on mock data, verified (§12.1); awaiting owner review (task 1.25) |
 | 2026-11-29 | Phase 1 approved. Phase 2: NestJS 12 API built (all §2.3 modules), seeded to Atlas `cyclehub`, user-migration dry run done; Vercel/no-Redis design (§12.3) |
-| 2026-11-29 | Phase 2 approved; legacy users migrated; editor guidance files git-ignored. Phase 3: gateway auth, every page on the API, mocks deleted, API gaps closed (§12.5), verified (§12.6); awaiting owner review |
+| 2026-11-29 | Phase 2 approved; legacy users migrated; editor guidance files git-ignored. Phase 3: gateway auth, every page on the API, mocks deleted, API gaps closed (§12.5), verified (§12.6) |
+| 2026-11-29 | Phase 3 approved and committed. Phase 4: 24 API tests, 7 unit specs and a Playwright suite (`e2e/`, 168 runs over 3 engines × 2 sizes) added; 5 app defects fixed (§12.7); stale docs updated for the gateway architecture; approved by the owner |

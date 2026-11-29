@@ -32,7 +32,7 @@ Safety rules built into `server/scripts/seed.ts`:
 Data comes from `server/scripts/fixtures/demo-data.json` (exported once from the Phase 1 client mocks; amounts converted to cents, dates shifted so "today" matches the day you seed) and is loaded by `server/scripts/seed-data.ts`. It creates:
 
 - Two operating organizations (with branches, fleet, rental rates, parts with fitment, stock, orders, bookings, work orders) and three more in the approval queue.
-- Users for every role, the catalog (makes, models, categories, brands), plans, coupons and reviews.
+- Users for every role, the catalog (makes, models, categories, brands), plans, coupons (`WELCOME10`, 10% off platform-wide; `RIDE25`, $25 off Iron Horizon parts over $100) and reviews. Seeded held deposits carry a simulated payment-intent id.
 
 ### Demo accounts (development only)
 

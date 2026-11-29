@@ -14,7 +14,9 @@ npm run lint       # eslint (flat config, next/core-web-vitals + typescript)
 npm run typecheck  # tsc --noEmit
 ```
 
-Env vars: see `.env.example`. `API_BASE_URL` (default `http://localhost:5000/api/v1`) and `GATEWAY_SECRET` (same value as the API) are server-only; the browser never calls the API. Only `NEXT_PUBLIC_*` values reach the browser — never put secrets there.
+Env vars: see `.env.example`. `API_BASE_URL` (default `http://localhost:5000/api/v1`) and `GATEWAY_SECRET` (same value as the API) are server-only; the browser never calls the API. Only `NEXT_PUBLIC_*` values reach the browser — never put secrets there. `INSECURE_COOKIES=1` drops the `Secure` cookie flag so a production build works over plain http on localhost (browser tests only; never in a deployment).
+
+Browser tests (Playwright, all roles × Chromium/Firefox/WebKit × desktop/phone) live in `../e2e`; see `docs/TESTING_WORKFLOW.md`.
 
 To run locally, start the API first (`cd ../server && npm run start:dev`), then `npm run dev`. Seeded accounts use the password `Password123` and are listed on `/login` in development.
 

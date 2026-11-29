@@ -53,7 +53,7 @@ Conventions for this repo. Where a topic is covered in depth elsewhere, this fil
 ## Client (Next.js 16, `client/`)
 
 - Read `client/README.md` first, and `client/node_modules/next/dist/docs/` before using Next APIs. This Next version has breaking changes.
-- **Data layer:** pages call async functions in `src/lib/data/*`. Never import `src/lib/mock/*` from pages, so Phase 3 swaps only the data layer. Portal data functions take a `Scope` that mirrors the backend's tenant scope.
+- **Data layer:** pages call async functions in `src/lib/data/*`. They call the API server-side via `src/lib/api/client.ts`; pages never fetch from the browser, and mutations are Server Actions in `src/lib/actions/*`. Portal data functions take a `Scope` that mirrors the backend's tenant scope.
 - **Server first:** pages are Server Components; add `"use client"` only to interactive leaves. `params` and `searchParams` are Promises (`const { slug } = await params`).
 - **Media:** always `<Media mediaKey=... />` inside a `relative` sized box. Keys are registered in `src/lib/media.ts`.
 - **Animation:** use `<Reveal>` for scroll-in (not Motion `whileInView`) and respect reduced motion.

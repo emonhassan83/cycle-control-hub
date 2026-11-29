@@ -43,17 +43,19 @@ The API validates its environment with zod at boot and refuses to start on bad c
 | `CRON_SECRET` | Protects `/api/v1/cron/daily` (16+ characters) |
 | `PLATFORM_COMMISSION_BPS`, `TAX_RATE_BPS` | Basis points (1000 = 10%) |
 
-Client (`client/.env.example`): `NEXT_PUBLIC_SITE_URL`, and, from Phase 3, `NEXT_PUBLIC_API_BASE_URL` and `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`. Only `NEXT_PUBLIC_*` values reach the browser, so never put secrets there.
+Optional on the API: `GATEWAY_SECRET` (16+ characters) to rate-limit by the browser IP the client forwards.
+
+Client (`client/.env.example`): `API_BASE_URL` (server-only), `GATEWAY_SECRET` (same value as the API's, server-only), `NEXT_PUBLIC_SITE_URL` and `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`. Only `NEXT_PUBLIC_*` values reach the browser, so never put secrets there.
 
 ## Running
 
 | App | URL | Notes |
 | :--- | :--- | :--- |
-| Client | `http://localhost:3000` | Phase 1: mock data and a demo role cookie chosen on `/login` (not real auth) |
+| Client | `http://localhost:3000` | Reads the API server-side; sign in with a seeded demo account on `/login` |
 | API | `http://localhost:5000/api/v1` | Health check: `GET /api/v1/health` |
 | Swagger | `http://localhost:5000/api/v1/docs` | OpenAPI JSON at `/api/v1/docs-json` |
 
-The client does not call the API until Phase 3. Use Swagger (Authorize with the access token from `POST /auth/login`) or any HTTP client to exercise the API. Demo accounts are in `docs/DATABASE_SEEDING.md`.
+The browser never calls the API; the Next.js server does. To exercise the API directly, use Swagger (Authorize with the access token from `POST /auth/login`) or any HTTP client to exercise the API. Demo accounts are in `docs/DATABASE_SEEDING.md`.
 
 ## Payments locally
 

@@ -37,7 +37,9 @@ export default async function BookRentalPage({ searchParams }: { searchParams: S
 
   const body = picked ? (
     await (async () => {
-      const [offers, profile] = await Promise.all([getRentalOffersForModel(picked.model.id), api<Profile>("/me/profile")]);
+      const [listed, profile] = await Promise.all([getRentalOffersForModel(picked.model.id), api<Profile>("/me/profile")]);
+      // The picked offer always leads, even if the cached search list doesn't include it yet.
+      const offers = [{ offer: picked.offer, branch: picked.branch }, ...listed.filter((o) => o.offer.id !== picked.offer.id)];
       const start = ISO_RE.test(one(sp.start)) ? one(sp.start) : "";
       const end = ISO_RE.test(one(sp.end)) && one(sp.end) > start ? one(sp.end) : "";
       const insurance: InsuranceTier = one(sp.insurance) === "premium" ? "premium" : "basic";

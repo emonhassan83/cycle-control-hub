@@ -12,7 +12,9 @@ export const ACCESS_MAX_AGE = 14 * 60;
 export const cookieBase = {
   httpOnly: true,
   sameSite: "lax" as const,
-  secure: process.env.NODE_ENV === "production",
+  // Secure in production. INSECURE_COOKIES=1 is only for running a production build over plain
+  // http on localhost (browser tests): Safari/WebKit drops Secure cookies there.
+  secure: process.env.NODE_ENV === "production" && process.env.INSECURE_COOKIES !== "1",
   path: "/",
 };
 

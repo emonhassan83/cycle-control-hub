@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { gatewayHeadersFrom } from "@/lib/api/gateway";
 import { ACCESS_COOKIE, ACCESS_MAX_AGE, REFRESH_COOKIE, cookieBase, readRefreshCookie } from "@/lib/auth/tokens";
 
 const API_BASE_URL = (process.env.API_BASE_URL ?? "http://localhost:5000/api/v1").replace(/\/$/, "");
@@ -18,7 +19,7 @@ export async function proxy(request: NextRequest) {
   try {
     res = await fetch(`${API_BASE_URL}/auth/refresh`, {
       method: "POST",
-      headers: { Cookie: `${REFRESH_COOKIE}=${encodeURIComponent(refresh)}`, Accept: "application/json" },
+      headers: { Cookie: `${REFRESH_COOKIE}=${encodeURIComponent(refresh)}`, Accept: "application/json", ...gatewayHeadersFrom(request.headers) },
       cache: "no-store",
     });
   } catch {
