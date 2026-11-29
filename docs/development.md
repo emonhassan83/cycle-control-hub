@@ -1,125 +1,85 @@
-# Medico - Local Development Setup Guide
+# Development Guide
 
-This guide provides step-by-step instructions for getting the **Medico** full-stack development environment running locally.
+Local setup for the two apps. Phase status and decisions are in `docs/plan.md`.
 
----
+## Prerequisites
 
-## 1. Prerequisites
+- **Node.js 20 or newer** (`engines` in `server/package.json`). The project is developed on Node 24.
+- npm (each app has its own `package-lock.json`; there is no root workspace).
+- A MongoDB Atlas cluster (replica set) for the API. Create a personal development database; never point local work at production.
+- Optional: Stripe CLI (only for live Stripe test-mode work), SMTP credentials, Cloudinary account.
 
-Ensure the following tools are installed on your machine:
-- **Node.js**: v20+ or v22+ (`node -v`)
-- **npm**: v10+ (`npm -v`)
-- **PostgreSQL**: v14+ running locally, or a hosted cloud instance (Neon, Supabase, Aiven).
-- **Git**: (`git --version`)
-
----
-
-## 2. Clone & Initial Setup
+## Setup
 
 ```bash
-# Clone the repository
-git clone https://github.com/emonhassan83/medico.git
-cd medico
-```
-
----
-
-## 3. Backend Setup (`server/`)
-
-### 1. Navigate to Server Directory:
-```bash
+# API
 cd server
-```
-
-### 2. Install Dependencies:
-```bash
 npm install
-```
+cp .env.example .env        # fill DATABASE_URL, JWT_ACCESS_SECRET (32+ chars); the rest is optional
+npm run seed                # demo data into MONGODB_DB (see docs/DATABASE_SEEDING.md)
+npm run start:dev           # http://localhost:5000/api/v1
 
-### 3. Configure Environment Variables:
-Create `.env` in `server/` with the following contents:
-```bash
-NODE_ENV=development
-PORT=5000
-
-# Client Application URL
-CLIENT_URL=http://localhost:3000
-
-# PostgreSQL Connection String
-DATABASE_URL="postgresql://postgres:postgres@localhost:5432/medico_db?schema=public"
-
-# JWT Authentication
-JWT_SECRET=super_secret_development_access_key_min_32_chars
-EXPIRES_IN=1d
-REFRESH_SECRET=super_secret_development_refresh_key_min_32_chars
-REFRESH_EXPIRES_IN=365d
-PASS_RESET_EXPIRATION_TIME=15m
-RESET_LINK=http://localhost:3000/reset-password
-
-# Email / Nodemailer Configuration
-EMAIL=your-gmail@gmail.com
-APP_PASS=your-gmail-app-password
-
-# Bcrypt Salt Factor
-SALT_ROUND=12
-
-# SSLCommerz Sandbox Credentials
-STORE_ID=your_store_id
-STORE_PASSWD=your_store_passwd
-SUCCESS_URL=http://localhost:5000/api/v1/payment/success
-FAIL_URL=http://localhost:5000/api/v1/payment/fail
-CANCEL_URL=http://localhost:5000/api/v1/payment/cancel
-SSL_PAYMENT_API=https://sandbox.sslcommerz.com/gwprocess/v4/api.php
-SSL_VALIDATION_API=https://sandbox.sslcommerz.com/validator/api/validationserverAPI.php
-```
-
-### 4. Apply Database Migrations & Seed:
-```bash
-# Push schema and generate Prisma client
-npx prisma migrate dev --name init
-npx prisma generate
-
-# Populate initial admin and specialties
-npm run seed
-```
-
-### 5. Start Development Server:
-```bash
-npm run dev
-```
-The server will boot on `http://localhost:5000`. Healthcheck endpoint: `http://localhost:5000/up`.
-
----
-
-## 4. Frontend Setup (`client/`)
-
-### 1. Navigate to Client Directory:
-```bash
-cd ../client
-```
-
-### 2. Install Dependencies:
-```bash
+# Web client (separate terminal)
+cd client
 npm install
+cp .env.example .env.local
+npm run dev                 # http://localhost:3000
 ```
 
-### 3. Configure Environment Variables:
-Create `.env.local` in `client/`:
-```bash
-NEXT_PUBLIC_API_BASE_URL=http://localhost:5000/api/v1
-```
+`.env` files are git-ignored. Only `.env.example` files are committed.
 
-### 4. Start Next.js Development Server:
-```bash
-npm run dev
-```
-The client application will start on `http://localhost:3000`.
+## Environment variables
 
----
+The API validates its environment with zod at boot and refuses to start on bad config. Full list and comments: `server/.env.example`.
 
-## 5. Default Development Credentials
+| Variable | Notes |
+| :--- | :--- |
+| `DATABASE_URL`, `MONGODB_DB` | Atlas URI; database name (default `cyclehub`) |
+| `APP_URL`, `CORS_ORIGINS` | Client URL (emails, Stripe redirects) and allowed browser origins (comma separated) |
+| `JWT_ACCESS_SECRET` | At least 32 characters. Also `ACCESS_TOKEN_TTL`, `REFRESH_TOKEN_TTL_DAYS`, `BCRYPT_SALT_ROUNDS` |
+| `EMAIL`, `APP_PASS` | SMTP (Gmail app password). Empty means emails are logged, not sent |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Test keys only (`sk_test_...`; live keys are rejected). Empty means simulation mode |
+| `CLOUDINARY_*` | Signed uploads |
+| `CRON_SECRET` | Protects `/api/v1/cron/daily` (16+ characters) |
+| `PLATFORM_COMMISSION_BPS`, `TAX_RATE_BPS` | Basis points (1000 = 10%) |
 
-After running `npm run seed`:
-- **Role**: `ADMIN`
-- **Email**: `admin@medico.com`
-- **Password**: `Admin@1234`
+Client (`client/.env.example`): `NEXT_PUBLIC_SITE_URL`, and, from Phase 3, `NEXT_PUBLIC_API_BASE_URL` and `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`. Only `NEXT_PUBLIC_*` values reach the browser, so never put secrets there.
+
+## Running
+
+| App | URL | Notes |
+| :--- | :--- | :--- |
+| Client | `http://localhost:3000` | Phase 1: mock data and a demo role cookie chosen on `/login` (not real auth) |
+| API | `http://localhost:5000/api/v1` | Health check: `GET /api/v1/health` |
+| Swagger | `http://localhost:5000/api/v1/docs` | OpenAPI JSON at `/api/v1/docs-json` |
+
+The client does not call the API until Phase 3. Use Swagger (Authorize with the access token from `POST /auth/login`) or any HTTP client to exercise the API. Demo accounts are in `docs/DATABASE_SEEDING.md`.
+
+## Payments locally
+
+Without `STRIPE_SECRET_KEY` the API runs payments in **simulation mode**: checkouts return `checkoutUrl: null`, and `POST /api/v1/payments/:id/simulate` with `{ "outcome": "succeeded" | "expired" }` settles them through the same code path as a webhook. `GET /api/v1/payments/config` reports the mode.
+
+For real Stripe test-mode flows (test key, Stripe CLI webhook forwarding, Connect, Customer Portal, plan price sync), follow the Payments section of `server/README.md`. This has not been verified end to end yet (plan task 2.11).
+
+## Useful scripts
+
+Server (`server/`):
+
+| Script | Purpose |
+| :--- | :--- |
+| `npm run start:dev` | Watch mode |
+| `npm run build` / `npm run start:prod` | Compile to `dist/` / run it |
+| `npm run typecheck`, `npm run lint` | `tsc --noEmit`; oxlint (type-aware) |
+| `npm run format` | Prettier |
+| `npm test`, `npm run test:e2e` | Unit specs; API tests (see `docs/TESTING_WORKFLOW.md`) |
+| `npm run seed`, `npm run migrate:users` | See `docs/DATABASE_SEEDING.md` |
+
+Client (`client/`): `npm run dev`, `build`, `start`, `lint`, `typecheck`.
+
+## Troubleshooting
+
+- API exits at boot with "Invalid environment configuration": read the listed variables; the usual cause is a missing or short `JWT_ACCESS_SECRET`.
+- Transactions fail locally: the database must be a replica set (Atlas is; a plain local `mongod` is not).
+- Browser requests blocked by CORS: add the client origin to `CORS_ORIGINS`.
+- A 500 with no detail: set `DEBUG_ERRORS=1` to print it to stderr.
+- Next.js behaves unexpectedly: this Next version has breaking changes; see `client/node_modules/next/dist/docs/` and `client/README.md`.

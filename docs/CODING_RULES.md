@@ -1,102 +1,69 @@
-# Medico - Coding Standards & Engineering Rules
+# Coding Rules
 
-This document specifies the TypeScript guidelines, architecture constraints, error-handling conventions, and security best practices for all contributors to **Medico**.
+Conventions for this repo. Where a topic is covered in depth elsewhere, this file summarizes and links.
 
----
+- Backend conventions: `server/README.md`
+- Client conventions: `client/README.md`
+- Plan and decisions: `docs/plan.md`
 
-## 1. General Principles
+## General
 
-1. **Type Safety Over Convenience**: Avoid `any` types. Every request, response, and database payload must have explicit TypeScript typing.
-2. **Modular Architecture**: Never place business logic inside controllers or routing files. Controllers receive requests and call services; services perform computations and database operations.
-3. **Fail-Fast Validation**: Every endpoint accepting client data must validate payloads with **Zod** before hitting controllers.
-4. **Defensive Security**:
-   - Always hash passwords with bcrypt before persistence.
-   - Always verify token subject identity against URL parameters (mitigate IDOR).
-   - Use parameterized Prisma queries (avoids SQL injection).
-   - Sanitize rich-text HTML inputs before rendering.
+- TypeScript everywhere, strict mode. No `any` unless a library's types force it, and then comment why.
+- Comments explain **why**, not what. Reference plan sections or defect ids where a rule exists for a reason.
+- No secrets in the repo or in the client. Only `NEXT_PUBLIC_*` values reach the browser. Keep real values in `.env` files (git-ignored); commit only `.env.example`.
+- Keep changes focused and reuse existing patterns. Do not touch unrelated code.
+- Never write to the legacy bicycle database. CycleHub uses its own `MONGODB_DB` database.
+- Git: conventional commit messages (`feat:`, `fix:`, `docs:`, `refactor:`), small commits, work on the phase branch.
 
----
+## Server (NestJS, `server/`)
 
-## 2. Server Conventions
+**Modules and imports**
+- One folder per domain in `src/modules/<domain>/` (controller, service, DTOs, module). Schemas live only in `src/database/schemas/`.
+- ESM: relative imports end in `.js` (`import { M } from '../../database/models.js'`).
+- Inject models through the global `DatabaseModule` (`@InjectModel(M.Booking)`). Modules talk through the contracts below, not by importing each other's internals.
 
-### Controller Pattern:
-```typescript
-import { Request, Response } from 'express';
-import catchAsync from '../../shared/catchAsync';
-import sendResponse from '../../shared/sendResponse';
-import httpStatus from 'http-status';
-import { DoctorService } from './doctor.service';
+**Validation and errors**
+- Every body and query is a class-validator DTO with Swagger decorators. The global `ValidationPipe` whitelists and rejects unknown fields.
+- Route ids go through `ObjectIdPipe`. Never pass raw query objects into Mongo filters; use allow-lists (`paginate()` takes `sortable` and `searchFields`).
+- Throw Nest HTTP exceptions. `AllExceptionsFilter` shapes the error body.
 
-const getSingleDoctor = catchAsync(async (req: Request, res: Response) => {
-  const { id } = req.params;
-  const result = await DoctorService.getSingleDoctor(id);
+**Responses**
+- Return lean documents. `EnvelopeInterceptor` wraps them as `{ success: true, data }`, or `{ success: true, data, meta }` for `new Paginated(...)` (use `paginate()` from `common/pagination.ts`). It also renames `_id` to `id` and strips `passwordHash` and `tokenHash`.
 
-  sendResponse(res, {
-    statusCode: httpStatus.OK,
-    success: true,
-    message: 'Doctor retrieved successfully',
-    data: result,
-  });
-});
-```
+**Money and dates**
+- Money is **integer USD cents** everywhere. Format only at the edge (client `formatPrice`).
+- Dates are UTC. Rental days are `YYYY-MM-DD` strings in day locks.
 
-### Service Pattern:
-```typescript
-import prisma from '../../shared/prisma';
-import ApiError from '../../errors/ApiError';
-import httpStatus from 'http-status';
+**Tenant isolation (critical)**
+- In `/org/*` services every query on organization-owned data starts from `scope(t)`. Look records up with `findOne({ _id, ...scope(t) })` and pass misses to `found()` so cross-org access is a 404.
+- Call `assertBranchInScope(t, branchId)` before any write that takes a `branchId` from the body.
+- Customer endpoints (`/me/*`) filter by the caller's own id.
+- Privileged writes (`/admin/*`, finance, role changes) call `AuditService.log`.
 
-const getSingleDoctor = async (id: string) => {
-  const doctor = await prisma.doctor.findUnique({
-    where: { id },
-    include: {
-      specialties: {
-        include: { specialties: true }
-      }
-    }
-  });
+**Concurrency and payments**
+- No read-then-write on stock. Use conditional `$inc` through `StockService`.
+- Rental double booking is prevented by unique `UnitDayLock` documents inserted in the booking transaction. Pass `{ session }` to every operation inside a transaction.
+- Stripe calls carry idempotency keys. Webhooks are de-duplicated by `WebhookEvent.eventId`. `PaymentHooks` handlers run inside the webhook transaction and **must be idempotent**.
 
-  if (!doctor) {
-    throw new ApiError(httpStatus.NOT_FOUND, 'Doctor not found');
-  }
+**Cross-module contracts (do not change signatures)**
+`PaymentsService`, `PaymentHooks`, `StockService`, `NotificationsService`, `AuditService`, `CronRegistry`, `ReferenceService`. See `server/README.md`.
 
-  return doctor;
-};
-```
+**Checks:** `npm run typecheck` and `npm run lint` (oxlint, type-aware) must pass.
 
----
+## Client (Next.js 16, `client/`)
 
-## 3. Client Conventions (Next.js & React)
+- Read `client/README.md` first, and `client/node_modules/next/dist/docs/` before using Next APIs. This Next version has breaking changes.
+- **Data layer:** pages call async functions in `src/lib/data/*`. Never import `src/lib/mock/*` from pages, so Phase 3 swaps only the data layer. Portal data functions take a `Scope` that mirrors the backend's tenant scope.
+- **Server first:** pages are Server Components; add `"use client"` only to interactive leaves. `params` and `searchParams` are Promises (`const { slug } = await params`).
+- **Media:** always `<Media mediaKey=... />` inside a `relative` sized box. Keys are registered in `src/lib/media.ts`.
+- **Animation:** use `<Reveal>` for scroll-in (not Motion `whileInView`) and respect reduced motion.
+- **Styling:** use the tokens in `src/app/globals.css`. Ant Design CSS sits in `@layer antd`, below Tailwind utilities. Use Ant Design for portal tables, forms and date pickers. Check `node_modules/antd/es/<component>/*.d.ts` when a v5 prop does not work (v6 renamed some).
+- **React 19 lint:** no synchronous `setState` inside `useEffect`. Derive state, adjust during render, or use event handlers.
+- **Navigation:** portal sidebars come only from `src/config/portals.ts`; public navigation from `src/config/site.ts`.
+- **State:** Redux holds client-only state (cart, compare, wishlist, selected vehicle). Server data does not go in Redux.
+- **Security:** authorization is enforced by the backend. Client role checks (`requireRole`) are navigation only. Never put secrets in `NEXT_PUBLIC_*`.
+- **Checks before finishing:** `npm run typecheck`, `npm run lint`, `npm run build`.
 
-1. **Server vs. Client Components**:
-   - Keep page headers and static UI as Server Components.
-   - Use `'use client'` only on interactive components (forms, calendars, drawers, modal states).
-2. **Form Management**:
-   - Use `react-hook-form` paired with `@hookform/resolvers/zod` for type-safe form validation.
-3. **API Integration**:
-   - Use Redux Toolkit (RTK Query) for server state caching, pagination, and invalidation.
-   - Centralize token retrieval and cookie injection within the base API slice.
-4. **Notification Feedback**:
-   - Use `sonner` or Ant Design `message`/`notification` to give clear, accessible feedback on every asynchronous mutation.
+## Docs
 
----
-
-## 4. Linting & Formatting
-
-```bash
-# Check formatting
-npm run prettier:check
-
-# Fix formatting
-npm run prettier:fix
-
-# Check ESLint rules
-npm run lint:check
-
-# Fix auto-fixable lint issues
-npm run lint:fix
-```
-
-- Enforce 2-space indentation.
-- Enforce single quotes for strings and trailing commas where valid in ES5.
-- Semicolons are required.
+Update `docs/plan.md` (task statuses and change log) and the relevant doc when behavior or conventions change. Do not duplicate content between docs; link instead.

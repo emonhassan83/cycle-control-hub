@@ -1,219 +1,101 @@
-# Cycle Control Hub (Bikeside) - API Design Guidelines & Route Specification
+# API Guidelines
 
-This document defines the RESTful API conventions, request/response payload contracts, error handling schemas, HTTP status codes, query filtering, and comprehensive route specifications for the **Cycle Control Hub (Bikeside)** backend.
+Conventions for the CycleHub REST API (`server/`, NestJS). The live, complete route reference is **Swagger** at `/api/v1/docs` (JSON at `/api/v1/docs-json`); this file covers the conventions and the route families. Implementation notes for developers are in `server/README.md`.
 
----
+## 1. Base URL, versioning and auth
 
-## 1. Base URL & API Versioning
+| Environment | Base URL |
+| :--- | :--- |
+| Local | `http://localhost:5000/api/v1` |
+| Production | `https://<api-domain>/api/v1` (not deployed yet, see `docs/DEPLOYMENT.md`) |
 
-All API endpoints follow semantic versioning prefixed under `/api/v1`:
+- Everything requires authentication unless the route is public.
+- Send the access token as `Authorization: Bearer <token>`. The refresh token is an `httpOnly` cookie used only by `/auth/refresh` and `/auth/logout`. Details: `docs/AUTHENTICATION.md`.
+- Organization (`/org/*`) routes act on the caller's own organization. `X-Organization-Id` is only needed if the user has several memberships and only selects among them.
+- Browser CORS allows the origins in `CORS_ORIGINS`, methods `GET POST PUT PATCH DELETE`, headers `Content-Type`, `Authorization`, `X-Organization-Id`, `X-Request-Id`, `Idempotency-Key`, with credentials.
 
-```http
-https://api.yourdomain.com/api/v1/<resource>
+## 2. Response envelope
+
+Every non-streamed response is wrapped by `EnvelopeInterceptor`.
+
+Single item or list:
+
+```json
+{ "success": true, "data": { "id": "6650...", "name": "..." } }
 ```
 
-Local development base URL:
-```http
-http://localhost:5000/api/v1
-```
+Paginated list:
 
-All requests requiring authentication must include the JWT bearer token in the `Authorization` header:
-```http
-Authorization: <JWT_ACCESS_TOKEN>
-```
-
----
-
-## 2. Standardized Response Envelope
-
-All API endpoints return JSON payloads enveloped consistently via the `sendResponse` utility:
-
-### List / Paginated Response:
 ```json
 {
-  "statusCode": 200,
   "success": true,
-  "message": "Bikes retrieved successfully!",
-  "meta": {
-    "page": 1,
-    "limit": 10,
-    "total": 45,
-    "totalPage": 5
-  },
-  "data": [
-    {
-      "_id": "65cb76e271a39f00123abc45",
-      "name": "Trek Domane SL 6",
-      "image": "https://i.ibb.co/example/trek.jpg",
-      "description": "Endurance road bike with front and rear IsoSpeed.",
-      "quantity": 8,
-      "price": 3499,
-      "brand": "Trek",
-      "model": "Domane SL 6",
-      "type": "Road",
-      "size": "56cm",
-      "color": "Matte Black",
-      "frameMaterial": "Carbon",
-      "suspensionType": "Rigid",
-      "manufacturerCountry": "USA",
-      "isSale": false,
-      "isDeleted": false,
-      "createdAt": "2026-03-01T12:00:00.000Z",
-      "updatedAt": "2026-03-01T12:00:00.000Z"
-    }
-  ]
+  "data": [ { "id": "6650..." } ],
+  "meta": { "page": 1, "limit": 20, "total": 45, "totalPages": 3 }
 }
 ```
 
-### Single Entity Response:
+- Documents use `id` (not `_id`); ObjectIds and dates are strings (ISO-8601, UTC). `passwordHash`, `tokenHash` and `__v` are never returned.
+- **Money is integer USD cents.** The client formats it.
+- Actions without a resource return a small object, e.g. `{ "signedOut": true }`.
+
+## 3. Error format
+
 ```json
-{
-  "statusCode": 201,
-  "success": true,
-  "message": "Bike created successfully!",
-  "data": {
-    "_id": "65cb76e271a39f00123abc45",
-    "name": "Trek Domane SL 6",
-    "price": 3499
-  }
-}
+{ "success": false, "statusCode": 400, "message": "Validation failed",
+  "errors": [ { "path": "password", "message": "password must be 8-72 characters and include a letter and a number" } ] }
 ```
 
-### Error Response Envelope:
-```json
-{
-  "success": false,
-  "message": "Validation error",
-  "errorSources": [
-    {
-      "path": "price",
-      "message": "Bike price is required!"
-    }
-  ],
-  "stack": null
-}
-```
-*(Note: Internal error stack traces are stripped when `NODE_ENV=production`.)*
+`errors` appears only for validation failures. Other errors are `{ success: false, statusCode, message }`. No stack traces are returned.
 
----
+| Status | When |
+| :--- | :--- |
+| 400 | DTO validation failed (unknown fields are rejected), malformed id, Mongoose cast/validation error, invalid or expired token |
+| 401 | Missing, invalid or expired access token; blocked user; bad credentials |
+| 403 | Wrong role or missing permission; no active organization membership; inactive organization |
+| 404 | Not found, **including records that belong to another organization or an unassigned branch** (no existence leak) |
+| 409 | Duplicate key (unique index) or a conflict such as an already-booked unit |
+| 429 | Rate limit exceeded |
+| 500 | Unexpected error; set `DEBUG_ERRORS=1` locally to print it |
 
-## 3. Query Parameter Filtering, Search & Pagination
+## 4. Pagination, search and sorting
 
-Endpoints utilizing `QueryBuilder` accept standard query parameters:
+List endpoints that use `paginate()` accept:
 
-| Parameter | Type | Description | Example |
-| :--- | :--- | :--- | :--- |
-| `searchTerm` | `string` | Full-text partial match across configured searchable fields (`name`, `brand`, `model`, `type`, `color`) | `?searchTerm=trek` |
-| `sort` | `string` | Comma-separated sort keys (prefix with `-` for descending) | `?sort=-price,createdAt` |
-| `page` | `number` | Page index (1-based, default: `1`) | `?page=2` |
-| `limit` | `number` | Items per page (default: `10`) | `?limit=15` |
-| `fields` | `string` | Projection fields to include/exclude | `?fields=name,price,brand` |
-| `<field>` | `string` | Exact match filter (e.g. `brand`, `type`, `color`) | `?brand=Trek&color=Black` |
+| Param | Default | Notes |
+| :--- | :--- | :--- |
+| `page` | 1 | Minimum 1 |
+| `limit` | 20 | 1 to 100 |
+| `sort` | endpoint default | Field name, prefix `-` for descending (`-createdAt`). Only allow-listed fields apply; others are ignored |
+| `q` | none | Case-insensitive free-text search over the endpoint's allow-listed fields (max 100 chars, regex-escaped) |
 
----
+Endpoint-specific filters (status, branch, category, dates, ...) are documented per route in Swagger. Query values are never passed straight into Mongo filters.
 
-## 4. Route Specifications by Module
+## 5. Route families
 
-### 🔐 4.1 Authentication (`/api/v1/auth`)
+| Prefix | Who | Examples |
+| :--- | :--- | :--- |
+| `/health` | Public | DB connectivity check |
+| `/auth/*` | Public / cookie / Bearer | register, login, refresh, logout, forgot/reset password, verify email, change password, me |
+| `/catalog/*` | Public | makes, models, categories, brands, experiences |
+| `/rentals/*` | Public | `search`, `offers/:id`, `offers/:id/availability`, `quote` |
+| `/products/*`, `/listings/*`, `/branches/*`, `/services` | Public | parts and fitment (`/products/:slug/fits`), marketplace listings, branch pages, service offerings |
+| `/reviews/*`, `/plans` | Public | published reviews, subscription plans |
+| `/payments/config`, `/payments/webhook` | Public | payment mode; Stripe webhook (signature-verified, not for browsers) |
+| `/me/*` | Signed-in user, own records only | profile, company, licence, cart and checkout, orders, invoices, bookings, service bookings, garage, wishlist, notifications, reviews, payments, subscription, dashboard |
+| `/organizations/apply` | Signed-in user | apply to register a business |
+| `/org/*` | Business members (permission-gated) | organization, branches, members, inventory, listings, rental rates and extras, bookings (handover, return), products, stock, suppliers, purchase orders, orders and refunds, coupons, service offerings, work orders, payouts, transactions, subscription, reviews, analytics |
+| `/admin/*` | Super admin (audited) | organizations (approval), users, catalog, coupons, reviews moderation, plans and Stripe price sync, subscriptions, payments, refunds, webhook events, analytics |
+| `/uploads/signature` | Signed-in user | Cloudinary signed-upload parameters (files never pass through the API) |
+| `/cron/daily` | Vercel Cron only | `Authorization: Bearer $CRON_SECRET` |
 
-| Method | Endpoint | Access | Description |
-| :--- | :--- | :---: | :--- |
-| `POST` | `/auth/login` | Public | Authenticate user; returns JWT `accessToken` and sets `refreshToken` |
-| `POST` | `/auth/refresh-token` | Public | Exchange valid refresh token for a new access token |
-| `POST` | `/auth/change-password`| Authenticated | Change user password (requires `oldPassword` & `newPassword`) |
-| `POST` | `/auth/forget-password`| Public | Generate 10-minute reset link and dispatch password recovery email |
-| `POST` | `/auth/reset-password` | Public | Reset password using verified reset token |
+Public routes read a valid token if one is sent (for example to personalise), but never require it.
 
----
+## 6. Design rules for new endpoints
 
-### 👤 4.2 User Management (`/api/v1/user`)
-
-| Method | Endpoint | Access | Description |
-| :--- | :--- | :---: | :--- |
-| `POST` | `/user/register` | Public | Register a new user account (defaults to `buyer`) |
-| `GET` | `/user/my-profile` | Authenticated | Retrieve profile details of currently logged-in user |
-| `GET` | `/user/users` | Admin, Seller, Buyer | Paginated list of users |
-| `PUT` | `/user/update-user/:id`| Owner / Admin | Update profile info (IDOR protected; whitelisted fields only) |
-| `PATCH`| `/user/change-role` | Admin | Change user role (`admin`, `seller`, `buyer`) |
-| `PATCH`| `/user/change-status` | Admin | Update account status (`active`, `blocked`) |
-| `PATCH`| `/user/soft-delete` | Admin | Toggle non-destructive soft-deletion flag |
-| `DELETE`| `/user/delete-user/:id`| Admin | Permanently delete user record |
-
----
-
-### 🚲 4.3 Bike Inventory Management (`/api/v1/bike`)
-
-| Method | Endpoint | Access | Description |
-| :--- | :--- | :---: | :--- |
-| `POST` | `/bike/create-bike` | Seller, Admin | Create a new bicycle inventory entry |
-| `GET` | `/bike/get-all-bikes` | Public | Browse all available bikes with query filtering |
-| `GET` | `/bike/seller-bikes` | Seller, Admin | View bikes listed specifically by the authenticated seller |
-| `GET` | `/bike/:id` | Public | Retrieve detailed specifications of a single bicycle |
-| `PUT` | `/bike/update-bike/:id`| Owner / Admin | Update bike specifications (IDOR protected) |
-| `DELETE`| `/bike/delete-bike/:id`| Owner / Admin | Soft-delete a bike listing (IDOR protected) |
-| `POST` | `/bike/bulk-delete` | Seller, Admin | Bulk delete multiple bikes by array of ObjectIds |
-| `POST` | `/bike/create-sale-bike`| Seller, Admin | Publish bike for sale with assigned stock quantity |
-| `GET` | `/bike/get-all-sale-bikes`| Public | Browse all bikes published for sale |
-
----
-
-### 🛍️ 4.4 Buyer Orders & Sales (`/api/v1/buyer`)
-
-| Method | Endpoint | Access | Description |
-| :--- | :--- | :---: | :--- |
-| `POST` | `/buyer/purchase-bike` | Buyer, Seller, Admin | Purchase bike; generates unique `transactionId` and deducts stock |
-| `GET` | `/buyer/purchase-bike` | Authenticated | Retrieve purchases made by the current buyer |
-| `GET` | `/buyer/all-purchase-bike` | Seller, Admin | View all platform sales transactions |
-| `PUT` | `/buyer/confirm-purchase/:id`| Owner / Admin | Confirm purchase state and mark as `PAID` |
-| `DELETE`| `/buyer/cancel-purchase/:id`| Owner / Admin | Cancel order, delete record, and increment bike stock (IDOR protected) |
-| `GET` | `/buyer/daily-sales` | Seller, Admin | Daily sales volume and revenue analytical data |
-| `GET` | `/buyer/weekly-sales` | Seller, Admin | Weekly sales aggregation |
-| `GET` | `/buyer/monthly-sales` | Seller, Admin | Monthly sales aggregation |
-| `GET` | `/buyer/yearly-sales` | Seller, Admin | Yearly sales aggregation |
-
----
-
-### 🔧 4.5 Bike Servicing & Maintenance (`/api/v1/service`)
-
-| Method | Endpoint | Access | Description |
-| :--- | :--- | :---: | :--- |
-| `POST` | `/service/request-service` | Buyer | Request repair or maintenance service for a purchased bike |
-| `GET` | `/service/all-services` | Admin | View global servicing queue across all providers |
-| `GET` | `/service/all-my-services` | Authenticated | View services requested or provided by the caller |
-| `GET` | `/service/:id` | Authenticated | Get full service ticket details |
-| `PATCH`| `/service/confirm-service/:id`| Provider / Admin | Confirm pending service appointment (`status: "confirmed"`) |
-| `PATCH`| `/service/cancel-service/:id` | Provider / Admin | Deny or cancel service appointment (`status: "denied"`) |
-| `PATCH`| `/service/apply-coupon/:id` | Buyer | Apply coupon discount and accumulated maintenance loyalty rebate |
-| `PATCH`| `/service/payment-service/:id`| Buyer | Mark service fee as paid; increments `maintenanceRecords` count |
-| `PUT` | `/service/update-service/:id` | Owner / Admin | Update service ticket details (IDOR protected) |
-| `DELETE`| `/service/delete-service/:id` | Owner / Admin | Delete service record (IDOR protected) |
-
----
-
-### 🏷️ 4.6 Service Categories & Coupons (`/api/v1/service-category` & `/api/v1/coupon`)
-
-| Method | Endpoint | Access | Description |
-| :--- | :--- | :---: | :--- |
-| `POST` | `/service-category/create-service-category`| Seller, Admin | Define a new service category (e.g. Tune-Up, Brake Overhaul) |
-| `GET` | `/service-category` | Public | List all available service categories |
-| `POST` | `/coupon/create-coupon` | Admin | Create discount coupon code (percentage or fixed amount) |
-| `GET` | `/coupon/all-coupons` | Authenticated | Retrieve active non-deleted coupons (`isDeleted: { $ne: true }`) |
-| `PUT` | `/coupon/:id` | Admin | Update coupon expiry or discount parameters |
-| `DELETE`| `/coupon/:id` | Admin | Soft-delete a coupon |
-
----
-
-### 💳 4.7 Payment Processing (`/api/v1/payment`)
-
-| Method | Endpoint | Access | Description |
-| :--- | :--- | :---: | :--- |
-| `POST` | `/payment/init-payment/:paymentId`| Authenticated | Initialize SSLCommerz payment session for order; returns `paymentUrl` |
-| `GET` | `/payment/ipn` | Public | Instant Payment Notification webhook called by SSLCommerz validator |
-
----
-
-### 📊 4.8 Executive Metrics (`/api/v1/meta`)
-
-| Method | Endpoint | Access | Description |
-| :--- | :--- | :---: | :--- |
-| `GET` | `/meta` | Admin, Seller | Executive analytical summary (total revenue, inventory, users, sales) |
+- Add a DTO (class-validator + Swagger decorators) for every body and query; route ids use `ObjectIdPipe`.
+- Choose the prefix by audience: public, `/me`, `/org` (with `@Permissions`), or `/admin` (with `@Roles('super_admin')`).
+- In `/org` services start every query from `scope(t)` and use `found()`, so cross-org access is a 404. Add a cross-org test.
+- Return lean documents and use `Paginated` for lists. Keep money in cents.
+- Payment-related writes must be idempotent (idempotency keys for Stripe, unique `WebhookEvent`).
+- Privileged writes call `AuditService.log`.
+- Use `PATCH` for partial updates, `PUT` for replacing a sub-resource (cart items, checklist, company, licence), `POST` for actions (`/cancel`, `/refund`, `/checkout`).

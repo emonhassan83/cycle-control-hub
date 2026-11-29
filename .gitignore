@@ -22,7 +22,9 @@ node_modules/
 .env.production.local
 *.env
 client/.env*
+!client/.env.example
 server/.env*
+!server/.env.example
 __CREDENTIAL_INFO.txt
 __CREDENTIAL_INFO
 _credential*.txt

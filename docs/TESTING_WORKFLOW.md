@@ -1,89 +1,57 @@
-# Medico - Testing Workflow & Quality Assurance
+# Testing Workflow
 
-This document details the testing methodology, API testing strategies, verification checklists, and quality assurance workflows for **Medico**.
+Testing is deliberately focused: critical, security-sensitive and high-risk paths only. Routine regression coverage is added later (Phase 4, `docs/plan.md` section 10).
 
----
+## What is tested
 
-## 1. Quality Assurance Strategy
+| Area | Why | Where |
+| :--- | :--- | :--- |
+| Auth: register, no hash leakage, refresh rotation and reuse detection, single-use password reset | Security | `server/test/foundation.e2e-spec.ts` |
+| Tenant isolation: cross-org and cross-branch access is 404, lists never contain other orgs' ids, mechanic and customer limits, role gates (403), `X-Organization-Id` cannot widen access | Security | `server/test/isolation.e2e-spec.ts` |
+| Rental double booking: N simultaneous bookings for fewer units, exactly the available number succeed (409 for the rest); expiry releases locks; repeated settlement is a no-op | Data integrity | `server/test/booking-concurrency.e2e-spec.ts` |
+| Stock oversell: concurrent checkouts never exceed on-hand; paid checkout commits stock once; expiry releases reservations | Data integrity | `server/test/stock-concurrency.e2e-spec.ts` |
+| Stripe webhook: signature rejection, settlement, duplicate event delivery, different event for an already settled session | Payments | `server/test/webhook.e2e-spec.ts` |
+| Pricing and payment math (cents, commission, rental and order pricing) | Money | `server/src/modules/{orders,rentals}/pricing.spec.ts`, `server/src/modules/payments/payments.math.spec.ts` |
 
-Medico follows a multi-tier testing strategy:
-- **Static Analysis**: TypeScript strict type-checking (`tsc --noEmit`), ESLint syntax validation, Prettier formatting verification.
-- **Dependency Audit**: `npm audit` monitoring and vulnerability remediation across client and server.
-- **API Functional Testing**: Testing route authorization, status codes, Zod validation, and error envelopes using Postman / cURL.
-- **End-to-End User Journeys**: Validating critical user flows (e.g. Appointment booking -> Payment gateway -> Doctor consultation -> Prescription issuance).
+Not covered yet: the client (no automated tests), subscription lifecycle, refunds end to end, live Stripe. Live Stripe test-mode verification is blocked on test keys (plan task 2.11).
 
----
+## How the API tests run
 
-## 2. Static Code Verification
-
-Run before every commit or pull request:
+- **Vitest 4** with two configs: `vitest.config.ts` (unit specs, `src/**/*.spec.ts`) and `vitest.config.e2e.ts` (API tests, `test/**/*.e2e-spec.ts`).
+- `server/test/helpers.ts` (`createTestApp`) boots the **real app** (same guards, pipes, filter and interceptor as production) against an **in-memory MongoDB replica set** from `mongodb-memory-server`, so transactions work. It sets its own environment and uses a `cyclehub_test` database; `server/.env` is ignored under `NODE_ENV=test`.
+- **Tests must never run against Atlas.** There is no configuration that points them there; do not add one.
+- The first run downloads a `mongod` binary, so it is slow and needs network access. Each file starts its own replica set; files run sequentially.
+- Helpers: `signUp` / `signIn` (real auth routes, but login is throttled to 10 per minute per IP), `actAs` (signs an access token for a user already in the database, for bulk tests), `createCustomer`, `bearer`. Seeded scenarios reuse the demo seed (`seedDemo`).
 
 ```bash
-# In server/
 cd server
-npx tsc --noEmit
-npm run lint:check
-
-# In client/
-cd ../client
-npm run build
-npm run lint
+npm test                                   # unit specs (pricing, payments math)
+npm run test:e2e                           # all API tests
+npx vitest run --config ./vitest.config.e2e.ts test/isolation.e2e-spec.ts    # one API test file
+npx vitest run src/modules/rentals/pricing.spec.ts                            # one unit spec
+npm run typecheck && npm run lint          # also required before finishing
 ```
 
----
+Set `DEBUG_ERRORS=1` to print 500s while debugging a failing test.
 
-## 3. Core API Test Scenarios (cURL Examples)
+## Adding tests
 
-### Scenario A: Authentication & Token Verification
-```bash
-# 1. Login as Admin
-curl -X POST http://localhost:5000/api/v1/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"email":"admin@medico.com","password":"Admin@1234"}'
+- Add a test only for a critical, security-sensitive or high-risk behavior. A new `/org/*` route needs a cross-org 404 check.
+- Prefer the real HTTP stack (`ctx.http`) over mocking services. Money assertions are in integer cents.
+- Keep tests independent of wall-clock time where possible (the seed shifts dates relative to "today").
 
-# Expected: 200 OK with accessToken and Set-Cookie: refreshToken
-```
+## Client verification (Phase 1)
 
-### Scenario B: Route RBAC Guard Verification
-```bash
-# 2. Access Admin route without token
-curl -X GET http://localhost:5000/api/v1/admin
+There are no automated client tests. To check UI work:
 
-# Expected: 401 Unauthorized ("You are not authorized")
+1. `npm run typecheck`, `npm run lint`, `npm run build` in `client/` (all must pass).
+2. Serve the production build (`npm run start`) and take screenshots with a headless browser. The Phase 1 sweep covered 95 routes at 390px and 1440px, each in a fresh context with the right demo role, checking load, console errors, horizontal overflow and broken internal links (results in `docs/plan.md` section 12.1).
+3. For readable React and Ant Design warnings, check key pages in dev mode (`npm run dev`).
 
-# 3. Access Admin route with Patient token
-curl -X GET http://localhost:5000/api/v1/admin \
-  -H "Authorization: Bearer <PATIENT_ACCESS_TOKEN>"
+## Phase 4 plan (not started)
 
-# Expected: 403 Forbidden ("Forbidden")
-```
-
-### Scenario C: Password Reset IDOR Protection
-```bash
-# 4. Attempt to reset password of User B using User A's token
-curl -X POST http://localhost:5000/api/v1/auth/reset-password \
-  -H "Authorization: Bearer <USER_A_RESET_TOKEN>" \
-  -H "Content-Type: application/json" \
-  -d '{"id":"<USER_B_ID>","newPassword":"NewSecret@1234"}'
-
-# Expected: 401 Unauthorized ("Invalid or unauthorized reset token!")
-```
-
-### Scenario D: Payment Verification Access Guard
-```bash
-# 5. Attempt manual payment validation without Admin/Receptionist privileges
-curl -X PATCH http://localhost:5000/api/v1/payment/validate/<APPOINTMENT_ID>
-
-# Expected: 401 Unauthorized ("You are not authorized")
-```
-
----
-
-## 4. End-to-End QA Acceptance Checklist
-
-- [ ] **Admin Onboarding**: Admin can log in, create a Doctor, create a Receptionist, and assign specialties.
-- [ ] **Slot Management**: Receptionist/Doctor can define available calendar schedules.
-- [ ] **Patient Booking**: Patient can view available doctors by specialty, select a slot, and initiate booking.
-- [ ] **Payment Lifecycle**: Patient can redirect to SSLCommerz sandbox, complete test payment, and receive confirmation.
-- [ ] **Clinical Prescription**: Doctor can open appointment, write medication details via rich text editor, and issue prescription.
-- [ ] **Patient Review**: Patient can leave ratings and text feedback after consultation.
+- Unit tests for pricing, availability, stock and permissions; API tests for all roles with cross-org checks on every tenant-scoped route.
+- Stripe: payments, refunds, duplicate webhooks, subscription lifecycle (with test keys and Stripe CLI).
+- Playwright end-to-end tests for each role's primary journeys.
+- Browser matrix: Chrome, Firefox, Safari/WebKit, Edge, plus mobile; keyboard-only and reduced-motion passes; Lighthouse baseline.
+- Final QA report: passed / failed / blocked / unresolved.
