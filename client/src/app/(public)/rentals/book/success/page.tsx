@@ -18,7 +18,7 @@ export default async function BookingSuccessPage({ searchParams }: { searchParam
   const paymentId = String(Array.isArray(sp.payment) ? sp.payment[0] : (sp.payment ?? ""));
   await requireUser(`/rentals/book/success?payment=${encodeURIComponent(paymentId)}`);
 
-  const payment: any = /^[a-fd]{24}$/i.test(paymentId) ? await apiOrNull<any>(`/me/payments/${paymentId}`) : null;
+  const payment: any = /^[a-f0-9]{24}$/i.test(paymentId) ? await apiOrNull<any>(`/me/payments/${paymentId}`) : null;
   const bookingId = payment?.bookingId ? String(typeof payment.bookingId === "object" ? payment.bookingId.id : payment.bookingId) : "";
   const booking = bookingId ? await apiOrNull<any>(`/me/bookings/${bookingId}`) : null;
 

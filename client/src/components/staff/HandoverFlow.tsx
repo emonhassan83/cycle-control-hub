@@ -38,7 +38,7 @@ const titles: Record<StepId, string> = {
 };
 
 export function HandoverFlow({
-  mode,
+  mode: initialMode,
   booking,
   licenceOnFile,
   startOdometer,
@@ -49,6 +49,9 @@ export function HandoverFlow({
   /** Pickup: the unit's current mileage. Return: the odometer recorded at handover. */
   startOdometer: number;
 }) {
+  // Completing a handover refreshes the page (the booking is now checked out); keep this flow in
+  // the mode it started with so the completion summary stays on screen.
+  const [mode] = useState(initialMode);
   const stepIds: StepId[] = mode === "pickup" ? ["id", "inspection", "photos", "deposit", "done"] : ["inspection", "photos", "deposit", "done"];
   const [step, setStep] = useState(0);
   const current = stepIds[step];

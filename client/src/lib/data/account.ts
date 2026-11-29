@@ -14,7 +14,7 @@ export async function getMyPayments(): Promise<Raw[]> {
   return apiAll<Raw>("/me/payments", {}, 100);
 }
 export async function getMyPayment(id: string): Promise<Raw | null> {
-  return /^[a-fd]{24}$/i.test(id) ? apiOrNull<Raw>(`/me/payments/${id}`) : null;
+  return /^[a-f0-9]{24}$/i.test(id) ? apiOrNull<Raw>(`/me/payments/${id}`) : null;
 }
 
 export async function getMyOrders(): Promise<Order[]> {

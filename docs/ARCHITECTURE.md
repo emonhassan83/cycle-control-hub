@@ -18,7 +18,7 @@ graph TD
     Cron["Vercel Cron"]
 
     Browser --> Client
-    Client -->|"REST + Bearer token (Phase 3)"| API
+    Client -->|"REST + Bearer token (server-side only)"| API
     Browser -->|"signed direct upload"| Cloud
     API --> DB
     API --> Stripe
@@ -41,14 +41,14 @@ graph TD
 
 | Part | State |
 | :--- | :--- |
-| `client/` | Phase 1 complete: all public pages and five portals, running on **mock data** and a **demo role cookie** |
+| `client/` | Phases 1 and 3 complete: all public pages and five portals read the API; real sign-in through first-party session cookies |
 | `server/` | Phase 2 built: all modules, seeded to Atlas, API tests for critical paths; live Stripe test-mode verification pending |
-| Integration | Phase 3 (not started): client data layer switches from mocks to the API, real auth |
+| Integration | Phase 3 complete; Phase 4 (testing and QA) in progress |
 
 ## 3. Client architecture
 
 - **Route groups:** `(public)` storefront, `(auth)` login/register/forgot password, and `(portal)/{admin,business,staff,mechanic,account}`. Each portal layout calls `requireRole` (`src/lib/session.ts`).
-- **Data layer:** pages are Server Components calling async functions in `src/lib/data/*`. Today these read `src/lib/mock/*`; in Phase 3 they call the API. Portal data functions take a `Scope` mirroring the backend's tenant scope.
+- **Data layer:** pages are Server Components calling async functions in `src/lib/data/*`. They call the API server-side through `src/lib/api/client.ts` (the browser never calls the API; mutations are Server Actions in `src/lib/actions/*`). Portal data functions take a `Scope` mirroring the backend's tenant scope.
 - **State:** Redux holds only client state (cart, compare, wishlist, selected vehicle), persisted to localStorage and rehydrated after mount.
 - **Navigation:** portal sidebars from `src/config/portals.ts`, public navigation from `src/config/site.ts`.
 - **Media:** every image is a `MediaKey` resolved by `src/lib/media.ts` (generated artwork now, Cloudinary photos later).

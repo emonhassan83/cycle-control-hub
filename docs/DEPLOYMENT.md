@@ -46,7 +46,7 @@ Names and defaults are in `server/.env.example`. Set these in the Vercel project
 
 | Variable | Production notes |
 | :--- | :--- |
-| `NODE_ENV` | `production` (Vercel sets this for production deployments; it enables `Secure` / `SameSite=None` cookies and disables autoIndex) |
+| `NODE_ENV` | `production` (Vercel sets this for production deployments; it enables `Secure` cookies and disables autoIndex) |
 | `DATABASE_URL`, `MONGODB_DB` | Atlas URI and database name |
 | `APP_URL` | Public URL of the client (used in emails and Stripe redirects) |
 | `CORS_ORIGINS` | Comma-separated list of exact client origins, e.g. the production client URL. Include no wildcards. Credentials are enabled |
@@ -56,16 +56,12 @@ Names and defaults are in `server/.env.example`. Set these in the Vercel project
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Test mode (`sk_test_...`) and the webhook signing secret of the registered endpoint (section 5). If the key is unset, payments run in simulation mode (non-production only), so production needs it |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Signed uploads |
 | `CRON_SECRET` | Random, 16+ characters. Vercel Cron sends it as `Authorization: Bearer <CRON_SECRET>`; without it `/api/v1/cron/daily` returns 503 |
+| `GATEWAY_SECRET` | Optional, 16+ characters, same value as the client's. Lets the API rate-limit and audit by the browser IP the client forwards |
 | `PLATFORM_COMMISSION_BPS`, `TAX_RATE_BPS` | Basis points |
 
-### Cross-domain cookies
+### Cookies and domains
 
-The refresh cookie `ch_rt` is `httpOnly; Secure; SameSite=None` in production, scoped to path `/api/v1/auth`. For it to work:
-
-- Both apps must be served over HTTPS.
-- The client must call the API with `credentials: 'include'` and the API must list the client origin in `CORS_ORIGINS`.
-- `refresh` and `logout` reject any browser `Origin` not in `CORS_ORIGINS`.
-- Browsers that block third-party cookies may break silent refresh across unrelated domains. Serving the API on a subdomain of the client's domain (same site) avoids this. *Unverified; decide when domains are chosen.*
+The browser never calls the API: the Next.js client calls it server-side, and the session cookies (`ch_at`, `ch_rt`) are first-party cookies set by the client (`httpOnly`, `SameSite=Lax`, `Secure` in production). No cross-site cookie setup is needed, and the API can be on any domain served over HTTPS. The API still issues its own `ch_rt` cookie (`SameSite=None` in production, path `/api/v1/auth`), which the client reads from the response. `refresh` and `logout` reject any browser `Origin` not in `CORS_ORIGINS`.
 
 ### Cron
 
@@ -82,10 +78,11 @@ Root directory `client`, framework Next.js, build `npm run build`.
 | Variable | Value |
 | :--- | :--- |
 | `NEXT_PUBLIC_SITE_URL` | Public client URL (metadata) |
-| `NEXT_PUBLIC_API_BASE_URL` | `https://<api-domain>/api/v1` (used from Phase 3) |
-| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Test publishable key (Phase 3) |
+| `API_BASE_URL` | `https://<api-domain>/api/v1` (server-only) |
+| `GATEWAY_SECRET` | Same value as the API's `GATEWAY_SECRET` (16+ characters, server-only) |
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Test publishable key |
 
-Only `NEXT_PUBLIC_*` values are exposed to the browser. **Phase 1 caveat:** the current client uses a demo role cookie and mock data, so a deployment of the current client is a demo, not a real product. Do not expose it as production until Phase 3 replaces the demo session.
+Only `NEXT_PUBLIC_*` values are exposed to the browser. Never set `INSECURE_COOKIES=1` in a deployment: it exists only to run a production build over plain http on localhost for browser tests. Without Stripe keys, payments run in simulation mode and the client shows a labelled test-payment page.
 
 ## 5. Stripe webhook endpoint
 

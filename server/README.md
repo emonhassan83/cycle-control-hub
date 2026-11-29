@@ -108,4 +108,12 @@ Money flow: the customer pays the platform; after the charge each business recei
 
 ## Testing
 
-`test/helpers.ts` boots the real app against `mongodb-memory-server` (replica set, so transactions work). Tests cover only critical and security-sensitive paths: auth, tenant isolation, double booking, stock oversell, webhook idempotency.
+`test/helpers.ts` boots the real app against `mongodb-memory-server` (replica set, so transactions work). Tests cover only critical and security-sensitive paths:
+- auth
+- tenant isolation and permissions
+- double booking and stock oversell
+- refunds, deposits and subscriptions in simulation mode
+- payment ownership, and gateway client-IP handling
+- webhook idempotency
+
+`npm run e2e:stack` (after `npm run build`) serves the API on port 5300 against a freshly seeded in-memory database for the Playwright browser tests in `../e2e`. See `docs/TESTING_WORKFLOW.md`.

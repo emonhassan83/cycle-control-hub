@@ -1,6 +1,6 @@
 # Authentication & Authorization
 
-How sign-in, sessions and access control work in CycleHub. The API implements all of this (Phase 2). The client still uses a demo session until Phase 3.
+How sign-in, sessions and access control work in CycleHub. The API implements all of this (Phase 2). The client signs in through a server-side gateway (section 7).
 
 Source of truth in code: `server/src/modules/auth/*`, `server/src/common/{access,guards,tenant,decorators}.ts`.
 
@@ -38,12 +38,12 @@ Full request and response shapes are in Swagger (`/api/v1/docs`).
 ## 3. Session lifecycle
 
 1. `login` or `register` issues an access token and a refresh token. The refresh token starts a new **family** (a chain of rotated tokens).
-2. The client keeps the access token in memory and calls `refresh` when it expires or on a 401. The browser sends the cookie automatically (`credentials: 'include'`).
+2. The Next.js server holds the session (section 7) and calls `refresh` when the access token is missing or expired. The browser never talks to the API.
 3. Every `refresh` marks the presented token as used and issues a new one in the same family.
 4. **Reuse detection:** presenting an already-used or revoked token revokes the whole family and returns 401. The user must sign in again.
 5. `logout`, `reset-password`, `change-password` and invite activation revoke refresh tokens. Password changes also invalidate access tokens issued earlier (`passwordChangedAt`), and `JwtAuthGuard` re-reads the user on every request, so blocked users are rejected immediately.
 
-Cookie flags: `httpOnly`; in production `Secure` and `SameSite=None` (the client and API are on different domains), in development `SameSite=Lax`. `refresh` and `logout` also reject a browser `Origin` that is not in `CORS_ORIGINS` (CSRF defence).
+API cookie flags: `httpOnly`; in production `Secure` and `SameSite=None`, in development `SameSite=Lax`. The Next server reads this cookie from the API response and does not forward it to the browser. The API accepts re-use of a just-rotated token for 15 s (parallel requests); later reuse revokes the family. `refresh` and `logout` also reject a browser `Origin` that is not in `CORS_ORIGINS` (CSRF defence).
 
 Login uses one error for unknown email and wrong password, and compares against a dummy hash for unknown emails to equalise timing. Blocked users and users still in `invited` status cannot sign in.
 
@@ -56,8 +56,6 @@ Login uses one error for unknown email and wrong password, and compares against 
 - **Invite:** when an owner adds a staff member or mechanic, the user is created with status `invited` and receives `APP_URL/reset-password?token=...&invite=1` (7 days). Setting a password activates the account and marks the email verified.
 - Tokens are random, stored only as SHA-256 hashes, single use, and expire through a TTL index.
 - Without `EMAIL` / `APP_PASS` configured, the API logs emails instead of sending them.
-
-Note: the client has no `/reset-password` or `/verify-email` page yet (only `/forgot-password`). They are added in Phase 3.
 
 ---
 
@@ -108,6 +106,13 @@ Super-admin routes (`/admin/*`) are role-gated and audited.
 
 ## 7. Client session
 
-**Phase 1 (current):** `client/src/lib/session.ts` reads a demo cookie, `ch_demo_role`, set by a server action on `/login`. It maps to a mock user so each portal can be reviewed. Portal layouts call `requireRole`, which redirects to `/login?next=...` or to the user's own portal. **This is not authentication** and must never ship to production.
+The browser never calls the API (gateway pattern). Server Components, Server Actions and `client/src/proxy.ts` call it server-side through `client/src/lib/api/client.ts`. Login, register, logout and password reset are Server Actions (`client/src/lib/auth-actions.ts`).
 
-**Phase 3 (planned):** replace the demo session with the API flow above (login, in-memory access token, refresh cookie, `/auth/me` for role and memberships). `NEXT_PUBLIC_API_BASE_URL` points the client at the API. Authorization stays in the backend; client route guards only improve navigation.
+| Cookie | Content | Flags |
+| :--- | :--- | :--- |
+| `ch_at` | API access token (14 min) | `httpOnly`, `SameSite=Lax`, `Secure` in production, path `/` |
+| `ch_rt` | Rotating refresh token | same |
+
+These are first-party cookies set by the Next.js server, so no cross-site cookie is needed between the client and API domains. `proxy.ts` refreshes silently when `ch_at` is missing and `ch_rt` exists. Portal layouts call `requireRole` (`src/lib/session.ts`), which redirects to `/login?next=...` or to the user's own portal. Authorization stays in the backend; client route guards only improve navigation.
+
+With `GATEWAY_SECRET` set on both apps, every server-side call sends the visitor IP (`X-Client-IP` plus `X-Gateway-Secret`), so the API rate-limits and audits by browser IP; without the secret those headers are ignored. Login and register are limited to 10/min per client IP.

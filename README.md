@@ -8,9 +8,9 @@ CycleHub grew from Cycle Control Hub, a bicycle sales app. The original Vite + E
 
 | Part | State |
 | :--- | :--- |
-| `client/` (Next.js 16) | Phase 1 done: public storefront and five role portals on mock data with a demo role selector (not real auth) |
+| `client/` (Next.js 16) | Phases 1 and 3 done: public storefront and five role portals, every page reading the API with real sign-in |
 | `server/` (NestJS 12) | Phase 2 done: full API, seed data, user migration script, API tests for critical paths. Live Stripe test-mode verification pending |
-| Integration, final QA | Phase 3 and 4: not started |
+| Integration, final QA | Phase 3 done; Phase 4 (testing and QA) in progress. Live Stripe test mode is unverified (needs keys) |
 | Deployment | Not deployed yet (see `docs/DEPLOYMENT.md`) |
 
 The roadmap, decisions and task statuses are in [`docs/plan.md`](docs/plan.md).
@@ -51,17 +51,18 @@ npm run start:dev         # http://localhost:5000/api/v1  (Swagger: /api/v1/docs
 # Client
 cd client
 npm install
-cp .env.example .env.local
+cp .env.example .env.local   # set API_BASE_URL and GATEWAY_SECRET (same value as the API's)
 npm run dev               # http://localhost:3000
 ```
 
-The client does not call the API until Phase 3. Seeded demo accounts (development only, password `Password123`) are listed in [`docs/DATABASE_SEEDING.md`](docs/DATABASE_SEEDING.md). Full setup, environment variables and scripts: [`docs/development.md`](docs/development.md).
+The browser never calls the API: Next.js Server Components, Server Actions and `proxy.ts` call it server-side. Seeded demo accounts (development only, password `Password123`) are listed in [`docs/DATABASE_SEEDING.md`](docs/DATABASE_SEEDING.md). Full setup, environment variables and scripts: [`docs/development.md`](docs/development.md).
 
 ## Repository layout
 
 ```
 client/   Next.js web app
 server/   NestJS API (src/, test/, scripts/)
+e2e/      Playwright browser tests
 docs/     plan and engineering docs
 ```
 
@@ -84,9 +85,9 @@ Details: [`docs/FOLDER_STRUCTURE.md`](docs/FOLDER_STRUCTURE.md).
 
 ## Security notes
 
-- Secrets live only in git-ignored `.env` files; only `NEXT_PUBLIC_*` values reach the browser.
+- Secrets live only in git-ignored `.env` files; only `NEXT_PUBLIC_*` values reach the browser. The API URL and `GATEWAY_SECRET` are server-only.
 - Stripe test keys only; live keys are rejected by the API at boot.
-- Demo accounts and the demo role selector are for development and review only.
+- Demo accounts are for development and review only; the login page lists them in development only.
 
 ## License
 

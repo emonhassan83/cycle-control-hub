@@ -135,13 +135,14 @@ export function PortalShell({
     {
       key: "signout",
       icon: <LogOut className="h-4 w-4" />,
-      label: (
-        <form action={signOut}>
-          <button type="submit" className="w-full text-left">Sign out</button>
-        </form>
-      ),
+      // Called from the menu's onClick: a <form> inside the dropdown is unmounted when the menu
+      // closes, and Safari then drops the submit.
+      label: "Sign out",
     },
   ];
+  const onUserMenuClick: MenuProps["onClick"] = ({ key }) => {
+    if (key === "signout") void signOut();
+  };
 
   return (
     <Layout className="min-h-screen">
@@ -197,7 +198,7 @@ export function PortalShell({
                 </Badge>
               </button>
             </Dropdown>
-            <Dropdown menu={{ items: userMenu }} trigger={["click"]} placement="bottomRight">
+            <Dropdown menu={{ items: userMenu, onClick: onUserMenuClick }} trigger={["click"]} placement="bottomRight">
               <button type="button" className="flex items-center gap-2 rounded-sm px-2 py-1 hover:bg-bone" aria-label="Account menu">
                 <Avatar size={32} style={{ background: "#c9a24a", color: "#16181c", fontWeight: 700 }}>
                   {user.avatarInitials}
