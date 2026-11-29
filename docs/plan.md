@@ -320,7 +320,7 @@ Test mode only during development; keys in server env; Stripe CLI for local webh
 | 1.21 | Customer account screens (incl. Garage) | Completed |
 | 1.22 | Loading / empty / error states; responsive pass (360 → 1920px); reduced-motion pass | Completed |
 | 1.23 | Navigation + primary workflow verification; Lighthouse baseline | Completed (automated sweep, see §12.1); Lighthouse baseline Completed |
-| 1.24 | Update docs (README, plan, fix/replace mismatched "Medico" docs) | Completed 2026-11-29 — README, ARCHITECTURE, API_GUIDELINES, FOLDER_STRUCTURE, AUTHENTICATION, CODING_RULES, DATABASE_SEEDING, development, TESTING_WORKFLOW rewritten; DEPLOYMENT written. `AI_SYSTEM_PROMPT.md` left untouched pending owner decision |
+| 1.24 | Update docs (README, plan, fix/replace mismatched "Medico" docs) | Completed 2026-11-29 — README, ARCHITECTURE, API_GUIDELINES, FOLDER_STRUCTURE, AUTHENTICATION, CODING_RULES, DATABASE_SEEDING, development, TESTING_WORKFLOW rewritten; DEPLOYMENT written. `AI_SYSTEM_PROMPT.md` deleted (owner decision 2026-11-29) |
 | 1.25 | Owner review of Phase 1 UI and approval to start Phase 2 | Completed (approved 2026-11-29) |
 
 **Acceptance criteria:** all public pages and five portals navigable; primary workflows clickable end-to-end on mock data (rent, buy bike, buy parts by fitment, book service, staff handover, mechanic job update, owner inventory, admin approval); responsive at 360/768/1280/1920; `npm run build` and lint pass; no secrets in client; docs updated.
@@ -344,7 +344,7 @@ Test mode only during development; keys in server env; Stripe CLI for local webh
 | 2.13 | Notifications + reminders | Completed (no Redis/BullMQ on Vercel: TTL indexes, Stripe expiry events, daily Vercel Cron — §12.3) |
 | 2.14 | Analytics endpoints per role | Completed |
 | 2.15 | Seed script (2 operating orgs + 3 for the approval queue, all roles, catalog, parts with fitment) | Completed — seeded to Atlas database `cyclehub` |
-| 2.16 | User migration script from legacy `users` | Script ready; dry run: 6 users (3 sellers → pending orgs). **Awaiting approval** to run `--apply` |
+| 2.16 | User migration script from legacy `users` | Completed — applied 2026-11-29 (6 users, 3 pending orgs; re-run is a no-op) |
 | 2.17 | API tests for critical paths (auth, isolation, booking, stock, webhooks) | Completed (24 e2e + 33 unit, §12.4) |
 
 **Acceptance criteria:** Swagger complete; critical API tests pass (output recorded); tenant isolation verified on every tenant-scoped route; Stripe test-mode flows verified via Stripe CLI; no defects D1–D9 remain.

@@ -28,7 +28,6 @@ There is no root workspace; run `npm install` inside `client/` and `server/` sep
 | `TESTING_WORKFLOW.md` | What is tested and how |
 | `DEPLOYMENT.md` | Vercel deployment guide (not yet deployed) |
 | `FOLDER_STRUCTURE.md` | This file |
-| `AI_SYSTEM_PROMPT.md` | Legacy file copied from another project; not accurate for CycleHub |
 
 ## 3. Client (`client/`)
 

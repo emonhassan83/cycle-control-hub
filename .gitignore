@@ -106,3 +106,9 @@ api.js
 temp_*.bat
 temp_*.sh
 
+
+# Local AI-tool guidance files (kept out of the repo)
+CLAUDE.md
+**/CLAUDE.md
+AGENTS.md
+**/AGENTS.md
