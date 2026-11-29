@@ -1,104 +1,65 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { App, Alert, Button, Select, Table, Tabs, type TableColumnsType } from "antd";
+import { Alert, Select, Table, Tabs, type TableColumnsType } from "antd";
 import { StatusTag } from "@/components/portal/ui";
-import type { Payout, Refund, WebhookEvent } from "@/lib/mock/admin";
+import type { AdminPayment, AdminRefund, AdminWebhookEvent } from "@/lib/data/admin-types";
 import { formatDate, formatPrice, titleCase } from "@/lib/utils";
-import type { Transaction } from "@/types";
 import { emptyText, FilterBar, SearchBox, statusOptions, TableCard } from "./shared";
 
-const webhookTag: Record<WebhookEvent["status"], { status: string; label: string }> = {
+const webhookTag: Record<string, { status: string; label: string }> = {
   processed: { status: "succeeded", label: "Processed" },
-  duplicate_ignored: { status: "processing", label: "Duplicate ignored" },
-  failed: { status: "failed", label: "Failed (retrying)" },
+  processing: { status: "processing", label: "Processing" },
+  ignored: { status: "neutral", label: "Ignored (duplicate)" },
+  failed: { status: "failed", label: "Failed" },
 };
 
-export function PaymentsView({
-  transactions,
-  payouts: initialPayouts,
-  refunds,
-  events,
-  orgNames,
-}: {
-  transactions: Transaction[];
-  payouts: Payout[];
-  refunds: Refund[];
-  events: WebhookEvent[];
-  orgNames: Record<string, string>;
-}) {
-  const { message } = App.useApp();
-  const [payouts, setPayouts] = useState(initialPayouts);
+const when = { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" } as const;
+
+export function PaymentsView({ payments, refunds, events }: { payments: AdminPayment[]; refunds: AdminRefund[]; events: AdminWebhookEvent[] }) {
   const [q, setQ] = useState("");
-  const [type, setType] = useState<string>();
+  const [purpose, setPurpose] = useState<string>();
   const [status, setStatus] = useState<string>();
-  const org = (id: string) => orgNames[id] ?? id;
+  const [evStatus, setEvStatus] = useState<string>();
 
   const txData = useMemo(
     () =>
-      transactions
-        .filter(
-          (t) =>
-            (!type || t.type === type) &&
-            (!status || t.status === status) &&
-            (!q || `${t.reference} ${orgNames[t.organizationId] ?? ""}`.toLowerCase().includes(q.toLowerCase())),
-        )
-        .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-    [transactions, orgNames, type, status, q],
+      payments.filter(
+        (t) =>
+          (!purpose || t.purpose === purpose) &&
+          (!status || t.status === status) &&
+          (!q || `${t.id} ${t.customer} ${t.businesses}`.toLowerCase().includes(q.toLowerCase())),
+      ),
+    [payments, purpose, status, q],
   );
+  const evData = useMemo(() => events.filter((e) => !evStatus || e.status === evStatus), [events, evStatus]);
 
-  const txColumns: TableColumnsType<Transaction> = [
-    { title: "Reference", dataIndex: "reference", render: (v) => <span className="font-semibold">{v}</span> },
-    { title: "Business", dataIndex: "organizationId", render: (v: string) => org(v) },
-    { title: "Type", dataIndex: "type", render: (v: string) => titleCase(v) },
+  const txColumns: TableColumnsType<AdminPayment> = [
+    { title: "Payment", dataIndex: "id", render: (v: string) => <code className="text-xs font-semibold">{v.slice(-8)}</code> },
+    { title: "Customer", dataIndex: "customer", render: (v: string) => v || "-" },
+    { title: "Business", dataIndex: "businesses", render: (v: string) => v || "-" },
+    { title: "Type", dataIndex: "purpose", render: (v: string) => titleCase(v) },
     { title: "Amount", dataIndex: "amount", align: "right", sorter: (a, b) => a.amount - b.amount, render: (v: number) => formatPrice(v, { cents: true }) },
+    { title: "Refunded", dataIndex: "refunded", align: "right", render: (v: number) => (v ? formatPrice(v, { cents: true }) : "-") },
     { title: "Platform fee", dataIndex: "fee", align: "right", render: (v: number) => formatPrice(v, { cents: true }) },
     { title: "Status", dataIndex: "status", render: (v: string) => <StatusTag status={v} /> },
-    { title: "Date", dataIndex: "createdAt", sorter: (a, b) => a.createdAt.localeCompare(b.createdAt), render: (v: string) => formatDate(v) },
+    { title: "Date", dataIndex: "createdAt", sorter: (a, b) => a.createdAt.localeCompare(b.createdAt), render: (v: string) => formatDate(v, when) },
   ];
-
-  const retry = (id: string) => {
-    setPayouts((ps) => ps.map((p) => (p.id === id ? { ...p, status: "pending" } : p)));
-    message.success("Payout retry queued");
-  };
 
   return (
     <Tabs
       items={[
         {
           key: "tx",
-          label: "Transactions",
+          label: "Payments",
           children: (
             <TableCard>
               <FilterBar>
-                <SearchBox value={q} onChange={setQ} placeholder="Search reference or business" />
-                <Select allowClear placeholder="Type" value={type} onChange={setType} className="w-40" options={statusOptions(["rental", "order", "service", "subscription", "refund", "payout"])} />
-                <Select allowClear placeholder="Status" value={status} onChange={setStatus} className="w-40" options={statusOptions(["succeeded", "pending", "failed", "refunded"])} />
+                <SearchBox value={q} onChange={setQ} placeholder="Search customer or business" />
+                <Select allowClear placeholder="Type" value={purpose} onChange={setPurpose} className="w-40" options={statusOptions(["order", "booking", "work_order", "subscription"])} />
+                <Select allowClear placeholder="Status" value={status} onChange={setStatus} className="w-44" options={statusOptions(["pending", "succeeded", "failed", "expired", "refunded", "partially_refunded"])} />
               </FilterBar>
-              <Table rowKey="id" columns={txColumns} dataSource={txData} scroll={{ x: 860 }} pagination={{ pageSize: 8, hideOnSinglePage: true }} locale={emptyText("No transactions match these filters.")} />
-            </TableCard>
-          ),
-        },
-        {
-          key: "payouts",
-          label: "Payouts",
-          children: (
-            <TableCard>
-              <Table
-                rowKey="id"
-                dataSource={payouts}
-                scroll={{ x: 640 }}
-                pagination={false}
-                locale={emptyText("No payouts yet.")}
-                columns={[
-                  { title: "Business", dataIndex: "organizationId", render: (v: string) => org(v) },
-                  { title: "Period", dataIndex: "period" },
-                  { title: "Amount", dataIndex: "amount", align: "right", render: (v: number) => formatPrice(v, { cents: true }) },
-                  { title: "Status", dataIndex: "status", render: (v: string) => <StatusTag status={v} /> },
-                  { title: "Arrival", dataIndex: "arrival", render: (v: string) => formatDate(v) },
-                  { title: "", key: "a", width: 90, render: (_, p: Payout) => p.status === "failed" && <Button size="small" onClick={() => retry(p.id)}>Retry</Button> },
-                ]}
-              />
+              <Table rowKey="id" columns={txColumns} dataSource={txData} scroll={{ x: 1000 }} pagination={{ pageSize: 10, hideOnSinglePage: true }} locale={emptyText("No payments match these filters.")} />
             </TableCard>
           ),
         },
@@ -110,14 +71,15 @@ export function PaymentsView({
               <Table
                 rowKey="id"
                 dataSource={refunds}
-                scroll={{ x: 640 }}
-                pagination={false}
+                scroll={{ x: 740 }}
+                pagination={{ pageSize: 10, hideOnSinglePage: true }}
                 locale={emptyText("No refunds issued.")}
                 columns={[
-                  { title: "Reference", dataIndex: "reference", render: (v) => <span className="font-semibold">{v}</span> },
-                  { title: "Business", dataIndex: "organizationId", render: (v: string) => org(v) },
+                  { title: "Payment", dataIndex: "paymentId", render: (v: string) => <code className="text-xs font-semibold">{v.slice(-8)}</code> },
+                  { title: "Business", dataIndex: "business", render: (v: string) => v || "-" },
                   { title: "Amount", dataIndex: "amount", align: "right", render: (v: number) => formatPrice(v, { cents: true }) },
-                  { title: "Reason", dataIndex: "reason" },
+                  { title: "Reason", dataIndex: "reason", render: (v: string) => v || "-" },
+                  { title: "Requested by", dataIndex: "requestedBy", render: (v: string) => v || "-" },
                   { title: "Status", dataIndex: "status", render: (v: string) => <StatusTag status={v} /> },
                   { title: "Date", dataIndex: "createdAt", render: (v: string) => formatDate(v) },
                 ]}
@@ -134,21 +96,25 @@ export function PaymentsView({
                 type="info"
                 showIcon
                 title="Idempotent webhook handling"
-                description="Every Stripe event id is stored on first receipt. A repeated delivery of the same id is acknowledged with 200 and ignored, so retries never double-charge, double-refund or double-fulfil an order."
+                description="Every Stripe event id is stored on first receipt. A repeated delivery of the same id is acknowledged and ignored, so retries never double-charge, double-refund or double-fulfil an order."
               />
               <TableCard>
+                <FilterBar>
+                  <Select allowClear placeholder="Result" value={evStatus} onChange={setEvStatus} className="w-44" options={Object.entries(webhookTag).map(([value, t]) => ({ value, label: t.label }))} />
+                </FilterBar>
                 <Table
-                  rowKey="deliveryId"
-                  dataSource={events}
+                  rowKey="id"
+                  dataSource={evData}
                   scroll={{ x: 820 }}
-                  pagination={{ pageSize: 8, hideOnSinglePage: true }}
-                  locale={emptyText("No webhook events received yet.")}
+                  pagination={{ pageSize: 10, hideOnSinglePage: true }}
+                  locale={emptyText("No webhook events received yet. Stripe is not connected in simulation mode.")}
                   columns={[
-                    { title: "Event id", dataIndex: "id", render: (v) => <code className="text-xs">{v}</code> },
+                    { title: "Event id", dataIndex: "eventId", render: (v: string) => <code className="text-xs">{v}</code> },
                     { title: "Type", dataIndex: "type" },
-                    { title: "Received", dataIndex: "receivedAt", render: (v: string) => formatDate(v, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) },
-                    { title: "Result", dataIndex: "status", render: (v: WebhookEvent["status"]) => <StatusTag {...webhookTag[v]} /> },
-                    { title: "Note", dataIndex: "note" },
+                    { title: "Received", dataIndex: "createdAt", render: (v: string) => formatDate(v, when) },
+                    { title: "Result", dataIndex: "status", render: (v: string) => <StatusTag {...(webhookTag[v] ?? { status: v })} /> },
+                    { title: "Attempts", dataIndex: "attempts", align: "right" },
+                    { title: "Error", dataIndex: "error", render: (v: string) => v || "-" },
                   ]}
                 />
               </TableCard>

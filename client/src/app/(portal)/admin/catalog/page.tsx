@@ -1,15 +1,15 @@
 import { CatalogManager } from "@/components/admin/CatalogManager";
 import { PageHeader } from "@/components/portal/ui";
-import { getBrands, getCategories, getMakes, getMotorcycles } from "@/lib/data/catalog";
+import { getCatalog } from "@/lib/data/admin";
 
 export const metadata = { title: "Catalog" };
 
 export default async function CatalogPage() {
-  const [makes, motorcycles, categories, brands] = await Promise.all([getMakes(), getMotorcycles(), getCategories(), getBrands()]);
+  const { makes, models, categories, brands } = await getCatalog();
   return (
     <>
-      <PageHeader title="Catalog" description="Master data used for fitment, listings and the parts storefront. Changes are local in Phase 1." />
-      <CatalogManager makes={makes} motorcycles={motorcycles} categories={categories} brands={brands} />
+      <PageHeader title="Catalog" description="Master data used for fitment, listings and the parts storefront. Items that are in use cannot be deleted." />
+      <CatalogManager makes={makes} models={models} categories={categories} brands={brands} />
     </>
   );
 }

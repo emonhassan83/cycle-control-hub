@@ -1,88 +1,59 @@
 "use client";
 
-import { Alert, App, Button, Form, Input, InputNumber, Switch, Upload } from "antd";
-import { Upload as UploadIcon } from "lucide-react";
-import { Panel } from "@/components/portal/ui";
+import { Alert, Button, Form, Input } from "antd";
+import Link from "next/link";
+import { Panel, StatusTag } from "@/components/portal/ui";
+import { updateOrgAction } from "@/lib/actions/business";
+import type { OrgProfile } from "@/lib/data/business";
+import { useExec } from "./kit";
 
-export interface SettingsValues {
-  name: string;
-  contactEmail: string;
-  contactPhone: string;
-  taxId: string;
-  address: string;
-  minAge: number;
-  cancellationWindowHours: number;
-  lateReturnFeePerHour: number;
-  notifications: Record<string, boolean>;
-}
-
-const NOTIFICATIONS: [string, string][] = [
-  ["newBooking", "New booking or cancellation"],
-  ["newOrder", "New parts order"],
-  ["lowStock", "Low-stock alerts"],
-  ["workOrder", "Work order status changes"],
-  ["payout", "Payout sent"],
-  ["weeklyDigest", "Weekly performance digest"],
-];
-
-export function SettingsClient({ initial }: { initial: SettingsValues }) {
-  const { message } = App.useApp();
+export function SettingsClient({ initial }: { initial: OrgProfile }) {
+  const { busy, exec } = useExec();
   const [profile] = Form.useForm();
-  const [policy] = Form.useForm();
-  const [notify] = Form.useForm();
 
-  const save = async (form: ReturnType<typeof Form.useForm>[0], label: string) => {
-    try {
-      await form.validateFields();
-      message.success(`${label} saved.`);
-    } catch {
-      /* validation messages are shown inline */
-    }
+  const save = async () => {
+    const v = await profile.validateFields();
+    const a = v.address ?? {};
+    const hasAddress = a.line1 || a.city || a.state || a.postalCode;
+    await exec(
+      () =>
+        updateOrgAction({
+          name: v.name,
+          email: v.email,
+          phone: v.phone || undefined,
+          website: v.website || undefined,
+          description: v.description || undefined,
+          address: hasAddress ? { line1: a.line1, line2: a.line2 || undefined, city: a.city, state: a.state, postalCode: a.postalCode } : undefined,
+        }),
+      "Business profile saved.",
+    );
   };
 
   return (
     <div className="max-w-3xl space-y-6">
-      <Panel title="Business profile">
+      <Panel title="Business profile" action={<StatusTag status={initial.status} />}>
         <Form form={profile} layout="vertical" initialValues={initial} requiredMark="optional">
-          <Form.Item label="Logo" extra="PNG or SVG, at least 256 px square. Not uploaded in Phase 1.">
-            <Upload listType="picture-card" maxCount={1} accept="image/*" beforeUpload={() => false}>
-              <div className="flex flex-col items-center gap-1 text-xs"><UploadIcon className="h-4 w-4" />Logo</div>
-            </Upload>
-          </Form.Item>
           <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
             <Form.Item name="name" label="Business name" rules={[{ required: true, message: "Enter your business name" }]}><Input /></Form.Item>
-            <Form.Item name="taxId" label="Tax ID (EIN)" rules={[{ required: true, message: "Enter your tax ID" }, { pattern: /^\d{2}-\d{7}$/, message: "Format: 12-3456789" }]}><Input /></Form.Item>
-            <Form.Item name="contactEmail" label="Contact email" rules={[{ required: true, message: "Enter an email" }, { type: "email", message: "Enter a valid email" }]}><Input /></Form.Item>
-            <Form.Item name="contactPhone" label="Contact phone" rules={[{ required: true, message: "Enter a phone number" }]}><Input /></Form.Item>
-            <Form.Item name="address" label="Registered address" className="sm:col-span-2" rules={[{ required: true, message: "Enter an address" }]}><Input /></Form.Item>
+            <Form.Item name="email" label="Contact email" rules={[{ required: true, message: "Enter an email" }, { type: "email", message: "Enter a valid email" }]}><Input /></Form.Item>
+            <Form.Item name="phone" label="Contact phone"><Input /></Form.Item>
+            <Form.Item name="website" label="Website" rules={[{ type: "url", message: "Enter a full URL, e.g. https://example.com" }]}><Input /></Form.Item>
+            <Form.Item name="description" label="About" className="sm:col-span-2"><Input.TextArea rows={3} maxLength={600} showCount /></Form.Item>
+            <Form.Item name={["address", "line1"]} label="Registered address" className="sm:col-span-2"><Input /></Form.Item>
+            <Form.Item name={["address", "city"]} label="City"><Input /></Form.Item>
+            <Form.Item name={["address", "state"]} label="State"><Input /></Form.Item>
+            <Form.Item name={["address", "postalCode"]} label="Postal code"><Input /></Form.Item>
           </div>
-          <Button type="primary" onClick={() => save(profile, "Business profile")}>Save profile</Button>
+          <Button type="primary" loading={busy} onClick={save}>Save profile</Button>
         </Form>
       </Panel>
 
-      <Panel title="Rental policy overrides" description="Applies to all branches unless a branch sets its own.">
-        <Form form={policy} layout="vertical" initialValues={initial}>
-          <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-3">
-            <Form.Item name="minAge" label="Minimum rider age" rules={[{ required: true, message: "Required" }, { type: "number", min: 18, max: 30, message: "18 to 30" }]}><InputNumber className="w-full" /></Form.Item>
-            <Form.Item name="cancellationWindowHours" label="Free cancellation (hours before)" rules={[{ required: true, message: "Required" }]}><InputNumber min={0} className="w-full" /></Form.Item>
-            <Form.Item name="lateReturnFeePerHour" label="Late return fee / hour" rules={[{ required: true, message: "Required" }]}><InputNumber min={0} prefix="$" className="w-full" /></Form.Item>
-          </div>
-          <Button type="primary" onClick={() => save(policy, "Rental policy")}>Save policy</Button>
-        </Form>
+      <Panel title="Rental policy" description="Minimum rider age, included mileage and overage fees are set per branch.">
+        <Link href="/business/branches" className="text-sm font-semibold text-brass-strong">Edit branch rental rules</Link>
       </Panel>
 
-      <Panel title="Notification preferences">
-        <Form form={notify} layout="vertical" initialValues={{ notifications: initial.notifications }}>
-          <ul className="divide-y divide-line">
-            {NOTIFICATIONS.map(([key, label]) => (
-              <li key={key} className="flex items-center justify-between py-3 text-sm">
-                <span id={`n-${key}`}>{label}</span>
-                <Form.Item noStyle name={["notifications", key]} valuePropName="checked"><Switch aria-labelledby={`n-${key}`} /></Form.Item>
-              </li>
-            ))}
-          </ul>
-          <Button className="mt-4" type="primary" onClick={() => save(notify, "Notification preferences")}>Save preferences</Button>
-        </Form>
+      <Panel title="Logo & notification preferences">
+        <p className="text-sm text-muted">Logo upload and notification preferences are not available yet.</p>
       </Panel>
 
       <Panel title="Danger zone" className="border-signal/40">

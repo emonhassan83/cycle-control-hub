@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Award, CarFront, KeyRound, ShieldCheck } from "lucide-react";
+import { ArrowRight, CarFront, KeyRound, ShieldCheck } from "lucide-react";
 import { PageHeader, Panel, StatusTag } from "@/components/portal/ui";
 import { buttonClass } from "@/components/ui/Button";
-import { getPlans } from "@/lib/data/catalog";
-import { getBookings, getGarage, getOrders, lookups } from "@/lib/data/ops";
-import { getLoyaltyEntries, MOCK_TODAY } from "@/lib/data/roles";
+import { dollars, toOrder } from "@/lib/api/mappers";
+import { getDashboard, getSubscription } from "@/lib/data/account";
 import { requireRole } from "@/lib/session";
 import { formatDate, formatPrice } from "@/lib/utils";
 
@@ -13,23 +12,11 @@ export const metadata: Metadata = { title: "Overview" };
 
 export default async function AccountOverviewPage() {
   const user = await requireRole("customer", "/account");
-  const [bookings, orders, garage, loyalty, plans] = await Promise.all([
-    getBookings({ customerId: user.id }),
-    getOrders({ customerId: user.id }),
-    getGarage({ customerId: user.id }),
-    getLoyaltyEntries(user.id),
-    getPlans("customer"),
-  ]);
+  const [dash, sub] = await Promise.all([getDashboard(), getSubscription()]);
 
-  const next = bookings
-    .filter((b) => (b.status === "confirmed" || b.status === "pending_payment") && b.end >= MOCK_TODAY)
-    .sort((a, b) => a.start.localeCompare(b.start))[0];
-  const nextModel = next ? lookups.model(next.modelId) : undefined;
-  const nextBranch = next ? lookups.branch(next.branchId) : undefined;
-  const recent = [...orders].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 3);
-  const points = loyalty.reduce((s, l) => s + l.points, 0);
-  const plan = plans.find((p) => p.id === "pl_rider_plus");
-  const avgHealth = garage.length ? Math.round(garage.reduce((s, g) => s + g.healthScore, 0) / garage.length) : 0;
+  const next = dash.nextBooking as Record<string, any> | null; // eslint-disable-line @typescript-eslint/no-explicit-any
+  const recent = ((dash.recentOrders ?? []) as Record<string, unknown>[]).map(toOrder);
+  const due = (dash.garageDueForService ?? []) as { id: string; nickname: string; make: string; model: string; milesRemaining: number }[];
 
   const links = [
     { href: "/account/rentals", label: "My rentals" },
@@ -50,13 +37,17 @@ export default async function AccountOverviewPage() {
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="flex items-center gap-2 text-lg font-bold">
-                  {nextModel ? `${nextModel.make} ${nextModel.model}` : next.modelId} <StatusTag status={next.status} />
+                  {next.vehicle} <StatusTag status={next.status} />
                 </p>
-                <p className="text-sm text-muted">{formatDate(next.start)} to {formatDate(next.end)} · {nextBranch?.name}</p>
-                <p className="mt-1 text-xs text-muted">{next.reference} · {formatPrice(next.total)}</p>
+                <p className="text-sm text-muted">
+                  {formatDate(next.start)} to {formatDate(next.end)} · {next.branch?.name}
+                </p>
+                <p className="mt-1 text-xs text-muted">
+                  {next.reference} · {formatPrice(dollars(next.pricing?.total))}
+                </p>
               </div>
               <Link href={`/account/rentals/${next.reference}`} className={buttonClass({ variant: "brass" })}>
-                <KeyRound className="h-4 w-4" aria-hidden="true" /> Pickup pass
+                <KeyRound className="h-4 w-4" aria-hidden="true" /> Details
               </Link>
             </div>
           ) : (
@@ -68,10 +59,16 @@ export default async function AccountOverviewPage() {
         </Panel>
 
         <Panel title="Membership">
-          <p className="flex items-center gap-2 text-lg font-bold"><ShieldCheck className="h-5 w-5 text-brass-strong" aria-hidden="true" /> {plan?.name ?? "Rider"}</p>
-          <p className="mt-1 text-sm text-muted">{plan ? `${formatPrice(plan.priceMonthly, { cents: true })}/month · renews Dec 12` : ""}</p>
-          <p className="mt-4 flex items-center gap-2 text-sm"><Award className="h-4 w-4 text-brass-strong" aria-hidden="true" /> <strong className="tabular">{points.toLocaleString()}</strong> loyalty points</p>
-          <Link href="/account/membership" className="mt-4 inline-flex items-center gap-1 text-xs font-semibold hover:text-brass-strong">Manage <ArrowRight className="h-3 w-3" /></Link>
+          <p className="flex items-center gap-2 text-lg font-bold">
+            <ShieldCheck className="h-5 w-5 text-brass-strong" aria-hidden="true" /> {sub.plan?.name ?? "Rider"}
+          </p>
+          <p className="mt-1 text-sm text-muted">
+            {sub.subscription ? `${sub.subscription.status} · renews ${formatDate(sub.subscription.currentPeriodEnd)}` : "Free plan"}
+          </p>
+          <p className="mt-3 text-xs text-muted">{dash.unreadNotifications ?? 0} unread notification{dash.unreadNotifications === 1 ? "" : "s"}</p>
+          <Link href="/account/membership" className="mt-4 inline-flex items-center gap-1 text-xs font-semibold hover:text-brass-strong">
+            Manage <ArrowRight className="h-3 w-3" />
+          </Link>
         </Panel>
 
         <Panel title="Recent orders" className="lg:col-span-2" action={<Link href="/account/orders" className="text-xs font-semibold hover:text-brass-strong">All orders</Link>}>
@@ -84,7 +81,9 @@ export default async function AccountOverviewPage() {
                   <Link href={`/account/orders/${o.id}`} className="flex items-center justify-between gap-3 py-3 text-sm hover:text-brass-strong">
                     <span>
                       <span className="font-semibold">{o.number}</span>
-                      <span className="block text-xs text-muted">{formatDate(o.createdAt)} · {o.items.length} item{o.items.length === 1 ? "" : "s"} · {formatPrice(o.total, { cents: true })}</span>
+                      <span className="block text-xs text-muted">
+                        {formatDate(o.createdAt)} · {o.items.length} item{o.items.length === 1 ? "" : "s"} · {formatPrice(o.total, { cents: true })}
+                      </span>
                     </span>
                     <StatusTag status={o.status} />
                   </Link>
@@ -95,15 +94,28 @@ export default async function AccountOverviewPage() {
         </Panel>
 
         <Panel title="Garage" action={<Link href="/account/garage" className="text-xs font-semibold hover:text-brass-strong">Open</Link>}>
-          <p className="flex items-center gap-2 text-sm"><CarFront className="h-4 w-4 text-brass-strong" aria-hidden="true" /> {garage.length} saved bike{garage.length === 1 ? "" : "s"}</p>
-          <p className="tabular mt-3 text-3xl font-bold">{avgHealth}<span className="text-base font-normal text-muted"> / 100</span></p>
-          <p className="text-xs text-muted">Average health score</p>
+          {due.length === 0 ? (
+            <p className="text-sm text-muted">No bikes due for service.</p>
+          ) : (
+            <ul className="space-y-2 text-sm">
+              {due.map((g) => (
+                <li key={g.id} className="flex items-center gap-2">
+                  <CarFront className="h-4 w-4 shrink-0 text-brass-strong" aria-hidden="true" />
+                  <span>
+                    <span className="font-semibold">{g.nickname}</span> · {g.milesRemaining > 0 ? `service in ${g.milesRemaining.toLocaleString()} mi` : "service due now"}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
         </Panel>
       </div>
 
       <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
         {links.map((l) => (
-          <Link key={l.href} href={l.href} className="rounded-md border border-line bg-white px-4 py-3 text-center text-sm font-semibold hover:border-brass">{l.label}</Link>
+          <Link key={l.href} href={l.href} className="rounded-md border border-line bg-white px-4 py-3 text-center text-sm font-semibold hover:border-brass">
+            {l.label}
+          </Link>
         ))}
       </div>
     </>

@@ -236,13 +236,13 @@ export default async function HomePage() {
           <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/70 to-ink/30" />
           <Reveal className="relative max-w-lg">
             <p className="eyebrow text-brass">Membership</p>
-            <h2 className="display mt-3 text-5xl">{memberPlan.name}: ride more, pay less</h2>
+            <h2 className="display mt-3 text-5xl">{memberPlan?.name ?? "Membership"}: ride more, pay less</h2>
             <ul className="mt-6 space-y-2 text-white/80">
-              {memberPlan.features.slice(1, 5).map((f) => (
+              {(memberPlan?.features ?? []).slice(1, 5).map((f) => (
                 <li key={f} className="flex gap-2"><span className="text-brass">—</span>{f}</li>
               ))}
             </ul>
-            <p className="mt-6 text-sm text-white/60">From {formatPrice(memberPlan.priceMonthly, { cents: true })}/month. Cancel anytime.</p>
+            {memberPlan && <p className="mt-6 text-sm text-white/60">From {formatPrice(memberPlan.priceMonthly, { cents: true })}/month. Cancel anytime.</p>}
             <ButtonLink href="/membership" className="mt-8">See membership plans</ButtonLink>
           </Reveal>
         </div>
@@ -255,9 +255,9 @@ export default async function HomePage() {
             </p>
             <div className="mt-8 grid grid-cols-3 gap-6 border-y border-line py-6">
               {[
-                ["5", "Riding regions"],
-                ["64", "Bikes on platform"],
-                ["24h", "Average payout"],
+                [String(branches.length), "Branches"],
+                [String(rentals.length), "Rental offers"],
+                [String(experiences.length), "Guided routes"],
               ].map(([n, l]) => (
                 <div key={l}>
                   <p className="display text-4xl">{n}</p>

@@ -1,41 +1,52 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { App, Switch } from "antd";
+import { useRouter } from "next/navigation";
+import { useTransition } from "react";
+import { App, InputNumber } from "antd";
 import { Heart, ShoppingBag, Trash2 } from "lucide-react";
 import { Media } from "@/components/media/Media";
 import { EmptyState } from "@/components/ui/primitives";
 import { Button, buttonClass } from "@/components/ui/Button";
-import { selectWishlist, addLine, toggleWishlist } from "@/store";
-import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { removeWishlistItem, setWishlistAlert } from "@/lib/actions/account";
+import { addLine } from "@/store";
+import { useAppDispatch } from "@/store/hooks";
 import { formatPrice } from "@/lib/utils";
 
 export interface WishItem {
   id: string;
-  kind: "product" | "motorcycle";
+  kind: "product" | "listing" | "model";
+  refId: string;
   name: string;
-  subtitle?: string;
-  price: number;
-  compareAt?: number;
+  price: number | null;
   media: string;
   href: string;
+  available: boolean;
+  alertBelow: number | null;
 }
 
-export function WishlistView({ catalog }: { catalog: WishItem[] }) {
+export function WishlistView({ items }: { items: WishItem[] }) {
   const { message } = App.useApp();
   const dispatch = useAppDispatch();
-  const ids = useAppSelector(selectWishlist);
-  const [alerts, setAlerts] = useState<Record<string, boolean>>({});
+  const router = useRouter();
+  const [, start] = useTransition();
 
-  const items = ids.map((id) => catalog.find((c) => c.id === id)).filter((x): x is WishItem => !!x);
+  const act = (fn: () => Promise<{ ok: boolean; error?: string }>, ok: string) =>
+    start(async () => {
+      const r = await fn();
+      if (!r.ok) message.error(r.error ?? "Something went wrong.");
+      else {
+        message.success(ok);
+        router.refresh();
+      }
+    });
 
   if (items.length === 0) {
     return (
       <EmptyState
         icon={<Heart className="h-8 w-8" aria-hidden="true" />}
         title="Your wishlist is empty"
-        description="Tap the heart on any part, gear or bike to save it here."
+        description="Save parts, gear and bikes to track their price here."
         action={<Link href="/parts" className={buttonClass({ variant: "brass" })}>Browse parts</Link>}
       />
     );
@@ -50,29 +61,43 @@ export function WishlistView({ catalog }: { catalog: WishItem[] }) {
           </Link>
           <div className="flex flex-1 flex-col p-4">
             <Link href={it.href} className="text-sm font-semibold hover:text-brass-strong">{it.name}</Link>
-            {it.subtitle && <p className="text-xs text-muted">{it.subtitle}</p>}
             <p className="mt-2 text-sm">
-              <span className="tabular font-bold">{formatPrice(it.price)}</span>
-              {it.compareAt && <span className="ml-2 text-xs text-muted line-through">{formatPrice(it.compareAt)}</span>}
+              {it.price === null ? <span className="text-muted">Unavailable</span> : <span className="tabular font-bold">{it.kind === "model" ? "from " : ""}{formatPrice(it.price / 100)}</span>}
+              {!it.available && it.price !== null && <span className="ml-2 text-xs text-muted">Not available</span>}
             </p>
-            <label className="mt-3 flex items-center justify-between gap-2 text-xs text-muted">
-              Price-drop alert
-              <Switch size="small" checked={!!alerts[it.id]} onChange={(v) => setAlerts((a) => ({ ...a, [it.id]: v }))} aria-label={`Price drop alert for ${it.name}`} />
-            </label>
+            {it.kind !== "model" && (
+              <label className="mt-3 flex items-center justify-between gap-2 text-xs text-muted">
+                Alert me below ($)
+                <InputNumber
+                  size="small"
+                  min={1}
+                  className="!w-24"
+                  defaultValue={it.alertBelow ? it.alertBelow / 100 : undefined}
+                  placeholder="Off"
+                  aria-label={`Price alert for ${it.name}`}
+                  onBlur={(e) => {
+                    const v = e.target.value ? Number(e.target.value) : null;
+                    const cur = it.alertBelow ? it.alertBelow / 100 : null;
+                    if (v !== cur) act(() => setWishlistAlert(it.id, v), v ? "Price alert set." : "Price alert cleared.");
+                  }}
+                />
+              </label>
+            )}
             <div className="mt-4 flex gap-2">
-              <Button
-                variant="brass"
-                size="sm"
-                className="flex-1"
-                onClick={() => {
-                  dispatch(addLine({ id: `${it.kind}:${it.id}`, kind: it.kind, refId: it.id, title: it.name, subtitle: it.subtitle, unitPrice: it.price, quantity: 1, media: it.media }));
-                  dispatch(toggleWishlist(it.id));
-                  message.success("Moved to cart.");
-                }}
-              >
-                <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" /> Move to cart
-              </Button>
-              <Button variant="outline" size="sm" aria-label={`Remove ${it.name}`} onClick={() => dispatch(toggleWishlist(it.id))}>
+              {it.kind === "product" && it.price !== null && it.available && (
+                <Button
+                  variant="brass"
+                  size="sm"
+                  className="flex-1"
+                  onClick={() => {
+                    dispatch(addLine({ id: `product:${it.refId}`, kind: "product", refId: it.refId, title: it.name, unitPrice: it.price! / 100, quantity: 1, media: it.media }));
+                    act(() => removeWishlistItem(it.id), "Moved to cart.");
+                  }}
+                >
+                  <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" /> Move to cart
+                </Button>
+              )}
+              <Button variant="outline" size="sm" aria-label={`Remove ${it.name}`} onClick={() => act(() => removeWishlistItem(it.id), "Removed.")}>
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               </Button>
             </div>

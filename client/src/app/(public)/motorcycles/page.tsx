@@ -25,15 +25,13 @@ export default async function MotorcyclesPage({ searchParams }: { searchParams: 
   const maxMileage = Number(one(sp.maxMileage)) || 0;
   const sort = one(sp.sort) ?? "newest";
 
-  const all = await getSaleListings();
+  // Filters run in the API; the full list is only used to build the filter options.
+  const [all, filtered] = await Promise.all([getSaleListings(), getSaleListings({ condition, category, make, maxPrice, maxMileage })]);
   const available = all.filter((r) => r.listing.status === "active" || r.listing.status === "reserved");
 
-  const results = available
+  const results = filtered
+    .filter((r) => r.listing.status === "active" || r.listing.status === "reserved")
     .filter((r) => !condition || (condition === "new" ? r.listing.condition === "new" : r.listing.condition !== "new"))
-    .filter((r) => !category || r.model.category === category)
-    .filter((r) => !make || r.model.make === make)
-    .filter((r) => !maxPrice || r.listing.price <= maxPrice)
-    .filter((r) => !maxMileage || r.listing.mileage <= maxMileage)
     .sort((a, b) => {
       if (sort === "price-asc") return a.listing.price - b.listing.price;
       if (sort === "price-desc") return b.listing.price - a.listing.price;

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PortalShell } from "@/components/portal/PortalShell";
-import { getNotifications } from "@/lib/data/ops";
+import { getMyNotifications } from "@/lib/data/me";
 import { requireRole } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const user = await requireRole("mechanic", "/mechanic");
-  const notifications = await getNotifications();
+  const notifications = await getMyNotifications();
   return (
     <PortalShell user={user} notifications={notifications}>
       {children}

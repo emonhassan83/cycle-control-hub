@@ -1,17 +1,43 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { Check } from "lucide-react";
-import { buttonClass } from "@/components/ui/Button";
+import { Button, buttonClass } from "@/components/ui/Button";
+import { subscribe } from "@/lib/actions/account";
 import { Badge } from "@/components/ui/primitives";
 import { cn, formatPrice } from "@/lib/utils";
 import type { Plan } from "@/types";
 
 type Billing = "monthly" | "yearly";
 
-export function PlanCards({ plans, ctaHref, ctaLabel = "Get started", note }: { plans: Plan[]; ctaHref: string; ctaLabel?: string; note?: string }) {
+export function PlanCards({
+  plans,
+  ctaHref,
+  ctaLabel = "Get started",
+  note,
+  checkout,
+  currentCode,
+}: {
+  plans: Plan[];
+  ctaHref: string;
+  ctaLabel?: string;
+  note?: string;
+  /** Signed-in customers subscribe in place; others are sent to ctaHref. */
+  checkout?: boolean;
+  currentCode?: string;
+}) {
   const [billing, setBilling] = useState<Billing>("monthly");
+  const [pending, start] = useTransition();
+  const [error, setError] = useState("");
+  const [done, setDone] = useState("");
+  const choose = (code: string) =>
+    start(async () => {
+      setError("");
+      const r = await subscribe(code, billing === "monthly" ? "month" : "year");
+      if (!r.ok) setError(r.error);
+      else setDone(code);
+    });
   return (
     <div>
       <div className="flex justify-center">
@@ -65,16 +91,26 @@ export function PlanCards({ plans, ctaHref, ctaLabel = "Get started", note }: { 
                   </li>
                 ))}
               </ul>
-              <Link
-                href={ctaHref.startsWith("/") ? `${ctaHref}?plan=${p.id}` : ctaHref}
-                className={buttonClass({ variant: p.highlighted ? "brass" : "outline", size: "lg", className: "mt-8 w-full" })}
-              >
-                {free ? "Join free" : ctaLabel}
-              </Link>
+              {p.id === currentCode || p.id === done ? (
+                <span className={buttonClass({ variant: "outline", size: "lg", className: "mt-8 w-full pointer-events-none opacity-70" })}>Your plan</span>
+              ) : checkout && !free ? (
+                <Button variant={p.highlighted ? "brass" : "outline"} size="lg" className="mt-8 w-full" disabled={pending} onClick={() => choose(p.id)}>
+                  {pending ? "Working…" : ctaLabel}
+                </Button>
+              ) : (
+                <Link
+                  href={ctaHref.startsWith("/") ? `${ctaHref}?plan=${p.id}` : ctaHref}
+                  className={buttonClass({ variant: p.highlighted ? "brass" : "outline", size: "lg", className: "mt-8 w-full" })}
+                >
+                  {free ? "Join free" : ctaLabel}
+                </Link>
+              )}
             </li>
           );
         })}
       </ul>
+      {error && <p role="alert" className="mt-4 text-center text-sm font-medium text-signal">{error}</p>}
+      {done && <p role="status" className="mt-4 text-center text-sm font-medium text-trail">Membership active. See it in your <Link href="/account/membership" className="underline">account</Link>.</p>}
       {note && <p className="mt-6 text-center text-xs text-muted">{note}</p>}
     </div>
   );

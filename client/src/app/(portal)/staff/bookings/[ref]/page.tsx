@@ -3,12 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Check, Circle } from "lucide-react";
 import { PageHeader, Panel, StatusTag } from "@/components/portal/ui";
+import { BookingActions } from "@/components/staff/BookingActions";
 import { buttonClass } from "@/components/ui/Button";
-import { getInsuranceOptions, getRentalAddOns } from "@/lib/data/catalog";
-import { getBookingByRef, getInventoryUnits, lookups } from "@/lib/data/ops";
-import { getLicence } from "@/lib/data/roles";
+import { getBookingDetail } from "@/lib/data/staff";
 import { requireRole } from "@/lib/session";
-import { cn, daysBetween, formatDate, formatPrice, titleCase } from "@/lib/utils";
+import { cn, formatDate, formatPrice, titleCase } from "@/lib/utils";
 
 type Props = { params: Promise<{ ref: string }> };
 
@@ -19,24 +18,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function StaffBookingDetailPage({ params }: Props) {
   const { ref } = await params;
-  const user = await requireRole("staff", "/staff");
-  const booking = await getBookingByRef(ref);
-  // Tenant + branch isolation: staff only see bookings of their own branch(es).
-  if (!booking || booking.organizationId !== user.organizationId || !user.branchIds?.includes(booking.branchId)) notFound();
+  await requireRole("staff", "/staff");
+  // The API scopes bookings to the staff member's branches; anything else is simply not found.
+  const detail = await getBookingDetail(ref);
+  if (!detail) notFound();
+  const { booking, unit, customer, pricing } = detail;
 
-  const [units, addOns, insurance, licence] = await Promise.all([
-    getInventoryUnits({ organizationId: user.organizationId, branchIds: user.branchIds }),
-    getRentalAddOns(),
-    getInsuranceOptions(),
-    getLicence(booking.customerId),
-  ]);
-  const model = lookups.model(booking.modelId);
-  const unit = units.find((u) => u.id === booking.unitId);
-  const ins = insurance.find((i) => i.tier === booking.insurance);
-  const days = daysBetween(booking.start, booking.end);
   const picked = ["checked_out", "returned", "completed"].includes(booking.status);
   const returned = ["returned", "completed"].includes(booking.status);
-
   const timeline = [
     { label: "Booking created", done: true },
     { label: "Payment received", done: booking.status !== "pending_payment" && booking.status !== "cancelled" },
@@ -71,13 +60,17 @@ export default async function StaffBookingDetailPage({ params }: Props) {
         <div className="space-y-6 lg:col-span-2">
           <Panel title="Rental">
             <dl className="divide-y divide-line">
-              {row("Customer", booking.customerName)}
-              {row("Motorcycle", model ? `${model.year} ${model.make} ${model.model}` : booking.modelId)}
+              {row("Customer", `${customer.name}${customer.phone ? ` · ${customer.phone}` : ""}`)}
+              {row("Branch", detail.branchName || "—")}
+              {row("Motorcycle", booking.bike)}
               {row("Unit", unit ? `${unit.plate} · VIN …${unit.vinLast6} · ${unit.mileage.toLocaleString()} mi` : "Not assigned")}
-              {row("Dates", `${formatDate(booking.start)} to ${formatDate(booking.end)} (${days} days)`)}
-              {row("Protection", ins ? `${ins.name} · ${formatPrice(ins.pricePerDay)}/day · ${formatPrice(ins.deductible)} deductible` : titleCase(booking.insurance))}
-              {row("Add-ons", booking.addOnIds.length ? booking.addOnIds.map((id) => addOns.find((a) => a.id === id)?.name ?? id).join(", ") : "None")}
+              {row("Dates", `${formatDate(booking.start)} to ${formatDate(booking.end)} (${pricing.days} days)`)}
+              {row("Pickup / return", `${booking.pickupTime || "—"} / ${booking.returnTime || "—"}`)}
+              {row("Protection", titleCase(booking.insurance))}
+              {row("Add-ons", detail.addOns.length ? detail.addOns.map((a) => a.name).join(", ") : "None")}
+              {row("Mileage", `${pricing.mileageLimit.toLocaleString()} mi included · ${formatPrice(pricing.overagePerMile, { cents: true })}/mi after`)}
               {row("Total", formatPrice(booking.total))}
+              {detail.cancelReason && row("Cancelled", detail.cancelReason)}
             </dl>
           </Panel>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
@@ -86,10 +79,21 @@ export default async function StaffBookingDetailPage({ params }: Props) {
               <div className="mt-2"><StatusTag status={booking.depositStatus} /></div>
             </Panel>
             <Panel title="Licence">
-              <p className="text-sm">{licence ? `${licence.number} (${licence.state}), exp. ${formatDate(licence.expiry)}` : "No licence on file"}</p>
+              <p className="text-sm">{customer.licence ? `${customer.licence.number}${customer.licence.state ? ` (${customer.licence.state})` : ""}${customer.licence.expiresAt ? `, exp. ${formatDate(customer.licence.expiresAt)}` : ""}` : "No licence on file"}</p>
               <div className="mt-2"><StatusTag status={booking.licenseVerified ? "approved" : "pending"} label={booking.licenseVerified ? "Verified" : "Verify at handover"} /></div>
             </Panel>
           </div>
+          {detail.checkout && (
+            <Panel title="Handover & return">
+              <dl className="divide-y divide-line">
+                {row("Handed over", `${formatDate(detail.checkout.at)} · ${detail.checkout.odometer.toLocaleString()} mi · fuel ${detail.checkout.fuelPercent}%`)}
+                {detail.returned && row("Miles driven", `${detail.returned.milesDriven.toLocaleString()} mi (${detail.returned.extraMiles} extra)`)}
+                {detail.returned && row("Overage charge", formatPrice(detail.returned.overageCharge, { cents: true }))}
+                {detail.returned && row("Damage charge", `${formatPrice(detail.returned.damageCharge, { cents: true })}${detail.returned.damageNotes ? ` · ${detail.returned.damageNotes}` : ""}`)}
+              </dl>
+            </Panel>
+          )}
+          <BookingActions bookingId={booking.id} notes={detail.notes} canCancel={booking.status === "confirmed" || booking.status === "pending_payment"} />
         </div>
         <Panel title="Timeline">
           <ol className="space-y-4">

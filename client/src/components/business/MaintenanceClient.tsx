@@ -1,50 +1,36 @@
 "use client";
 
-import { App, DatePicker, Descriptions, Drawer, Segmented, Select } from "antd";
+import { Button, DatePicker, Descriptions, Drawer, Form, Input, Segmented, Select } from "antd";
+import { ClientModal } from "@/components/portal/ClientModal";
+import { createWorkOrderAction, setWorkOrderStatusAction, updateWorkOrderAction } from "@/lib/actions/business";
+import type { WoRow } from "@/lib/data/business";
 import { useState } from "react";
 import { StatusTag } from "@/components/portal/ui";
 import { formatDate, formatPrice, titleCase } from "@/lib/utils";
-import { DataTable, type Option } from "./kit";
-
-export interface WoRow {
-  id: string;
-  number: string;
-  vehicle: string;
-  customerName: string;
-  branchName: string;
-  complaint: string;
-  status: string;
-  priority: "low" | "normal" | "high";
-  mechanicId?: string;
-  scheduledFor: string;
-  partsUsed: { name: string; quantity: number; unitCost: number }[];
-  laborHours: number;
-  laborRate: number;
-  checklist: { label: string; result: string }[];
-}
+import { DataTable, useExec, type Option } from "./kit";
 
 const COLUMNS = ["requested", "scheduled", "inspecting", "awaiting_parts", "in_progress", "quality_check", "ready", "completed"];
 const PRIORITIES = ["low", "normal", "high"].map((p) => ({ value: p, label: titleCase(p) }));
 const prioClass = { high: "border-l-signal", normal: "border-l-brass", low: "border-l-line" };
 
-export function MaintenanceClient({ rows, mechanics }: { rows: WoRow[]; mechanics: Option[] }) {
-  const { message } = App.useApp();
-  const [data, setData] = useState(rows);
+export function MaintenanceClient({ rows, mechanics, branches }: { rows: WoRow[]; mechanics: Option[]; branches: Option[] }) {
+  const { busy, exec } = useExec();
+  const data = rows;
+  const [newOpen, setNewOpen] = useState(false);
+  const [newForm] = Form.useForm();
   const [view, setView] = useState<"board" | "table">("board");
   const [openId, setOpenId] = useState<string | null>(null);
   const open = data.find((w) => w.id === openId) ?? null;
 
-  const patch = (id: string, p: Partial<WoRow>, msg: string) => {
-    setData((d) => d.map((w) => (w.id === id ? { ...w, ...p } : w)));
-    message.success(msg);
-  };
+  const patch = (id: string, p: { mechanicId?: string; priority?: "low" | "normal" | "high"; scheduledFor?: string }, msg: string) => exec(() => updateWorkOrderAction(id, p), msg);
   const mechName = (id?: string) => mechanics.find((m) => m.value === id)?.label ?? "Unassigned";
   const labour = (w: WoRow) => w.laborHours * w.laborRate;
   const partsCost = (w: WoRow) => w.partsUsed.reduce((s, p) => s + p.quantity * p.unitCost, 0);
 
   return (
     <>
-      <div className="mb-4 flex justify-end">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <Button type="primary" onClick={() => setNewOpen(true)}>New work order</Button>
         <Segmented value={view} onChange={(v) => setView(v as "board" | "table")} options={[{ value: "board", label: "Board" }, { value: "table", label: "Table" }]} />
       </div>
 
@@ -105,7 +91,8 @@ export function MaintenanceClient({ rows, mechanics }: { rows: WoRow[]; mechanic
                   placeholder="Assign mechanic"
                   value={open.mechanicId}
                   options={mechanics}
-                  onChange={(v) => patch(open.id, { mechanicId: v }, `${open.number} assigned to ${mechName(v)}.`)}
+                  loading={busy}
+                  onChange={(v) => patch(open.id, { mechanicId: v }, `${open.number} assigned to ${mechanics.find((m) => m.value === v)?.label ?? "mechanic"}.`)}
                 />
               </label>
               <label className="text-xs font-semibold text-muted">Priority
@@ -115,7 +102,7 @@ export function MaintenanceClient({ rows, mechanics }: { rows: WoRow[]; mechanic
                 <DatePicker className="mt-1 w-full" placeholder={formatDate(open.scheduledFor)} onChange={(_, s) => typeof s === "string" && s && patch(open.id, { scheduledFor: s }, `Rescheduled to ${formatDate(s)}.`)} />
               </label>
               <label className="text-xs font-semibold text-muted">Status
-                <Select className="mt-1 w-full" value={open.status} options={COLUMNS.map((c) => ({ value: c, label: titleCase(c) }))} onChange={(v) => patch(open.id, { status: v }, `Moved to ${titleCase(v)}.`)} />
+                <Select className="mt-1 w-full" value={open.status} options={COLUMNS.map((c) => ({ value: c, label: titleCase(c) }))} onChange={(v) => exec(() => setWorkOrderStatusAction(open.id, v), `Moved to ${titleCase(v)}.`)} />
               </label>
             </div>
             <div>
@@ -144,6 +131,34 @@ export function MaintenanceClient({ rows, mechanics }: { rows: WoRow[]; mechanic
           </div>
         )}
       </Drawer>
+
+      <ClientModal
+        title="New work order"
+        open={newOpen}
+        okText="Create"
+        confirmLoading={busy}
+        onCancel={() => setNewOpen(false)}
+        destroyOnHidden
+        forceRender
+        onOk={async () => {
+          const v = await newForm.validateFields();
+          const r = await exec(() => createWorkOrderAction({ branchId: v.branchId, vehicle: v.vehicle, complaint: v.complaint, priority: v.priority, mechanicId: v.mechanicId }), "Work order created.");
+          if (r.ok) {
+            newForm.resetFields();
+            setNewOpen(false);
+          }
+        }}
+      >
+        <Form form={newForm} layout="vertical" initialValues={{ priority: "normal" }}>
+          <Form.Item name="branchId" label="Branch" rules={[{ required: true, message: "Select a branch" }]}><Select options={branches} /></Form.Item>
+          <Form.Item name="vehicle" label="Vehicle" rules={[{ required: true, message: "Describe the vehicle" }]}><Input placeholder="2024 BMW R 1300 GS" /></Form.Item>
+          <Form.Item name="complaint" label="Work required" rules={[{ required: true, message: "Describe the work" }]}><Input.TextArea rows={3} maxLength={500} /></Form.Item>
+          <div className="grid grid-cols-2 gap-x-3">
+            <Form.Item name="priority" label="Priority"><Select options={PRIORITIES} /></Form.Item>
+            <Form.Item name="mechanicId" label="Mechanic"><Select allowClear options={mechanics} placeholder="Unassigned" /></Form.Item>
+          </div>
+        </Form>
+      </ClientModal>
     </>
   );
 }

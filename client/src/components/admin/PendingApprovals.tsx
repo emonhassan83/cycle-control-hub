@@ -4,50 +4,45 @@ import Link from "next/link";
 import { useState } from "react";
 import { App, Button, Empty } from "antd";
 import { StatusTag } from "@/components/portal/ui";
+import { setOrganizationStatus } from "@/lib/actions/admin";
+import type { AdminOrg } from "@/lib/data/admin-types";
 import { formatDate } from "@/lib/utils";
-import type { Organization } from "@/types";
 
-export function PendingApprovals({ initial }: { initial: Organization[] }) {
+export function PendingApprovals({ orgs }: { orgs: AdminOrg[] }) {
   const { message, modal } = App.useApp();
-  const [rows, setRows] = useState(initial);
+  const [busy, setBusy] = useState<string>();
 
-  const approve = (o: Organization) => {
-    setRows((r) => r.filter((x) => x.id !== o.id));
-    message.success(`${o.name} approved`);
+  const act = async (o: AdminOrg, status: "approved" | "rejected") => {
+    setBusy(o.id);
+    const r = await setOrganizationStatus(o.id, status);
+    setBusy(undefined);
+    if (r.ok) message.success(`${o.name} ${status}`);
+    else message.error(r.error);
   };
-  const reject = (o: Organization) =>
+  const reject = (o: AdminOrg) =>
     modal.confirm({
       title: `Reject ${o.name}?`,
-      content: "The applicant is notified and can resubmit after fixing their application.",
+      content: "The applicant is notified by email.",
       okText: "Reject",
       okButtonProps: { danger: true },
-      onOk: () => {
-        setRows((r) => r.filter((x) => x.id !== o.id));
-        message.info(`${o.name} rejected`);
-      },
+      onOk: () => act(o, "rejected"),
     });
 
-  if (rows.length === 0) return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No applications waiting for review." />;
+  if (orgs.length === 0) return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No applications waiting for review." />;
 
   return (
     <ul className="divide-y divide-line">
-      {rows.map((o) => (
+      {orgs.map((o) => (
         <li key={o.id} className="flex flex-col gap-3 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <Link href={`/admin/businesses/${o.id}`} className="font-semibold hover:text-brass-strong">
-              {o.name}
-            </Link>
+            <Link href={`/admin/businesses/${o.id}`} className="font-semibold hover:text-brass-strong">{o.name}</Link>
             <p className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted">
-              {o.ownerName} · applied {formatDate(o.joinedAt)} · <StatusTag status={o.plan} />
+              {o.ownerName} · applied {formatDate(o.createdAt)} · <StatusTag status={o.planCode} />
             </p>
           </div>
           <div className="flex gap-2">
-            <Button size="small" type="primary" onClick={() => approve(o)}>
-              Approve
-            </Button>
-            <Button size="small" danger onClick={() => reject(o)}>
-              Reject
-            </Button>
+            <Button size="small" type="primary" loading={busy === o.id} onClick={() => act(o, "approved")}>Approve</Button>
+            <Button size="small" danger disabled={busy === o.id} onClick={() => reject(o)}>Reject</Button>
           </div>
         </li>
       ))}

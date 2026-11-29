@@ -71,6 +71,12 @@ export class PaymentsController {
     return this.finance.myPayments(user, q);
   }
 
+  @Get('me/payments/:id')
+  @ApiOperation({ summary: 'One of your payments' })
+  myPayment(@CurrentUser() user: AuthUser, @Param('id', ObjectIdPipe) id: string) {
+    return this.finance.myPayment(user, id);
+  }
+
   @Public()
   @Get('plans')
   @ApiOperation({ summary: 'Active membership (customer) and SaaS (business) plans' })

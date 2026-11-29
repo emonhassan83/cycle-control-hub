@@ -6,7 +6,8 @@ import { PageIntro } from "@/components/layout/PageIntro";
 import { Reveal } from "@/components/motion/Reveal";
 import { ButtonLink } from "@/components/ui/Button";
 import { SectionHeading } from "@/components/ui/primitives";
-import { getPlans } from "@/lib/data/catalog";
+import { getCustomerPlans, getSubscription } from "@/lib/data/account";
+import { getSession } from "@/lib/session";
 
 export const metadata: Metadata = {
   title: "Membership",
@@ -37,7 +38,9 @@ const faqs: Faq[] = [
 ];
 
 export default async function MembershipPage() {
-  const plans = await getPlans("customer");
+  const session = await getSession();
+  const plans = await getCustomerPlans();
+  const current = session?.role === "customer" ? await getSubscription().catch(() => null) : null;
   return (
     <>
       <PageIntro
@@ -51,7 +54,7 @@ export default async function MembershipPage() {
       <section className="py-20 lg:py-24">
         <div className="container-page">
           <Reveal>
-            <PlanCards plans={plans} ctaHref="/register" ctaLabel="Choose plan" note="Billed securely through Stripe Billing from Phase 3. No payment is taken in this preview." />
+            <PlanCards plans={plans} ctaHref={session ? "/account/membership" : "/register"} ctaLabel="Choose plan" checkout={session?.role === "customer"} currentCode={current?.subscription?.planCode} note="Billed securely through Stripe Billing. In test mode no real card is charged." />
           </Reveal>
         </div>
       </section>

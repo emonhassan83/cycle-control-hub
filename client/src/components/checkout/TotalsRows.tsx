@@ -1,31 +1,28 @@
 import { formatPrice } from "@/lib/utils";
-import { TAX_RATE, type Totals } from "./pricing";
 
-export function TotalsRows({ t, pickup }: { t: Totals; pickup?: boolean }) {
+/** Server-priced cart totals. Shipping and tax are computed by the API when the order is placed. */
+export function TotalsRows({ subtotal, discount = 0, couponCode, pickup }: { subtotal: number; discount?: number; couponCode?: string; pickup?: boolean }) {
   const row = "flex items-center justify-between gap-4 text-sm";
+  const shipping = pickup || subtotal >= 99 ? "Free" : formatPrice(9.99, { cents: true });
   return (
     <dl className="space-y-2.5">
       <div className={row}>
         <dt className="text-muted">Subtotal</dt>
-        <dd className="tabular font-semibold">{formatPrice(t.subtotal, { cents: true })}</dd>
+        <dd className="tabular font-semibold">{formatPrice(subtotal, { cents: true })}</dd>
       </div>
-      {t.discount > 0 && (
+      {discount > 0 && (
         <div className={row}>
-          <dt className="text-trail">Promo RIDE10</dt>
-          <dd className="tabular font-semibold text-trail">-{formatPrice(t.discount, { cents: true })}</dd>
+          <dt className="text-trail">Coupon {couponCode}</dt>
+          <dd className="tabular font-semibold text-trail">-{formatPrice(discount, { cents: true })}</dd>
         </div>
       )}
       <div className={row}>
         <dt className="text-muted">Shipping{pickup ? " (pickup)" : ""}</dt>
-        <dd className="tabular font-semibold">{t.shipping === 0 ? "Free" : formatPrice(t.shipping, { cents: true })}</dd>
+        <dd className="tabular font-semibold">{shipping}</dd>
       </div>
       <div className={row}>
-        <dt className="text-muted">Estimated tax ({(TAX_RATE * 100).toFixed(2)}%)</dt>
-        <dd className="tabular font-semibold">{formatPrice(t.tax, { cents: true })}</dd>
-      </div>
-      <div className="flex items-center justify-between gap-4 border-t border-line pt-3 text-base">
-        <dt className="font-bold">Total</dt>
-        <dd className="tabular text-xl font-bold">{formatPrice(t.total, { cents: true })}</dd>
+        <dt className="text-muted">Tax</dt>
+        <dd className="text-muted">Calculated at payment</dd>
       </div>
     </dl>
   );

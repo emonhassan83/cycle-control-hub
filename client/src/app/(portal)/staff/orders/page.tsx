@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/portal/ui";
 import { OrderBoard, type FulfilOrder } from "@/components/staff/OrderBoard";
-import { getOrders } from "@/lib/data/ops";
+import { getStaffOrders } from "@/lib/data/staff";
 import { requireRole } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Orders & fulfilment" };
 
 export default async function StaffOrdersPage() {
-  const user = await requireRole("staff", "/staff");
-  const orders = await getOrders({ organizationId: user.organizationId, branchIds: user.branchIds });
+  await requireRole("staff", "/staff");
+  const orders = await getStaffOrders();
   const rows: FulfilOrder[] = orders
     .map((o) => ({
       id: o.id,
@@ -19,6 +19,7 @@ export default async function StaffOrdersPage() {
       status: o.status,
       total: o.total,
       items: o.items.map((i) => ({ name: i.name, quantity: i.quantity })),
+      tracking: o.tracking,
     }))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 

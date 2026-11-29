@@ -35,7 +35,7 @@ export function RentalCard({ model, offer, branch, className }: { model: Motorcy
         <div className="mt-4 flex items-end justify-between">
           <div>
             <Price amount={offer.dailyRate} suffix="/ day" />
-            <Rating value={offer.rating} count={offer.reviewCount} className="mt-1 text-xs" />
+            {offer.reviewCount > 0 && <Rating value={offer.rating} count={offer.reviewCount} className="mt-1 text-xs" />}
           </div>
           <CompareToggle modelId={model.id} />
         </div>
@@ -58,7 +58,7 @@ export function ListingCard({ listing, model, branch, className }: { listing: Sa
           {listing.status === "reserved" && <Badge tone="caution">Reserved</Badge>}
         </div>
       </Link>
-      <WishlistButton id={listing.id} className="absolute right-3 top-3" />
+      <WishlistButton id={listing.id} kind="listing" className="absolute right-3 top-3" />
       <div className="flex flex-1 flex-col p-5">
         <p className="eyebrow text-muted">{model.year} · {model.make}</p>
         <h3 className="mt-1 text-lg font-bold leading-tight">

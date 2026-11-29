@@ -1,25 +1,26 @@
 "use client";
 
-import { useState } from "react";
-import { Alert, App, Form, Input, Switch } from "antd";
+import { useRouter } from "next/navigation";
+import { useTransition } from "react";
+import { App, Form, Input } from "antd";
 import { Panel } from "@/components/portal/ui";
 import { Button } from "@/components/ui/Button";
+import { saveCompany } from "@/lib/actions/account";
 
 export interface CompanyValues {
-  companyName: string;
+  name: string;
   taxId: string;
-  billingAddress: string;
-  billingEmail: string;
-  requirePO: boolean;
-  poReference: string;
-  invoiceToCompany: boolean;
+  line1: string;
+  city: string;
+  state: string;
+  postalCode: string;
 }
 
 export function CompanyForm({ initial }: { initial: CompanyValues }) {
   const { message } = App.useApp();
+  const router = useRouter();
   const [form] = Form.useForm<CompanyValues>();
-  const [saved, setSaved] = useState<CompanyValues>(initial);
-  const requirePO = Form.useWatch("requirePO", form) ?? initial.requirePO;
+  const [pending, start] = useTransition();
 
   return (
     <Panel title="Company details" description="Used on invoices when you rent or buy for your business.">
@@ -29,40 +30,42 @@ export function CompanyForm({ initial }: { initial: CompanyValues }) {
         initialValues={initial}
         requiredMark="optional"
         className="max-w-2xl"
-        onFinish={(v) => {
-          setSaved(v);
-          message.success("Company profile saved.");
-        }}
+        onFinish={(v) =>
+          start(async () => {
+            const r = await saveCompany({ name: v.name, taxId: v.taxId || undefined, billingAddress: { line1: v.line1, city: v.city, state: v.state, postalCode: v.postalCode, country: "US" } });
+            if (!r.ok) {
+              message.error(r.error);
+              return;
+            }
+            message.success("Company profile saved.");
+            router.refresh();
+          })
+        }
       >
-        <Form.Item name="companyName" label="Company name" rules={[{ required: true, message: "Enter the company name" }]}>
+        <Form.Item name="name" label="Company name" rules={[{ required: true, message: "Enter the company name" }]}>
           <Input size="large" autoComplete="organization" />
         </Form.Item>
-        <Form.Item name="taxId" label="Tax ID (EIN)" extra="Format: 12-3456789" rules={[{ required: true, message: "Enter the tax ID" }, { pattern: /^\d{2}-\d{7}$/, message: "Use the format 12-3456789" }]}>
+        <Form.Item name="taxId" label="Tax ID (EIN)" extra="Optional. Format: 12-3456789" rules={[{ pattern: /^(\d{2}-\d{7})?$/, message: "Use the format 12-3456789" }]}>
           <Input size="large" />
         </Form.Item>
-        <Form.Item name="billingAddress" label="Billing address" rules={[{ required: true, message: "Enter the billing address" }, { min: 10, message: "Enter the full address" }]}>
-          <Input.TextArea rows={3} autoComplete="street-address" />
+        <Form.Item name="line1" label="Billing street address" rules={[{ required: true, message: "Enter the street address" }]}>
+          <Input size="large" autoComplete="address-line1" />
         </Form.Item>
-        <Form.Item name="billingEmail" label="Billing email" rules={[{ required: true, message: "Enter a billing email" }, { type: "email", message: "Enter a valid email" }]}>
-          <Input size="large" type="email" autoComplete="email" />
-        </Form.Item>
-        <Form.Item name="requirePO" label="Require a PO reference on invoices" valuePropName="checked">
-          <Switch />
-        </Form.Item>
-        {requirePO && (
-          <Form.Item name="poReference" label="Default PO reference" rules={[{ required: true, message: "Enter the PO reference" }]}>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <Form.Item name="city" label="City" rules={[{ required: true, message: "Enter the city" }]}>
             <Input size="large" />
           </Form.Item>
-        )}
-        <Form.Item name="invoiceToCompany" label="Send invoices to the company" valuePropName="checked">
-          <Switch />
-        </Form.Item>
-        <div className="flex flex-wrap items-center gap-3">
-          <Button type="submit" variant="brass" size="lg">Save company profile</Button>
-          <Button variant="ghost" size="lg" onClick={() => form.setFieldsValue(saved)}>Reset</Button>
+          <Form.Item name="state" label="State" rules={[{ required: true, message: "Enter the state" }]}>
+            <Input size="large" maxLength={2} />
+          </Form.Item>
+          <Form.Item name="postalCode" label="ZIP" rules={[{ required: true, message: "Enter the ZIP" }]}>
+            <Input size="large" />
+          </Form.Item>
         </div>
+        <Button type="submit" variant="brass" size="lg" disabled={pending}>
+          Save company profile
+        </Button>
       </Form>
-      <Alert className="mt-6 max-w-2xl" type="info" showIcon title="Phase 1 demo: details are kept in this session only." />
     </Panel>
   );
 }

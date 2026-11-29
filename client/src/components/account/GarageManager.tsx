@@ -1,15 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
 import { App, Input, InputNumber, Progress } from "antd";
-import { Bell, Plus, Wrench } from "lucide-react";
+import { Bell, Plus, Trash2, Wrench } from "lucide-react";
 import { VehicleSelector } from "@/components/commerce/VehicleSelector";
 import { Panel } from "@/components/portal/ui";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { selectVehicleSel } from "@/store";
 import { useAppSelector } from "@/store/hooks";
-import { formatDate, formatPrice, vehicleHref } from "@/lib/utils";
+import { addGarageVehicle, removeGarageVehicle, updateGarageMileage } from "@/lib/actions/account";
+import { formatDate, formatPrice, slugify, vehicleHref } from "@/lib/utils";
 import type { GarageVehicle, Make } from "@/types";
 
 export interface ServiceRecord {
@@ -27,10 +29,12 @@ function healthColor(score: number) {
   return score >= 85 ? "#3e8e5e" : score >= 70 ? "#c97a1a" : "#d7362b";
 }
 
-export function GarageManager({ customerId, vehicles, history, makes }: { customerId: string; vehicles: GarageVehicle[]; history: Record<string, ServiceRecord[]>; makes: Make[] }) {
+export function GarageManager({ vehicles, history, makes }: { vehicles: GarageVehicle[]; history: Record<string, ServiceRecord[]>; makes: Make[] }) {
   const { message } = App.useApp();
   const selected = useAppSelector(selectVehicleSel);
-  const [list, setList] = useState(vehicles);
+  const router = useRouter();
+  const [, start] = useTransition();
+  const list = vehicles;
   const [nickname, setNickname] = useState("");
   const [mileage, setMileage] = useState<number | null>(null);
   const [edit, setEdit] = useState<Record<string, number | null>>({});
@@ -39,39 +43,57 @@ export function GarageManager({ customerId, vehicles, history, makes }: { custom
   const add = () => {
     if (!selected) return message.warning("Choose make, model and year first, then press Use this bike.");
     if (mileage === null || mileage < 0) return message.warning("Enter the current mileage.");
-    setList((l) => [
-      ...l,
-      {
-        id: `gv_new_${l.length}`,
-        customerId,
+    start(async () => {
+      const r = await addGarageVehicle({
         nickname: nickname.trim() || selected.model,
+        makeSlug: slugify(selected.make),
         make: selected.make,
         model: selected.model,
         year: selected.year,
         mileage,
-        lastServiceAt: "",
         nextServiceDueMi: (Math.floor(mileage / INTERVAL_MI) + 1) * INTERVAL_MI,
-        healthScore: 85,
-      },
-    ]);
-    setNickname("");
-    setMileage(null);
-    setAdding(false);
-    message.success("Bike added to your garage.");
+      });
+      if (!r.ok) {
+        message.error(r.error);
+        return;
+      }
+      setNickname("");
+      setMileage(null);
+      setAdding(false);
+      message.success("Bike added to your garage.");
+      router.refresh();
+    });
   };
 
   const saveMileage = (v: GarageVehicle) => {
     const m = edit[v.id];
     if (m === null || m === undefined) return;
     if (m < v.mileage) return message.warning("Mileage cannot go down.");
-    setList((l) => l.map((x) => (x.id === v.id ? { ...x, mileage: m } : x)));
-    setEdit((e) => {
-      const next = { ...e };
-      delete next[v.id];
-      return next;
+    start(async () => {
+      const r = await updateGarageMileage(v.id, m);
+      if (!r.ok) {
+        message.error(r.error);
+        return;
+      }
+      setEdit((e) => {
+        const next = { ...e };
+        delete next[v.id];
+        return next;
+      });
+      message.success("Mileage updated.");
+      router.refresh();
     });
-    message.success("Mileage updated.");
   };
+
+  const remove = (v: GarageVehicle) =>
+    start(async () => {
+      const r = await removeGarageVehicle(v.id);
+      if (!r.ok) message.error(r.error);
+      else {
+        message.success("Bike removed.");
+        router.refresh();
+      }
+    });
 
   return (
     <div className="space-y-6">
@@ -133,6 +155,7 @@ export function GarageManager({ customerId, vehicles, history, makes }: { custom
                 <div className="flex flex-wrap gap-2">
                   <Link href={vehicleHref(v)} className={buttonClass({ variant: "brass", size: "sm" })}>Shop parts that fit</Link>
                   <Link href="/service" className={buttonClass({ variant: "outline", size: "sm" })}><Wrench className="h-3.5 w-3.5" aria-hidden="true" /> Book service</Link>
+                  <Button variant="ghost" size="sm" aria-label={`Remove ${v.nickname}`} onClick={() => remove(v)}><Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> Remove</Button>
                 </div>
 
                 <div>

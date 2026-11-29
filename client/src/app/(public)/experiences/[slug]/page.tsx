@@ -6,14 +6,10 @@ import { PageIntro } from "@/components/layout/PageIntro";
 import { Reveal } from "@/components/motion/Reveal";
 import { ExperienceEnquiry } from "@/components/rentals/ExperienceEnquiry";
 import { Badge, SectionHeading } from "@/components/ui/primitives";
-import { getBranch, getExperienceBySlug, getExperiences } from "@/lib/data/catalog";
+import { getBranch, getExperienceBySlug } from "@/lib/data/catalog";
 import { formatNumber, formatPrice, titleCase } from "@/lib/utils";
 
 type Params = Promise<{ slug: string }>;
-
-export async function generateStaticParams() {
-  return (await getExperiences()).map((e) => ({ slug: e.slug }));
-}
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const e = await getExperienceBySlug((await params).slug);

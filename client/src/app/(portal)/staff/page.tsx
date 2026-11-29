@@ -3,8 +3,7 @@ import Link from "next/link";
 import { AlertTriangle, ClipboardCheck, KeyRound, ListChecks, Package, ScanLine } from "lucide-react";
 import { PageHeader, Panel, StatCard, StatusTag } from "@/components/portal/ui";
 import { buttonClass } from "@/components/ui/Button";
-import { getBookings, getOrders, lookups } from "@/lib/data/ops";
-import { getOpsTasks, MOCK_TODAY } from "@/lib/data/roles";
+import { getTodayBoard } from "@/lib/data/staff";
 import { requireRole } from "@/lib/session";
 import { formatDate } from "@/lib/utils";
 
@@ -12,36 +11,24 @@ export const metadata: Metadata = { title: "Today" };
 
 export default async function StaffTodayPage() {
   const user = await requireRole("staff", "/staff");
-  const scope = { organizationId: user.organizationId, branchIds: user.branchIds };
-  const [bookings, orders, tasks] = await Promise.all([getBookings(scope), getOrders(scope), getOpsTasks(scope)]);
-
-  const pickups = bookings.filter((b) => b.status === "confirmed" && b.start === MOCK_TODAY);
-  const returns = bookings.filter((b) => b.status === "checked_out" && b.end === MOCK_TODAY);
-  const overdue = bookings.filter((b) => b.status === "checked_out" && b.end < MOCK_TODAY);
-  const ready = orders.filter((o) => o.status === "ready_for_pickup");
-  const toPack = orders.filter((o) => o.status === "paid" || o.status === "processing");
-  const openTasks = tasks.filter((t) => !t.done);
+  const board = await getTodayBoard();
+  const { pickups, returns, overdue, counts } = board;
+  const ready = board.readyOrders;
   const unverified = pickups.filter((b) => !b.licenseVerified);
-
-  const modelName = (id: string) => {
-    const m = lookups.model(id);
-    return m ? `${m.make} ${m.model}` : id;
-  };
+  const today = board.date;
 
   type Event = { time: string; title: string; detail: string; href: string; tag: string; tagLabel: string };
   const events: Event[] = [
-    ...pickups.map((b, i) => ({ time: `${String(10 + i).padStart(2, "0")}:00`, title: `Pickup ${b.reference}`, detail: `${b.customerName} · ${modelName(b.modelId)}`, href: `/staff/handover/${b.reference}`, tag: "confirmed", tagLabel: "Pickup" })),
-    ...returns.map((b) => ({ time: "18:00", title: `Return ${b.reference}`, detail: `${b.customerName} · ${modelName(b.modelId)}`, href: `/staff/handover/${b.reference}`, tag: "checked_out", tagLabel: "Return" })),
-    ...openTasks
-      .filter((t) => t.due.startsWith(MOCK_TODAY))
-      .map((t) => ({ time: t.due.slice(11, 16), title: t.title, detail: `Task · ${t.assignee}`, href: "/staff/tasks", tag: "pending", tagLabel: "Task" })),
+    ...pickups.map((b) => ({ time: b.pickupTime || "09:00", title: `Pickup ${b.reference}`, detail: `${b.customerName} · ${b.bike}`, href: `/staff/handover/${b.reference}`, tag: "confirmed", tagLabel: "Pickup" })),
+    ...returns.map((b) => ({ time: b.returnTime || "17:00", title: `Return ${b.reference}`, detail: `${b.customerName} · ${b.bike}`, href: `/staff/handover/${b.reference}`, tag: "checked_out", tagLabel: "Return" })),
   ].sort((a, b) => a.time.localeCompare(b.time));
+
 
   return (
     <>
       <PageHeader
         title="Today"
-        description={`${user.name} · Denver · ${formatDate(MOCK_TODAY, { weekday: "long", month: "long", day: "numeric" })}`}
+        description={`${user.name} · ${formatDate(today, { weekday: "long", month: "long", day: "numeric" })}`}
         actions={
           <Link href="/staff/handover" className={buttonClass({ variant: "brass", className: "h-12" })}>
             <ScanLine className="h-4 w-4" aria-hidden="true" /> Scan QR / handover
@@ -53,12 +40,12 @@ export default async function StaffTodayPage() {
         <StatCard label="Pickups today" value={pickups.length} icon={<KeyRound className="h-5 w-5" />} />
         <StatCard label="Returns due" value={returns.length} icon={<ClipboardCheck className="h-5 w-5" />} />
         <StatCard label="Overdue" value={overdue.length} icon={<AlertTriangle className="h-5 w-5" />} hint={overdue.length ? "Contact customer" : "All on time"} />
-        <StatCard label="Orders ready" value={ready.length} icon={<Package className="h-5 w-5" />} hint={`${toPack.length} to pack`} />
-        <StatCard label="Open tasks" value={openTasks.length} icon={<ListChecks className="h-5 w-5" />} />
+        <StatCard label="Orders ready" value={ready.length} icon={<Package className="h-5 w-5" />} hint={`${counts.ordersToFulfil} to pack`} />
+        <StatCard label="Low stock" value={counts.lowStockItems} icon={<ListChecks className="h-5 w-5" />} hint="At or below reorder point" />
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <Panel title="Timeline" description="Pickups, returns and tasks for the day" className="lg:col-span-2">
+        <Panel title="Timeline" description="Pickups and returns for the day" className="lg:col-span-2">
           {events.length === 0 ? (
             <p className="text-sm text-muted">Nothing scheduled today.</p>
           ) : (
@@ -119,7 +106,7 @@ export default async function StaffTodayPage() {
                 { href: "/staff/handover", label: "Start a handover or return" },
                 { href: "/staff/bookings", label: "Search bookings" },
                 { href: "/staff/orders", label: "Fulfil orders" },
-                { href: "/staff/tasks", label: "Add a task" },
+                { href: "/staff/tasks", label: "See today tasks" },
               ].map((a) => (
                 <Link key={a.href} href={a.href} className={buttonClass({ variant: "outline", className: "h-12 justify-start" })}>
                   {a.label}

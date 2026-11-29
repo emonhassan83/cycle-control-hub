@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import type { Model } from 'mongoose';
 import type { AuthUser } from '../../common/access.js';
+import { requestContext } from '../../common/throttle.js';
 import { M } from '../../database/models.js';
 import type { AuditLog } from '../../database/models.js';
 
@@ -31,7 +32,7 @@ export class AuditService {
         entity: e.entity,
         entityId: e.entityId,
         data: e.data ?? null,
-        ip: e.ip,
+        ip: e.ip ?? requestContext.getStore()?.ip,
       });
     } catch (err) {
       // Auditing must never break the business action; surface it in logs instead.

@@ -17,6 +17,7 @@ import {
   Max,
   MaxLength,
   Min,
+  ValidateIf,
   ValidateNested,
 } from 'class-validator';
 import { PaginationQueryDto } from '../../common/pagination.js';
@@ -106,4 +107,13 @@ export class SetOrganizationStatusDto {
   @ApiProperty({ enum: ['approved', 'suspended', 'rejected'] }) @IsIn(['approved', 'suspended', 'rejected']) status: 'approved' | 'suspended' | 'rejected';
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(500) reason?: string;
   @ApiPropertyOptional({ description: 'Override commission (basis points)' }) @IsOptional() @IsInt() @Min(0) @Max(5000) commissionBps?: number;
+}
+
+export class AdminUpdateOrganizationDto {
+  @ApiProperty({ nullable: true, description: 'Commission override in basis points; null returns the business to its plan rate' })
+  @ValidateIf((_, v) => v !== null)
+  @IsInt()
+  @Min(0)
+  @Max(5000)
+  commissionBps: number | null;
 }

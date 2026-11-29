@@ -1,15 +1,15 @@
 import { ReportsView } from "@/components/admin/ReportsView";
 import { PageHeader } from "@/components/portal/ui";
-import { getMonthlySeries } from "@/lib/data/admin";
+import { getOverview } from "@/lib/data/admin";
 
 export const metadata = { title: "Reports" };
 
 export default async function ReportsPage() {
-  const series = await getMonthlySeries();
+  const { months } = await getOverview();
   return (
     <>
-      <PageHeader title="Reports" description="Sales, rentals, parts and service performance across the platform." />
-      <ReportsView series={series} />
+      <PageHeader title="Reports" description="Paid revenue by stream across the platform. Motorcycle sales and fleet utilisation are not reported separately yet." />
+      <ReportsView series={months} />
     </>
   );
 }

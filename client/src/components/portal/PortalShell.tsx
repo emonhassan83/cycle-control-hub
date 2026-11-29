@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Alert, Avatar, Badge, Drawer, Dropdown, Layout, Menu, type MenuProps } from "antd";
-import { Bell, ExternalLink, LogOut, Menu as MenuIcon, PanelLeftClose, PanelLeftOpen, Repeat } from "lucide-react";
+import { Bell, ExternalLink, LogOut, Menu as MenuIcon, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { Suspense, useMemo, useState } from "react";
 import { Logo } from "@/components/layout/Logo";
 import { portals, roleLabels } from "@/config/portals";
+import { markAllNotificationsRead, markNotificationRead } from "@/lib/actions/account";
 import { signOut } from "@/lib/auth-actions";
 import { formatDate } from "@/lib/utils";
 import type { NotificationItem, Role, SessionUser } from "@/types";
@@ -91,27 +92,46 @@ export function PortalShell({
 }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const unread = notifications.filter((n) => !n.read).length;
+  const router = useRouter();
+  // Ids marked read in this session, so the badge updates before the server data refreshes.
+  const [readIds, setReadIds] = useState<Set<string>>(() => new Set());
+  const isRead = (n: NotificationItem) => n.read || readIds.has(n.id);
+  const unread = notifications.filter((n) => !isRead(n)).length;
 
-  const notificationMenu: MenuProps["items"] = useMemo(
-    () =>
-      notifications.slice(0, 5).map((n) => ({
+  const onNotificationClick: MenuProps["onClick"] = async ({ key }) => {
+    if (key === "read-all") {
+      setReadIds(new Set(notifications.map((n) => n.id)));
+      await markAllNotificationsRead();
+    } else {
+      const n = notifications.find((x) => x.id === key);
+      if (!n || isRead(n)) return;
+      setReadIds((prev) => new Set(prev).add(n.id));
+      await markNotificationRead(n.id);
+    }
+    router.refresh();
+  };
+
+  const notificationMenu: MenuProps["items"] = useMemo(() => {
+    if (notifications.length === 0) return [{ key: "empty", disabled: true, label: <p className="py-1 text-sm text-muted">No notifications yet</p> }];
+    const items: NonNullable<MenuProps["items"]> = notifications.slice(0, 5).map((n) => ({
         key: n.id,
         label: (
           <div className="max-w-xs py-1">
-            <p className="text-sm font-semibold">{n.title}</p>
+            <p className={`text-sm ${n.read || readIds.has(n.id) ? "font-medium text-muted" : "font-semibold"}`}>{n.title}</p>
             <p className="text-xs text-muted">{n.body}</p>
             <p className="mt-1 text-[11px] text-muted">{formatDate(n.at, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</p>
           </div>
         ),
-      })),
-    [notifications],
-  );
+      }));
+    if (notifications.some((n) => !n.read && !readIds.has(n.id))) {
+      items.push({ type: "divider" }, { key: "read-all", label: <span className="text-sm font-semibold">Mark all as read</span> });
+    }
+    return items;
+  }, [notifications, readIds]);
 
   const userMenu: MenuProps["items"] = [
     { key: "who", label: <div className="py-1"><p className="font-semibold">{user.name}</p><p className="text-xs text-muted">{user.email}</p></div>, disabled: true },
     { type: "divider" },
-    { key: "switch", icon: <Repeat className="h-4 w-4" />, label: <Link href="/login">Switch demo role</Link> },
     {
       key: "signout",
       icon: <LogOut className="h-4 w-4" />,
@@ -165,12 +185,12 @@ export function PortalShell({
             {collapsed ? <PanelLeftOpen className="h-5 w-5" /> : <PanelLeftClose className="h-5 w-5" />}
           </button>
 
-          <span className="hidden rounded-sm bg-caution-soft px-2 py-1 text-[10px] leading-none font-bold uppercase tracking-[0.12em] text-[#8a520f] sm:inline">
-            Demo data
-          </span>
+          {user.organizationName && (
+            <span className="hidden truncate text-sm font-semibold text-muted sm:inline">{user.organizationName}</span>
+          )}
 
           <div className="ml-auto flex items-center gap-2">
-            <Dropdown menu={{ items: notificationMenu }} trigger={["click"]} placement="bottomRight">
+            <Dropdown menu={{ items: notificationMenu, onClick: onNotificationClick }} trigger={["click"]} placement="bottomRight">
               <button type="button" className="flex h-9 w-9 items-center justify-center rounded-sm hover:bg-bone" aria-label={`Notifications, ${unread} unread`}>
                 <Badge count={unread} size="small" color="#c9a24a">
                   <Bell className="h-5 w-5" />

@@ -6,6 +6,7 @@ import { ObjectIdPipe } from '../../common/http.js';
 import { AuthModule } from '../auth/auth.module.js';
 import {
   AdminOrganizationQueryDto,
+  AdminUpdateOrganizationDto,
   ApplyOrganizationDto,
   CreateBranchDto,
   InviteMemberDto,
@@ -122,6 +123,12 @@ export class AdminOrganizationsController {
   @Get(':id')
   get(@Param('id', ObjectIdPipe) id: string) {
     return this.svc.adminGet(id);
+  }
+
+  @Patch(':id')
+  @ApiOperation({ summary: 'Set or clear a business’s commission override (audited)' })
+  update(@CurrentUser() user: AuthUser, @Param('id', ObjectIdPipe) id: string, @Body() dto: AdminUpdateOrganizationDto) {
+    return this.svc.adminUpdate(user, id, dto);
   }
 
   @Patch(':id/status')

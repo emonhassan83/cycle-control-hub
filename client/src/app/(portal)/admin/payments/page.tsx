@@ -1,28 +1,15 @@
 import { PaymentsView } from "@/components/admin/PaymentsView";
 import { PageHeader } from "@/components/portal/ui";
-import { getAllTransactions, getPayouts, getRefunds, getWebhookEvents } from "@/lib/data/admin";
-import { getOrganizations } from "@/lib/data/catalog";
+import { getAdminPayments, getAdminRefunds, getWebhookEvents } from "@/lib/data/admin";
 
-export const metadata = { title: "Payments & payouts" };
+export const metadata = { title: "Payments" };
 
 export default async function PaymentsPage() {
-  const [transactions, payouts, refunds, events, orgs] = await Promise.all([
-    getAllTransactions(),
-    getPayouts(),
-    getRefunds(),
-    getWebhookEvents(),
-    getOrganizations(),
-  ]);
+  const [payments, refunds, events] = await Promise.all([getAdminPayments(), getAdminRefunds(), getWebhookEvents()]);
   return (
     <>
-      <PageHeader title="Payments & payouts" description="Money movement across all businesses, plus the Stripe webhook log. Test mode, mock data." />
-      <PaymentsView
-        transactions={transactions}
-        payouts={payouts}
-        refunds={refunds}
-        events={events}
-        orgNames={Object.fromEntries(orgs.map((o) => [o.id, o.name]))}
-      />
+      <PageHeader title="Payments" description="Money movement across all businesses, refunds, and the Stripe webhook log. Test mode." />
+      <PaymentsView payments={payments} refunds={refunds} events={events} />
     </>
   );
 }

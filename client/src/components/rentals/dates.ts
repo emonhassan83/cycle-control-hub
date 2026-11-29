@@ -1,4 +1,4 @@
-/** Date + mock-availability helpers shared by the rental pages (mock only). */
+/** Date helpers shared by the rental pages. */
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -21,25 +21,8 @@ export function eachDay(start: string, end: string) {
   return out;
 }
 
-/** Billable rental days, counting pickup day and return day. */
-export const rentalDays = (start: string, end: string) => eachDay(start, end).length;
-
-function hash(str: string) {
-  let h = 2166136261;
-  for (let i = 0; i < str.length; i++) {
-    h ^= str.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return (h >>> 0) % 100;
-}
-
-/** Deterministic mock "already booked" days for an offer. */
-export function isBooked(offerId: string, iso: string, unitsAvailable = 2) {
-  return hash(`${offerId}:${iso}`) < (unitsAvailable === 0 ? 70 : 13);
-}
-
-export const rangeHasBooked = (offerId: string, start: string, end: string, units = 2) =>
-  eachDay(start, end).some((d) => isBooked(offerId, d, units));
+/** Billable rental days: nights between pickup and return (return day exclusive). */
+export const rentalDays = (start: string, end: string) => Math.max(0, eachDay(start, end).length - 1);
 
 export const fmtDay = (iso: string, opts: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" }) =>
   parseIso(iso).toLocaleDateString("en-US", opts);

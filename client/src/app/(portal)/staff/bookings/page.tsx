@@ -1,30 +1,25 @@
 import type { Metadata } from "next";
 import { BookingsTable, type BookingRow } from "@/components/staff/BookingsTable";
 import { PageHeader, Panel } from "@/components/portal/ui";
-import { getBookings, lookups } from "@/lib/data/ops";
+import { getStaffBookings } from "@/lib/data/staff";
 import { requireRole } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Bookings" };
 
 export default async function StaffBookingsPage() {
-  const user = await requireRole("staff", "/staff");
-  const bookings = await getBookings({ organizationId: user.organizationId, branchIds: user.branchIds });
-  const rows: BookingRow[] = bookings
-    .map((b) => {
-      const m = lookups.model(b.modelId);
-      return {
-        reference: b.reference,
-        customerName: b.customerName,
-        bike: m ? `${m.make} ${m.model}` : b.modelId,
-        start: b.start,
-        end: b.end,
-        status: b.status,
-        depositStatus: b.depositStatus,
-        licenseVerified: b.licenseVerified,
-        total: b.total,
-      };
-    })
-    .sort((a, b) => b.start.localeCompare(a.start));
+  await requireRole("staff", "/staff");
+  const bookings = await getStaffBookings();
+  const rows: BookingRow[] = bookings.map((b) => ({
+    reference: b.reference,
+    customerName: b.customerName,
+    bike: b.bike,
+    start: b.start,
+    end: b.end,
+    status: b.status,
+    depositStatus: b.depositStatus,
+    licenseVerified: b.licenseVerified,
+    total: b.total,
+  }));
 
   return (
     <>

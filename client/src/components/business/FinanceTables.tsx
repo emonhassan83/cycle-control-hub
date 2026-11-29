@@ -11,25 +11,25 @@ export interface FeeRow { type: string; gross: number; fee: number; net: number 
 
 const money = (v: number) => <span className="tabular">{formatPrice(v, { cents: true })}</span>;
 
-export function FinanceTables({ transactions, payouts, invoices, fees, refunds }: { transactions: TxRow[]; payouts: PayoutRow[]; invoices: InvoiceRow[]; fees: FeeRow[]; refunds: TxRow[] }) {
+export function FinanceTables({ transactions, payouts, invoices, fees, refunds, commissionPct }: { transactions: TxRow[]; payouts: PayoutRow[]; invoices: InvoiceRow[]; fees: FeeRow[]; refunds: TxRow[]; commissionPct: number }) {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <Panel title="Payouts" description="Weekly transfers to your bank via Stripe Connect." bodyClassName="p-0">
+        <Panel title="Payouts" description="Your net share of each paid sale, transferred via Stripe Connect." bodyClassName="p-0">
           <DataTable<PayoutRow>
             rowKey="id"
             dataSource={payouts}
             pagination={false}
             emptyText="No payouts yet."
             columns={[
-              { title: "Payout", dataIndex: "reference" },
+              { title: "Payment", dataIndex: "reference" },
               { title: "Date", dataIndex: "date", render: (v: string) => formatDate(v) },
-              { title: "Amount", dataIndex: "amount", align: "right", render: money },
-              { title: "Status", dataIndex: "status", render: (v: string) => <StatusTag status={v} /> },
+              { title: "Net", dataIndex: "amount", align: "right", render: money },
+              { title: "Status", dataIndex: "status", render: (v: string) => <StatusTag status={v === "paid" ? "succeeded" : v} /> },
             ]}
           />
         </Panel>
-        <Panel title="Fees & commission" description="Platform commission at 8% on the Pro plan." bodyClassName="p-0">
+        <Panel title="Fees & commission" description={`Platform commission at ${commissionPct}% on your plan.`} bodyClassName="p-0">
           <DataTable<FeeRow>
             rowKey="type"
             dataSource={fees}

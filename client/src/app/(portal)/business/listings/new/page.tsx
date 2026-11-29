@@ -1,27 +1,22 @@
 import type { Metadata } from "next";
 import { ListingForm } from "@/components/business/ListingForm";
-import { getBizScope } from "@/components/business/scope";
 import { PageHeader, Panel } from "@/components/portal/ui";
-import { getMotorcycles } from "@/lib/data/catalog";
-import { getInventoryUnits, lookups } from "@/lib/data/ops";
+import { getOrg, getSellableUnits } from "@/lib/data/business";
 
 export const metadata: Metadata = { title: "New listing" };
 
 export default async function NewListingPage() {
-  const { scope } = await getBizScope();
-  const [units, models] = await Promise.all([getInventoryUnits(scope), getMotorcycles()]);
-  const sellable = units
-    .filter((u) => u.purpose !== "rental" && u.status !== "sold" && u.status !== "retired")
-    .map((u) => {
-      const m = lookups.model(u.modelId);
-      return { value: u.id, label: `${m ? `${m.make} ${m.model}` : u.modelId} · ${u.plate} · ${lookups.branch(u.branchId)?.city}` };
-    });
-
+  const [units, org] = await Promise.all([getSellableUnits(), getOrg()]);
   return (
     <>
       <PageHeader title="New listing" description="Publish a motorcycle for sale." crumbs={[{ label: "Sales listings", href: "/business/listings" }, { label: "New" }]} />
+      {org.status !== "approved" && (
+        <div role="status" className="mb-4 max-w-3xl rounded-md border border-caution bg-caution-soft p-4 text-sm text-[#8a520f]">
+          Your business is pending approval. You can save drafts now, but listings can only be published once it is approved.
+        </div>
+      )}
       <Panel className="max-w-3xl">
-        <ListingForm units={sellable} models={models.map((m) => ({ value: m.id, label: `${m.year} ${m.make} ${m.model}` }))} />
+        <ListingForm units={units} />
       </Panel>
     </>
   );

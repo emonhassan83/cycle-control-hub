@@ -1,16 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
 import { App, Modal } from "antd";
 import { Button } from "@/components/ui/Button";
-import { formatDate, formatPrice } from "@/lib/utils";
+import { cancelBooking } from "@/lib/actions/account";
 
-export function CancelRental({ reference, free, freeUntil, fee }: { reference: string; free: boolean; freeUntil: string; fee: number }) {
+export function CancelRental({ id, reference }: { id: string; reference: string }) {
   const { message } = App.useApp();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [cancelled, setCancelled] = useState(false);
+  const [pending, start] = useTransition();
 
-  if (cancelled) return <p className="text-sm font-semibold text-signal">Cancellation requested (demo).</p>;
+  const confirm = () =>
+    start(async () => {
+      const r = await cancelBooking(id);
+      if (!r.ok) { message.error(r.error); return; }
+      setOpen(false);
+      message.success("Rental cancelled.");
+      router.refresh();
+    });
 
   return (
     <>
@@ -20,20 +29,11 @@ export function CancelRental({ reference, free, freeUntil, fee }: { reference: s
         open={open}
         onCancel={() => setOpen(false)}
         okText="Cancel rental"
-        okButtonProps={{ danger: true }}
+        okButtonProps={{ danger: true, loading: pending }}
         cancelText="Keep rental"
-        onOk={() => {
-          setCancelled(true);
-          setOpen(false);
-          message.success(free ? "Rental cancelled. Full refund on its way." : `Rental cancelled. ${formatPrice(fee, { cents: true })} fee applies.`);
-        }}
+        onOk={confirm}
       >
-        {free ? (
-          <p className="text-sm">Free cancellation applies until {formatDate(freeUntil)}. You will receive a full refund and your deposit hold is released.</p>
-        ) : (
-          <p className="text-sm">Free cancellation ended {formatDate(freeUntil)} (72 hours before pickup). A cancellation fee of one day&apos;s rental, {formatPrice(fee, { cents: true })}, will be charged.</p>
-        )}
-        <p className="mt-2 text-xs text-muted">Phase 1 demo: no booking is changed.</p>
+        <p className="text-sm">Refunds and any cancellation fee follow the rental policy for your booking. The deposit hold is released.</p>
       </Modal>
     </>
   );

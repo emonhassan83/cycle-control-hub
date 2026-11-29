@@ -1,75 +1,53 @@
-"use client";
-
-import { useState } from "react";
-import { App, Checkbox, Input, Select } from "antd";
-import { Plus } from "lucide-react";
-import { Panel } from "@/components/portal/ui";
-import { Button } from "@/components/ui/Button";
-import { cn, formatDate, titleCase } from "@/lib/utils";
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
+import { Panel, StatusTag } from "@/components/portal/ui";
+import { formatDate } from "@/lib/utils";
 
 export interface TaskItem {
   id: string;
+  kind: string;
   title: string;
-  category: string;
-  assignee: string;
+  detail: string;
   due: string;
-  done: boolean;
+  href: string;
 }
 
-const categories = ["cleaning", "charging", "stock", "admin", "safety"];
+const tag: Record<string, { status: string; label: string }> = {
+  pickup: { status: "confirmed", label: "Pickup" },
+  return: { status: "checked_out", label: "Return" },
+  overdue: { status: "failed", label: "Overdue" },
+  licence: { status: "pending", label: "Licence" },
+  order: { status: "processing", label: "Order" },
+  stock: { status: "low_stock", label: "Stock" },
+};
 
-export function TaskList({ initial, assignees, today }: { initial: TaskItem[]; assignees: string[]; today: string }) {
-  const { message } = App.useApp();
-  const [tasks, setTasks] = useState(initial);
-  const [title, setTitle] = useState("");
-  const [assignee, setAssignee] = useState(assignees[0] ?? "");
-  const [category, setCategory] = useState("admin");
-  const [due, setDue] = useState(`${today}T17:00`);
-  const [nextId, setNextId] = useState(1);
-
-  const add = () => {
-    if (!title.trim()) return message.warning("Give the task a title.");
-    setTasks((t) => [...t, { id: `new_${nextId}`, title: title.trim(), category, assignee, due, done: false }]);
-    setNextId((n) => n + 1);
-    setTitle("");
-  };
-
-  const toggle = (id: string) => setTasks((t) => t.map((x) => (x.id === id ? { ...x, done: !x.done } : x)));
-  const sorted = [...tasks].sort((a, b) => Number(a.done) - Number(b.done) || a.due.localeCompare(b.due));
-  const open = tasks.filter((t) => !t.done).length;
-
+/** Read-only to-do list derived from live bookings, orders and stock (there is no task API yet). */
+export function TaskList({ tasks, today }: { tasks: TaskItem[]; today: string }) {
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-      <Panel title="Add a task" className="h-fit">
-        <div className="space-y-3">
-          <Input size="large" placeholder="e.g. Wash returned bikes" value={title} onChange={(e) => setTitle(e.target.value)} onPressEnter={add} aria-label="Task title" />
-          <Select size="large" className="w-full" value={category} onChange={setCategory} options={categories.map((c) => ({ value: c, label: titleCase(c) }))} aria-label="Category" />
-          <Select size="large" className="w-full" value={assignee} onChange={setAssignee} options={assignees.map((a) => ({ value: a, label: a }))} aria-label="Assignee" />
-          <Input size="large" type="datetime-local" value={due} onChange={(e) => setDue(e.target.value)} aria-label="Due" />
-          <Button variant="brass" size="lg" className="w-full" onClick={add}>
-            <Plus className="h-4 w-4" aria-hidden="true" /> Add task
-          </Button>
-        </div>
-      </Panel>
-      <Panel title="Tasks" description={`${open} open`} className="lg:col-span-2" bodyClassName="p-2 sm:p-3">
-        {sorted.length === 0 ? (
-          <p className="p-3 text-sm text-muted">No tasks yet.</p>
-        ) : (
-          <ul className="divide-y divide-line">
-            {sorted.map((t) => (
-              <li key={t.id} className="flex items-start gap-3 px-2 py-3">
-                <Checkbox checked={t.done} onChange={() => toggle(t.id)} className="mt-0.5 [&_.ant-checkbox-inner]:h-6 [&_.ant-checkbox-inner]:w-6" aria-label={`Complete ${t.title}`} />
-                <div className="min-w-0 flex-1">
-                  <p className={cn("text-sm font-medium", t.done && "text-muted line-through")}>{t.title}</p>
-                  <p className="text-xs text-muted">
-                    {titleCase(t.category)} · {t.assignee} · due {t.due.startsWith(today) ? "today" : formatDate(t.due.slice(0, 10), { month: "short", day: "numeric" })} {t.due.slice(11, 16)}
-                  </p>
-                </div>
+    <Panel title="To do" description={`${tasks.length} open · generated from bookings, orders and stock`} bodyClassName="p-2 sm:p-3">
+      {tasks.length === 0 ? (
+        <p className="p-3 text-sm text-muted">Nothing waiting. Custom tasks are not available yet.</p>
+      ) : (
+        <ul className="divide-y divide-line">
+          {tasks.map((t) => {
+            const g = tag[t.kind] ?? tag.order;
+            return (
+              <li key={t.id}>
+                <Link href={t.href} className="flex min-h-14 items-center gap-3 rounded-sm px-2 py-3 hover:bg-bone">
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-medium">{t.title}</span>
+                    <span className="block truncate text-xs text-muted">
+                      {t.detail} · {t.due === today ? "today" : t.due < today ? `since ${formatDate(t.due, { month: "short", day: "numeric" })}` : formatDate(t.due, { month: "short", day: "numeric" })}
+                    </span>
+                  </span>
+                  <StatusTag status={g.status} label={g.label} />
+                  <ChevronRight className="h-4 w-4 text-muted" aria-hidden="true" />
+                </Link>
               </li>
-            ))}
-          </ul>
-        )}
-      </Panel>
-    </div>
+            );
+          })}
+        </ul>
+      )}
+    </Panel>
   );
 }

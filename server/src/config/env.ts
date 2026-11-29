@@ -51,6 +51,9 @@ export const envSchema = z.object({
   /** Shared secret Vercel Cron sends as `Authorization: Bearer <CRON_SECRET>`. */
   CRON_SECRET: z.string().min(16).optional(),
 
+  /** Shared with the Next.js server so it can pass the browser's IP for rate limiting. */
+  GATEWAY_SECRET: z.string().min(16).optional(),
+
   /** Platform defaults (cents / basis points). */
   PLATFORM_COMMISSION_BPS: z.coerce.number().int().min(0).max(5000).default(1000),
   TAX_RATE_BPS: z.coerce.number().int().min(0).max(3000).default(0),

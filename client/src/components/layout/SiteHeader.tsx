@@ -15,7 +15,14 @@ import { Logo } from "./Logo";
  * Public header. `overlay` renders transparent over a dark hero and turns solid
  * once the page scrolls.
  */
-export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
+export interface HeaderUser {
+  name: string;
+  initials: string;
+  /** The signed-in user's home (their portal). */
+  href: string;
+}
+
+export function SiteHeader({ overlay = false, user = null }: { overlay?: boolean; user?: HeaderUser | null }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
@@ -65,7 +72,11 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
             <Link href="/locations" className="hover:text-white">Locations</Link>
             <Link href="/for-business" className="hover:text-white">For business</Link>
             <Link href="/membership" className="hover:text-white">Membership</Link>
-            <Link href="/login" className="hover:text-white">Sign in</Link>
+            {user ? (
+              <Link href={user.href} className="hover:text-white">Signed in as {user.name}</Link>
+            ) : (
+              <Link href="/login" className="hover:text-white">Sign in</Link>
+            )}
           </div>
         </div>
       </div>
@@ -107,8 +118,13 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
             <Heart className="h-5 w-5" />
             {wishCount > 0 && <CountDot n={wishCount} />}
           </Link>
-          <Link href="/account" className="hidden h-10 w-10 items-center justify-center rounded-full hover:bg-ink/5 sm:flex" aria-label="My account">
-            <User className="h-5 w-5" />
+          <Link
+            href={user?.href ?? "/login"}
+            className="hidden h-10 min-w-10 items-center justify-center rounded-full hover:bg-ink/5 sm:flex"
+            aria-label={user ? `My account (${user.name})` : "Sign in"}
+            title={user?.name}
+          >
+            {user ? <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brass text-[11px] font-bold text-ink">{user.initials}</span> : <User className="h-5 w-5" />}
           </Link>
           <Link href="/cart" className="relative flex h-10 w-10 items-center justify-center rounded-full hover:bg-ink/5" aria-label={`Cart, ${cartCount} items`}>
             <ShoppingBag className="h-5 w-5" />
@@ -241,8 +257,8 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                 </div>
               </nav>
               <div className="border-t border-line p-4">
-                <Link href="/login" className="flex h-12 items-center justify-center rounded-sm bg-ink text-xs font-bold uppercase tracking-[0.1em] text-white">
-                  Sign in / Create account
+                <Link href={user?.href ?? "/login"} className="flex h-12 items-center justify-center rounded-sm bg-ink text-xs font-bold uppercase tracking-[0.1em] text-white">
+                  {user ? `My account · ${user.name}` : "Sign in / Create account"}
                 </Link>
               </div>
             </motion.aside>

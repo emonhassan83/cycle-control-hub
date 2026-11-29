@@ -7,22 +7,13 @@ import { PageIntro } from "@/components/layout/PageIntro";
 import { Reveal } from "@/components/motion/Reveal";
 import { RentalConfigurator } from "@/components/rentals/RentalConfigurator";
 import { Badge, Rating, SectionHeading } from "@/components/ui/primitives";
-import {
-  getInsuranceOptions,
-  getMotorcycleBySlug,
-  getMotorcycles,
-  getRentalAddOns,
-  getRentalOffersForModel,
-  getReviews,
-} from "@/lib/data/catalog";
+import { getMotorcycleBySlug, getRentalOfferById, getRentalOffersForModel, getReviewSummary, getReviews } from "@/lib/data/catalog";
+import { getSession } from "@/lib/session";
+import { WriteReviewButton } from "@/components/shop/Reviews";
 import { cn, formatDate, titleCase } from "@/lib/utils";
 
 type Params = Promise<{ slug: string }>;
 type SP = Promise<Record<string, string | string[] | undefined>>;
-
-export async function generateStaticParams() {
-  return (await getMotorcycles()).map((m) => ({ slug: m.slug }));
-}
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const m = await getMotorcycleBySlug((await params).slug);
@@ -36,17 +27,20 @@ export default async function RentalDetailPage({ params, searchParams }: { param
   const model = await getMotorcycleBySlug(slug);
   if (!model) notFound();
 
-  const [offers, insuranceOptions, addOns, reviews] = await Promise.all([
+  const [offers, reviews, summary, session] = await Promise.all([
     getRentalOffersForModel(model.id),
-    getInsuranceOptions(),
-    getRentalAddOns(),
-    getReviews(model.id),
+    getReviews(model.id, "model"),
+    getReviewSummary(model.id, "model"),
+    getSession(),
   ]);
   if (offers.length === 0) notFound();
 
   const loc = Array.isArray(sp.location) ? sp.location[0] : sp.location;
-  const active = offers.find((o) => o.branch.slug === loc) ?? offers[0];
-  const { offer, branch } = active;
+  const rate = Array.isArray(sp.offer) ? sp.offer[0] : sp.offer;
+  const active = offers.find((o) => o.offer.id === rate) ?? offers.find((o) => o.branch.slug === loc) ?? offers[0];
+  const detail = await getRentalOfferById(active.offer.id);
+  if (!detail) notFound();
+  const { offer, branch, insuranceOptions, addOns } = detail;
   const s = model.specs;
 
   const specRows: [string, string][] = [
@@ -76,7 +70,7 @@ export default async function RentalDetailPage({ params, searchParams }: { param
       >
         <div className="flex flex-wrap items-center gap-4">
           <Badge tone="brass">{titleCase(model.category)}</Badge>
-          <Rating value={offer.rating} count={offer.reviewCount} tone="dark" />
+          {summary.count > 0 && <Rating value={summary.average} count={summary.count} tone="dark" />}
           <span className="flex items-center gap-1.5 text-sm text-white/80"><MapPin className="h-4 w-4 text-brass" aria-hidden="true" />Pickup: {branch.name}</span>
         </div>
       </PageIntro>
@@ -107,7 +101,7 @@ export default async function RentalDetailPage({ params, searchParams }: { param
                 return (
                   <li key={o.offer.id}>
                     <Link
-                      href={`/rentals/${model.slug}?location=${o.branch.slug}`}
+                      href={`/rentals/${model.slug}?offer=${o.offer.id}`}
                       scroll={false}
                       aria-current={on ? "true" : undefined}
                       className={cn("inline-flex flex-col rounded-sm border px-4 py-2.5 text-sm transition-colors", on ? "border-ink bg-ink text-white" : "border-line hover:border-ink")}
@@ -135,6 +129,7 @@ export default async function RentalDetailPage({ params, searchParams }: { param
               title={`${model.make} ${model.model} · ${branch.city}`}
               insuranceOptions={insuranceOptions}
               addOns={addOns}
+              rating={summary.count > 0 ? summary : undefined}
             />
           </div>
         </div>
@@ -159,7 +154,10 @@ export default async function RentalDetailPage({ params, searchParams }: { param
       <section className="bg-bone py-16 lg:py-24">
         <div className="container-page">
           <Reveal>
-            <SectionHeading eyebrow="Rider reviews" title="What riders say" />
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <SectionHeading eyebrow="Rider reviews" title="What riders say" />
+              <WriteReviewButton productName={`${model.make} ${model.model}`} targetType="model" targetId={model.id} signedIn={Boolean(session)} path={`/rentals/${model.slug}`} />
+            </div>
           </Reveal>
           {reviews.length > 0 ? (
             <ul className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -180,7 +178,7 @@ export default async function RentalDetailPage({ params, searchParams }: { param
               ))}
             </ul>
           ) : (
-            <p className="mt-8 text-muted">No written reviews yet. This bike is rated {offer.rating.toFixed(1)} from {offer.reviewCount} rides.</p>
+            <p className="mt-8 text-muted">No reviews yet. Be the first to share how it rides.</p>
           )}
         </div>
       </section>

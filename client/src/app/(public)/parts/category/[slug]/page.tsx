@@ -5,10 +5,6 @@ import { ProductBrowser } from "@/components/shop/ProductBrowser";
 import { getBrands, getCategories, getCategoryBySlug, getMakes, getProducts } from "@/lib/data/catalog";
 import { titleCase } from "@/lib/utils";
 
-export async function generateStaticParams() {
-  return (await getCategories()).map((c) => ({ slug: c.slug }));
-}
-
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const category = await getCategoryBySlug(slug);

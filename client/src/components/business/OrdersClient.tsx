@@ -2,28 +2,13 @@
 
 
 import { ClientModal } from "@/components/portal/ClientModal";
-import { App, Button, Descriptions, Drawer, Form, InputNumber, Radio, Select, Timeline } from "antd";
+import { Button, Descriptions, Drawer, Form, Input, InputNumber, Radio, Select, Timeline } from "antd";
+import { refundOrderAction, setOrderStatusAction } from "@/lib/actions/business";
+import type { OrderRow } from "@/lib/data/business";
 import { useState } from "react";
 import { StatusTag } from "@/components/portal/ui";
 import { formatDate, formatPrice } from "@/lib/utils";
-import { DataTable, type Option } from "./kit";
-
-export interface OrderRow {
-  id: string;
-  number: string;
-  customerName: string;
-  branchId: string;
-  branchName: string;
-  createdAt: string;
-  fulfilment: "ship" | "pickup";
-  status: string;
-  items: { name: string; quantity: number; unitPrice: number }[];
-  subtotal: number;
-  tax: number;
-  shipping: number;
-  total: number;
-  refunded: number;
-}
+import { DataTable, useExec, type Option } from "./kit";
 
 const FLOW = ["paid", "processing", "shipped", "delivered"];
 const PICKUP_FLOW = ["paid", "processing", "ready_for_pickup", "delivered"];
@@ -36,17 +21,19 @@ const LABEL: Record<string, string> = {
 };
 
 export function OrdersClient({ rows, branches }: { rows: OrderRow[]; branches: Option[] }) {
-  const { message } = App.useApp();
-  const [data, setData] = useState(rows);
+  const { busy, exec } = useExec();
+  const data = rows;
+  const [shipFor, setShipFor] = useState<OrderRow | null>(null);
+  const [shipForm] = Form.useForm<{ carrier: string; number: string }>();
   const [branch, setBranch] = useState<string>();
   const [openId, setOpenId] = useState<string | null>(null);
   const [refundFor, setRefundFor] = useState<OrderRow | null>(null);
-  const [form] = Form.useForm<{ type: "full" | "partial"; amount?: number }>();
+  const [form] = Form.useForm<{ type: "full" | "partial"; amount?: number; reason: string }>();
   const type = Form.useWatch("type", form);
 
   const open = data.find((o) => o.id === openId) ?? null;
   const visible = data.filter((o) => !branch || o.branchId === branch);
-  const patch = (id: string, p: Partial<OrderRow>) => setData((d) => d.map((o) => (o.id === id ? { ...o, ...p } : o)));
+  const move = (o: OrderRow, status: string, msg: string) => exec(() => setOrderStatusAction(o.id, status), msg);
   const refundable = (o: OrderRow) => Math.round((o.total - o.refunded) * 100) / 100;
   const canRefund = (o: OrderRow) => !["cancelled", "refunded", "pending_payment"].includes(o.status) && refundable(o) > 0;
 
@@ -110,17 +97,19 @@ export function OrdersClient({ rows, branches }: { rows: OrderRow[]; branches: O
               />
             </div>
             <div className="flex flex-wrap gap-2">
+              {open.status === "paid" && <Button disabled={busy} onClick={() => move(open, "processing", `${open.number} is being prepared.`)}>Start processing</Button>}
               <Button
                 type="primary"
-                disabled={open.fulfilment !== "ship" || !["paid", "processing"].includes(open.status)}
-                onClick={() => { patch(open.id, { status: "shipped" }); message.success(`${open.number} marked as shipped.`); }}
+                disabled={busy || open.fulfilment !== "ship" || !["paid", "processing"].includes(open.status)}
+                onClick={() => { shipForm.resetFields(); setShipFor(open); }}
               >
                 Mark shipped
               </Button>
-              <Button disabled={open.fulfilment !== "pickup" || !["paid", "processing"].includes(open.status)} onClick={() => { patch(open.id, { status: "ready_for_pickup" }); message.success(`${open.number} is ready for pickup.`); }}>
+              <Button disabled={busy || open.fulfilment !== "pickup" || !["paid", "processing"].includes(open.status)} onClick={() => move(open, "ready_for_pickup", `${open.number} is ready for pickup.`)}>
                 Mark ready for pickup
               </Button>
-              <Button danger disabled={!canRefund(open)} onClick={() => { form.setFieldsValue({ type: "full", amount: undefined }); setRefundFor(open); }}>Refund</Button>
+              <Button disabled={busy || !["shipped", "ready_for_pickup"].includes(open.status)} onClick={() => move(open, "delivered", `${open.number} marked delivered.`)}>Mark delivered</Button>
+              <Button danger disabled={!canRefund(open)} onClick={() => { form.setFieldsValue({ type: "full", amount: undefined, reason: "" }); setRefundFor(open); }}>Refund</Button>
             </div>
           </div>
         )}
@@ -134,20 +123,20 @@ export function OrdersClient({ rows, branches }: { rows: OrderRow[]; branches: O
         onCancel={() => setRefundFor(null)}
         destroyOnHidden
         forceRender
+        confirmLoading={busy}
         onOk={async () => {
           const v = await form.validateFields();
           if (!refundFor) return;
           const amount = v.type === "full" ? refundable(refundFor) : (v.amount ?? 0);
-          const total = Math.round((refundFor.refunded + amount) * 100) / 100;
-          patch(refundFor.id, { refunded: total, status: total >= refundFor.total ? "refunded" : "partially_refunded" });
-          message.success(`Refunded ${formatPrice(amount, { cents: true })} on ${refundFor.number}.`);
-          setRefundFor(null);
+          const r = await exec(() => refundOrderAction(refundFor.id, amount, v.reason), `Refunded ${formatPrice(amount, { cents: true })} on ${refundFor.number}.`);
+          if (r.ok) setRefundFor(null);
         }}
       >
         {refundFor && (
           <Form form={form} layout="vertical">
             <p className="mb-3 text-sm text-muted">Refundable balance: {formatPrice(refundable(refundFor), { cents: true })}. The customer is refunded to the original payment method.</p>
             <Form.Item name="type" label="Refund type"><Radio.Group options={[{ value: "full", label: "Full" }, { value: "partial", label: "Partial" }]} /></Form.Item>
+            <Form.Item name="reason" label="Reason" rules={[{ required: true, whitespace: true, min: 2, message: "Enter a reason" }]}><Input.TextArea rows={2} maxLength={300} /></Form.Item>
             {type === "partial" && (
               <Form.Item
                 name="amount"
@@ -163,6 +152,27 @@ export function OrdersClient({ rows, branches }: { rows: OrderRow[]; branches: O
             )}
           </Form>
         )}
+      </ClientModal>
+
+      <ClientModal
+        title={shipFor ? `Ship ${shipFor.number}` : "Ship order"}
+        open={!!shipFor}
+        okText="Mark shipped"
+        confirmLoading={busy}
+        onCancel={() => setShipFor(null)}
+        destroyOnHidden
+        forceRender
+        onOk={async () => {
+          const v = await shipForm.validateFields();
+          if (!shipFor) return;
+          const r = await exec(() => setOrderStatusAction(shipFor.id, "shipped", v), `${shipFor.number} marked as shipped.`);
+          if (r.ok) setShipFor(null);
+        }}
+      >
+        <Form form={shipForm} layout="vertical">
+          <Form.Item name="carrier" label="Carrier" rules={[{ required: true, min: 2, message: "Enter the carrier" }]}><Input placeholder="UPS" /></Form.Item>
+          <Form.Item name="number" label="Tracking number" rules={[{ required: true, min: 2, message: "Enter the tracking number" }]}><Input /></Form.Item>
+        </Form>
       </ClientModal>
     </>
   );

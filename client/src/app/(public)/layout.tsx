@@ -3,9 +3,11 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { CompareTray } from "@/components/marketplace/CompareTray";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { getMotorcycles } from "@/lib/data/catalog";
+import { getSession, roleHome } from "@/lib/session";
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
-  const models = await getMotorcycles();
+  const [models, session] = await Promise.all([getMotorcycles(), getSession()]);
+  const user = session ? { name: session.name, initials: session.avatarInitials, href: roleHome[session.role] } : null;
   return (
     <>
       <SmoothScroll />
@@ -15,7 +17,7 @@ export default async function PublicLayout({ children }: { children: React.React
       >
         Skip to content
       </a>
-      <SiteHeader overlay />
+      <SiteHeader overlay user={user} />
       <main id="main">{children}</main>
       <SiteFooter />
       {/* Floating compare bar; appears once a bike is added to compare. */}

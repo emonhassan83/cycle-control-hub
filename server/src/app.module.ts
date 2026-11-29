@@ -4,12 +4,13 @@ import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { InjectConnection } from '@nestjs/mongoose';
 import { ApiTags } from '@nestjs/swagger';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
 import type { Connection } from 'mongoose';
 import { LoggerModule } from 'nestjs-pino';
 import { randomUUID } from 'node:crypto';
 import { Public } from './common/decorators.js';
 import { AccessGuard, JwtAuthGuard } from './common/guards.js';
+import { ClientThrottlerGuard } from './common/throttle.js';
 import { AllExceptionsFilter, EnvelopeInterceptor } from './common/http.js';
 import { validateEnv, type Env } from './config/env.js';
 import { DatabaseModule } from './database/database.module.js';
@@ -91,7 +92,7 @@ class HealthController {
   controllers: [HealthController],
   providers: [
     // Order matters: rate limit → authenticate → roles/permissions/tenant.
-    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: ClientThrottlerGuard },
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: AccessGuard },
     { provide: APP_INTERCEPTOR, useClass: EnvelopeInterceptor },

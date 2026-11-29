@@ -367,6 +367,8 @@ export async function seedDemo(conn: Connection, opts: { bcryptRounds?: number; 
       pricing: { days, total: cents(b.total), mileageLimit: 250 * days, overagePerMile: 35 },
       deposit: cents(b.deposit),
       depositStatus: b.depositStatus,
+      // A held or captured deposit needs an intent id; simulated ids settle without Stripe.
+      depositPaymentIntentId: ['held', 'captured'].includes(b.depositStatus) ? `sim_pi_deposit_${String(bookingId)}` : null,
       licenseVerified: b.licenseVerified,
       agreement: { version: '2026-11', acceptedAt: date(b.start) },
     });
@@ -545,6 +547,12 @@ export async function seedDemo(conn: Connection, opts: { bcryptRounds?: number; 
     });
   });
   await insert('Review', reviews);
+
+  /* ----------------------------------------------------- coupons */
+  await insert('Coupon', [
+    { code: 'WELCOME10', organizationId: null, kind: 'percent', value: 10, appliesTo: 'all' },
+    { code: 'RIDE25', organizationId: oid('org_iron'), kind: 'amount', value: cents(25), appliesTo: 'products', minSubtotal: cents(100) },
+  ]);
 
   /* ---------------------------------------------------- counters */
   const lastBooking = Math.max(1000, ...(fixture.bookings as Row[]).map((b) => Number(String(b.reference).replace(/\D/g, '')) || 0));

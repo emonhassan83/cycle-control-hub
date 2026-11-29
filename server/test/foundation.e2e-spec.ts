@@ -46,7 +46,11 @@ describe('foundation: auth, envelope, tenancy', () => {
     const rotated = first.headers['set-cookie'];
     expect(first.body.data.accessToken).toBeTruthy();
 
-    // Replaying the old cookie is reuse: 401 and the new token dies too.
+    // A parallel request presenting the same token moments later is tolerated (grace window).
+    await ctx.http.post(`${API}/auth/refresh`).set('Cookie', cookie).expect(200);
+
+    // Replaying it after the grace window is reuse: 401, and the whole family dies.
+    await ctx.model('RefreshToken').updateMany({ usedAt: { $ne: null } }, { usedAt: new Date(Date.now() - 60_000) });
     await ctx.http.post(`${API}/auth/refresh`).set('Cookie', cookie).expect(401);
     await ctx.http.post(`${API}/auth/refresh`).set('Cookie', rotated).expect(401);
   });

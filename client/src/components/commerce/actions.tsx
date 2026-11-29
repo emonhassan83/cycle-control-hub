@@ -3,6 +3,7 @@
 import { App } from "antd";
 import { Check, GitCompareArrows, Heart, ShoppingBag } from "lucide-react";
 import { buttonClass } from "@/components/ui/Button";
+import { syncWishlistItem } from "@/lib/actions/account";
 import { cn } from "@/lib/utils";
 import { addLine, COMPARE_LIMIT, selectCompareIds, selectWishlist, toggleCompare, toggleWishlist } from "@/store";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -39,13 +40,22 @@ export function AddToCartButton({
   );
 }
 
-export function WishlistButton({ id, className }: { id: string; className?: string }) {
+export function WishlistButton({ id, kind = "product", className }: { id: string; kind?: "product" | "listing"; className?: string }) {
   const dispatch = useAppDispatch();
+  const { message } = App.useApp();
   const saved = useAppSelector(selectWishlist).includes(id);
+  const toggle = async () => {
+    dispatch(toggleWishlist(id)); // instant feedback; the account list is the source of truth when signed in
+    const r = await syncWishlistItem(kind, id, !saved);
+    if (!r.ok) {
+      dispatch(toggleWishlist(id));
+      message.error(r.error);
+    }
+  };
   return (
     <button
       type="button"
-      onClick={() => dispatch(toggleWishlist(id))}
+      onClick={toggle}
       aria-pressed={saved}
       aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
       className={cn("flex h-9 w-9 items-center justify-center rounded-full bg-white/90 shadow-sm backdrop-blur transition-colors hover:bg-white", className)}

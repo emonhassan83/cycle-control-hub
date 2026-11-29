@@ -1,42 +1,29 @@
 "use client";
 
-
 import { ClientModal } from "@/components/portal/ClientModal";
-import { App, Button, Form, Input, InputNumber, Select } from "antd";
+import { Button, Form, Input, InputNumber, Select } from "antd";
 import { AlertTriangle } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { StatusTag } from "@/components/portal/ui";
+import { createUnitAction } from "@/lib/actions/business";
+import type { UnitRow } from "@/lib/data/business";
 import { formatNumber } from "@/lib/utils";
-import { DataTable, type Option } from "./kit";
+import { DataTable, useExec, type Option } from "./kit";
 
-export interface UnitRow {
-  id: string;
-  model: string;
-  vinLast6: string;
-  plate: string;
-  branchId: string;
-  branchName: string;
-  purpose: string;
-  status: string;
-  mileage: number;
-  nextServiceAtMi: number;
-}
-
-const PURPOSES = [
+export const PURPOSES = [
   { value: "rental", label: "Rental" },
   { value: "sale", label: "Sale" },
   { value: "both", label: "Rental and sale" },
 ];
 
 export function FleetClient({ rows, branches, models }: { rows: UnitRow[]; branches: Option[]; models: Option[] }) {
-  const { message } = App.useApp();
-  const [units, setUnits] = useState(rows);
+  const { busy, exec } = useExec();
   const [open, setOpen] = useState(false);
   const [branch, setBranch] = useState<string>();
   const [form] = Form.useForm();
 
-  const visible = units.filter((u) => !branch || u.branchId === branch);
+  const visible = rows.filter((u) => !branch || u.branchId === branch);
 
   return (
     <>
@@ -76,37 +63,41 @@ export function FleetClient({ rows, branches, models }: { rows: UnitRow[]; branc
         title="Add unit"
         open={open}
         okText="Add unit"
+        confirmLoading={busy}
         onCancel={() => setOpen(false)}
         destroyOnHidden
         forceRender
         onOk={async () => {
           const v = await form.validateFields();
-          setUnits((u) => [
-            {
-              id: `un_new_${u.length + 1}`,
-              model: models.find((m) => m.value === v.model)?.label ?? v.model,
-              vinLast6: String(v.vin).slice(-6).toUpperCase(),
-              plate: v.plate,
-              branchId: v.branch,
-              branchName: branches.find((b) => b.value === v.branch)?.label ?? v.branch,
-              purpose: v.purpose,
-              status: "available",
-              mileage: v.mileage,
-              nextServiceAtMi: Math.ceil((v.mileage + 1) / 6000) * 6000,
-            },
-            ...u,
-          ]);
-          form.resetFields();
-          setOpen(false);
-          message.success("Unit added to your fleet.");
+          const r = await exec(
+            () =>
+              createUnitAction({
+                modelId: v.model,
+                branchId: v.branch,
+                vin: String(v.vin).toUpperCase(),
+                plate: v.plate || undefined,
+                purpose: v.purpose,
+                condition: v.condition,
+                mileage: v.mileage,
+                color: v.color || undefined,
+                nextServiceAtMi: Math.ceil(((v.mileage ?? 0) + 1) / 6000) * 6000,
+              }),
+            "Unit added to your fleet.",
+          );
+          if (r.ok) {
+            form.resetFields();
+            setOpen(false);
+          }
         }}
       >
-        <Form form={form} layout="vertical" initialValues={{ purpose: "rental", mileage: 0 }}>
+        <Form form={form} layout="vertical" initialValues={{ purpose: "rental", condition: "used", mileage: 0 }}>
           <Form.Item name="model" label="Model" rules={[{ required: true, message: "Select a model" }]}><Select showSearch optionFilterProp="label" options={models} /></Form.Item>
-          <Form.Item name="vin" label="VIN" rules={[{ required: true, message: "Enter the VIN" }, { len: 17, message: "A VIN has 17 characters" }]}><Input maxLength={17} /></Form.Item>
-          <Form.Item name="plate" label="Plate" rules={[{ required: true, message: "Enter the plate" }]}><Input /></Form.Item>
+          <Form.Item name="vin" label="VIN" rules={[{ required: true, message: "Enter the VIN" }, { min: 11, max: 17, message: "A VIN has 11 to 17 characters" }]}><Input maxLength={17} /></Form.Item>
+          <Form.Item name="plate" label="Plate"><Input /></Form.Item>
           <Form.Item name="branch" label="Branch" rules={[{ required: true, message: "Select a branch" }]}><Select options={branches} /></Form.Item>
           <Form.Item name="purpose" label="Purpose"><Select options={PURPOSES} /></Form.Item>
+          <Form.Item name="condition" label="Condition"><Select options={[{ value: "new", label: "New" }, { value: "used", label: "Used" }, { value: "certified", label: "Certified pre-owned" }]} /></Form.Item>
+          <Form.Item name="color" label="Colour"><Input /></Form.Item>
           <Form.Item name="mileage" label="Current mileage" rules={[{ required: true, message: "Enter mileage" }]}><InputNumber min={0} className="w-full" suffix="mi" /></Form.Item>
         </Form>
       </ClientModal>

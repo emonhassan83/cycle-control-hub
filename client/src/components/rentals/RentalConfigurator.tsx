@@ -1,16 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
 import { buttonClass } from "@/components/ui/Button";
 import { Rating } from "@/components/ui/primitives";
+import { quoteRental } from "@/lib/actions/storefront";
 import { cn, formatPrice } from "@/lib/utils";
 import type { InsuranceOption, InsuranceTier, RentalAddOn, RentalOffer } from "@/types";
 import { AvailabilityCalendar } from "./AvailabilityCalendar";
 import { fmtDay, rentalDays } from "./dates";
 import { PriceBreakdown } from "./PriceBreakdown";
-import { buildQuote } from "./pricing";
+import type { Quote } from "./pricing";
 
 /** Availability calendar + protection + add-ons + live price, with a sticky mobile price bar. */
 export function RentalConfigurator({
@@ -18,20 +19,37 @@ export function RentalConfigurator({
   title,
   insuranceOptions,
   addOns,
+  rating,
 }: {
   offer: RentalOffer;
   title: string;
   insuranceOptions: InsuranceOption[];
   addOns: RentalAddOn[];
+  /** Average + count from the reviews summary; hidden when there are no reviews. */
+  rating?: { average: number; count: number };
 }) {
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
-  const [insurance, setInsurance] = useState<InsuranceTier>("basic");
+  const [insurance, setInsurance] = useState<InsuranceTier>(insuranceOptions[0]?.tier ?? "basic");
   const [picked, setPicked] = useState<string[]>([]);
 
-  const ready = Boolean(start && end);
+  const ready = Boolean(start && end && end > start);
   const days = ready ? rentalDays(start, end) : 0;
-  const quote = buildQuote({ offer, days, insurance, addOnIds: picked, insuranceOptions, addOns });
+  const [quoted, setQuoted] = useState<{ key: string; quote?: Quote; error?: string }>({ key: "" });
+  const qKey = ready ? `${offer.id}|${start}|${end}|${insurance}|${picked.join(",")}` : "";
+  const quote = quoted.key === qKey ? quoted.quote : undefined;
+  const quoteError = quoted.key === qKey ? quoted.error : undefined;
+
+  useEffect(() => {
+    if (!qKey) return;
+    let live = true;
+    quoteRental({ rateId: offer.id, start, end, insurance, addOnCodes: picked }).then((r) => {
+      if (live) setQuoted({ key: qKey, quote: r.ok ? r.data : undefined, error: r.ok ? undefined : r.error });
+    });
+    return () => {
+      live = false;
+    };
+  }, [qKey, offer.id, start, end, insurance, picked]);
 
   const href = `/rentals/book?${new URLSearchParams({
     offer: offer.id,
@@ -59,7 +77,7 @@ export function RentalConfigurator({
           <h3 id="cfg-dates" className="display text-3xl">1. Choose your dates</h3>
           <p className="mt-2 text-sm text-muted">Pickup and return on any open day. Round-trip rentals only; {offer.mileageLimitPerDay} mi / day included.</p>
           <div className="mt-6 rounded-md border border-line bg-white p-4 sm:p-6">
-            <AvailabilityCalendar offerId={offer.id} unitsAvailable={offer.unitsAvailable} start={start} end={end} onChange={(s, e) => { setStart(s); setEnd(e); }} />
+            <AvailabilityCalendar offerId={offer.id} start={start} end={end} onChange={(s, e) => { setStart(s); setEnd(e); }} />
           </div>
         </section>
 
@@ -127,14 +145,14 @@ export function RentalConfigurator({
           <p className="eyebrow text-muted">{title}</p>
           <div className="mt-2 flex items-end justify-between">
             <span className="tabular text-3xl font-bold">{formatPrice(offer.dailyRate)}<span className="ml-1 text-xs font-medium text-muted">/ day</span></span>
-            <Rating value={offer.rating} count={offer.reviewCount} className="text-xs" />
+            {rating && rating.count > 0 && <Rating value={rating.average} count={rating.count} className="text-xs" />}
           </div>
           <p className="mt-1 text-xs text-muted">or {formatPrice(offer.weeklyRate)} / week · {offer.mileageLimitPerDay} mi/day · ${offer.overagePerMile.toFixed(2)}/mi over</p>
           <div className="mt-5 border-t border-line pt-5">
             {ready ? (
               <>
                 <p className="mb-3 text-sm font-semibold">{fmtDay(start, { weekday: "short", month: "short", day: "numeric" })} → {fmtDay(end, { weekday: "short", month: "short", day: "numeric" })}</p>
-                <PriceBreakdown quote={quote} />
+                {quote ? <PriceBreakdown quote={quote} /> : quoteError ? <p role="alert" className="text-sm text-signal">{quoteError}</p> : <p className="text-sm text-muted">Calculating price…</p>}
               </>
             ) : (
               <p className="text-sm text-muted">Pick pickup and return dates to see your total.</p>
@@ -149,7 +167,7 @@ export function RentalConfigurator({
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 px-4 py-3 shadow-[0_-8px_24px_-12px_rgba(22,24,28,0.3)] backdrop-blur lg:hidden">
         <div className="mx-auto flex max-w-xl items-center gap-4">
           <div className="min-w-0 flex-1">
-            <p className="tabular text-lg font-bold leading-tight">{ready ? formatPrice(quote.total) : `${formatPrice(offer.dailyRate)}/day`}</p>
+            <p className="tabular text-lg font-bold leading-tight">{ready ? (quote ? formatPrice(quote.total) : "…") : `${formatPrice(offer.dailyRate)}/day`}</p>
             <p className="truncate text-xs text-muted">{ready ? `${days} ${days === 1 ? "day" : "days"} · deposit held ${formatPrice(offer.deposit)}` : "Select dates above"}</p>
           </div>
           <div className="w-44 shrink-0">

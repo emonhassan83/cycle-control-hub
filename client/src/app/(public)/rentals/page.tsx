@@ -4,7 +4,7 @@ import { Bike, CalendarCheck, Check, KeyRound, Search, ShieldCheck } from "lucid
 import { PageIntro } from "@/components/layout/PageIntro";
 import { RentalCard } from "@/components/commerce/cards";
 import { Reveal } from "@/components/motion/Reveal";
-import { ISO_RE, fmtDay, rangeHasBooked } from "@/components/rentals/dates";
+import { ISO_RE, fmtDay } from "@/components/rentals/dates";
 import { RentalFilters } from "@/components/rentals/RentalFilters";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState, SectionHeading } from "@/components/ui/primitives";
@@ -46,11 +46,11 @@ export default async function RentalsPage({ searchParams }: { searchParams: SP }
   const end = ISO_RE.test(one(sp.end)) ? one(sp.end) : "";
   const sort = ["price-asc", "price-desc"].includes(one(sp.sort)) ? one(sp.sort) : "";
 
-  let results = await searchRentals({ location: location || undefined, category: category || undefined });
-  const dated = Boolean(start && end && end >= start);
-  if (dated) results = results.filter((r) => r.offer.unitsAvailable > 0 && !rangeHasBooked(r.offer.id, start, end, r.offer.unitsAvailable));
+  const dated = Boolean(start && end && end > start);
+  let results = await searchRentals({ location: location || undefined, category: category || undefined, ...(dated ? { start, end } : {}) });
+  if (dated) results = results.filter((r) => r.offer.unitsAvailable > 0);
   results = [...results].sort((a, b) =>
-    sort === "price-asc" ? a.offer.dailyRate - b.offer.dailyRate : sort === "price-desc" ? b.offer.dailyRate - a.offer.dailyRate : b.offer.rating - a.offer.rating,
+    sort === "price-asc" ? a.offer.dailyRate - b.offer.dailyRate : sort === "price-desc" ? b.offer.dailyRate - a.offer.dailyRate : 0,
   );
 
   return (

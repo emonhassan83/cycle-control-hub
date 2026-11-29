@@ -1,75 +1,28 @@
-"use client";
-
-import { App, Button, Form, Input, InputNumber, Switch } from "antd";
 import { Lock } from "lucide-react";
 import { Panel, StatusTag } from "@/components/portal/ui";
 
-const flags = [
-  { name: "rentals", label: "Rentals", hint: "Allow businesses to list rental fleets." },
-  { name: "marketplace", label: "Motorcycle marketplace", hint: "Sales listings for new and used bikes." },
-  { name: "partsStore", label: "Parts & gear store", hint: "Fitment-matched parts storefront." },
-  { name: "maintenance", label: "Maintenance booking", hint: "Customer service requests and work orders." },
-  { name: "reviews", label: "Customer reviews", hint: "Show reviews after moderation." },
-  { name: "memberships", label: "Customer memberships", hint: "Rider+ and Road Club plans." },
-];
-
-export function SettingsForm() {
-  const { message } = App.useApp();
-  const [form] = Form.useForm();
-
+/** Read-only: the API exposes no settings endpoint yet. */
+export function SettingsForm({ plans }: { plans: { name: string; commissionBps: number | null }[] }) {
   return (
-    <Form
-      form={form}
-      layout="vertical"
-      requiredMark={false}
-      initialValues={{
-        platformName: "CycleHub",
-        supportEmail: "support@cyclehub.example",
-        defaultCommission: 10,
-        taxRate: 7.5,
-        minAge: 21,
-        mileagePerDay: 250,
-        overagePerMile: 0.35,
-        rentals: true,
-        marketplace: true,
-        partsStore: true,
-        maintenance: true,
-        reviews: true,
-        memberships: false,
-      }}
-      onFinish={() => message.success("Settings saved")}
-      className="grid grid-cols-1 gap-6 lg:grid-cols-2"
-    >
-      <Panel title="General">
-        <Form.Item name="platformName" label="Platform name" rules={[{ required: true }]}>
-          <Input />
-        </Form.Item>
-        <Form.Item name="supportEmail" label="Support email" rules={[{ required: true, type: "email", message: "Enter a valid email" }]}>
-          <Input />
-        </Form.Item>
-        <div className="grid grid-cols-2 gap-3">
-          <Form.Item name="defaultCommission" label="Default commission (%)" rules={[{ required: true }]}>
-            <InputNumber min={0} max={30} step={0.5} className="w-full" />
-          </Form.Item>
-          <Form.Item name="taxRate" label="Sales tax rate (%)" rules={[{ required: true }]}>
-            <InputNumber min={0} max={25} step={0.1} className="w-full" />
-          </Form.Item>
-        </div>
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <Panel title="General" description="Editing platform settings is not available yet.">
+        <dl className="space-y-2 text-sm">
+          <div className="flex justify-between gap-3"><dt className="text-muted">Platform name</dt><dd>CycleHub</dd></div>
+          <div className="flex justify-between gap-3"><dt className="text-muted">Currency</dt><dd>USD</dd></div>
+          <div className="flex justify-between gap-3"><dt className="text-muted">Payments</dt><dd>Stripe, with Connect payouts for businesses</dd></div>
+        </dl>
       </Panel>
 
-      <Panel title="Rental policy defaults" description="Businesses can tighten these but not loosen them.">
-        <div className="grid grid-cols-1 gap-x-3 sm:grid-cols-3">
-          <Form.Item name="minAge" label="Minimum age" rules={[{ required: true }]}>
-            <InputNumber min={16} max={30} className="w-full" />
-          </Form.Item>
-          <Form.Item name="mileagePerDay" label="Miles per day" rules={[{ required: true }]}>
-            <InputNumber min={0} step={10} className="w-full" />
-          </Form.Item>
-          <Form.Item name="overagePerMile" label="Overage ($/mi)" rules={[{ required: true }]}>
-            <InputNumber min={0} step={0.05} prefix="$" className="w-full" />
-          </Form.Item>
-        </div>
-        <div className="mt-2 rounded-md border border-line bg-bone p-4">
+      <Panel title="Commission defaults" description="Set per plan. Edit them under Subscriptions.">
+        <ul className="space-y-2 text-sm">
+          {plans.map((p) => (
+            <li key={p.name} className="flex justify-between gap-3">
+              <span className="text-muted">{p.name}</span>
+              <span className="tabular">{p.commissionBps === null ? "-" : `${(p.commissionBps / 100).toFixed(1)}%`}</span>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-4 rounded-md border border-line bg-bone p-4">
           <div className="flex items-center justify-between gap-3">
             <p className="flex items-center gap-2 text-sm font-semibold"><Lock className="h-4 w-4" aria-hidden="true" /> Stripe mode</p>
             <StatusTag status="held" label="Test mode" />
@@ -78,26 +31,9 @@ export function SettingsForm() {
         </div>
       </Panel>
 
-      <Panel title="Feature flags" className="lg:col-span-2">
-        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {flags.map((f) => (
-            <li key={f.name} className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-sm font-semibold">{f.label}</p>
-                <p className="text-xs text-muted">{f.hint}</p>
-              </div>
-              <Form.Item name={f.name} valuePropName="checked" className="!mb-0">
-                <Switch aria-label={f.label} />
-              </Form.Item>
-            </li>
-          ))}
-        </ul>
+      <Panel title="Rental policy, tax and feature flags" className="lg:col-span-2">
+        <p className="py-6 text-center text-sm text-muted">Not available yet. Rental rules are configured per branch by each business, and feature flags are not exposed by the API.</p>
       </Panel>
-
-      <div className="flex gap-2 lg:col-span-2">
-        <Button type="primary" htmlType="submit">Save settings</Button>
-        <Button onClick={() => form.resetFields()}>Reset</Button>
-      </div>
-    </Form>
+    </div>
   );
 }

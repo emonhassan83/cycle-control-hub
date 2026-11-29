@@ -5,7 +5,7 @@ import { Types, type Model } from 'mongoose';
 import type { Lean } from '../../common/pagination.js';
 import type { Env } from '../../config/env.js';
 import { M } from '../../database/models.js';
-import type { Branch, InventoryUnit, Organization, RentalExtra, RentalRate, VehicleModel } from '../../database/models.js';
+import type { Branch, InventoryUnit, Organization, RentalExtra, RentalRate, Review, VehicleModel } from '../../database/models.js';
 import { INSURANCE_TIERS } from '../../database/schemas/common.js';
 import { RentalAvailability } from './availability.service.js';
 import { addDays, eachDay, formatDay, MAX_RENTAL_DAYS, nightsBetween, parseDay, priceRental, type PricedExtra } from './pricing.js';
@@ -44,6 +44,7 @@ export class RentalsService {
     @InjectModel(M.Organization) private readonly orgs: Model<Organization>,
     @InjectModel(M.VehicleModel) private readonly models: Model<VehicleModel>,
     @InjectModel(M.InventoryUnit) private readonly units: Model<InventoryUnit>,
+    @InjectModel(M.Review) private readonly reviews: Model<Review>,
     private readonly availability: RentalAvailability,
     private readonly config: ConfigService<Env, true>,
   ) {}
@@ -122,7 +123,22 @@ export class RentalsService {
 
   /* -------------------------------------------------------------- public */
 
-  private offerView(rate: Lean<RentalRate>, branch: { rentalRules?: Branch['rentalRules'] | null }, unitsAvailable: number) {
+  /** Published model reviews per model id: average rating (1 decimal) and count. */
+  private async modelRatings(modelIds: string[]) {
+    const rows = await this.reviews.aggregate<{ _id: string; avg: number; n: number }>([
+      { $match: { targetType: 'model', targetId: { $in: modelIds }, status: 'published' } },
+      { $group: { _id: '$targetId', avg: { $avg: '$rating' }, n: { $sum: 1 } } },
+    ]);
+    return new Map(rows.map((r) => [r._id, { rating: Math.round(r.avg * 10) / 10, reviewCount: r.n }]));
+  }
+
+  private offerView(
+    rate: Lean<RentalRate>,
+    branch: { rentalRules?: Branch['rentalRules'] | null },
+    unitsAvailable: number,
+    ratings?: Map<string, { rating: number; reviewCount: number }>,
+  ) {
+    const score = ratings?.get(String(rate.modelId));
     return {
       id: rate._id,
       organizationId: rate.organizationId,
@@ -136,9 +152,9 @@ export class RentalsService {
       minAge: effectiveMinAge(rate, branch),
       seasonal: rate.seasonal,
       unitsAvailable,
-      // Filled in once reviews (task 2.10) aggregate per model and branch.
-      rating: 0,
-      reviewCount: 0,
+      // Rating of the motorcycle model across all businesses.
+      rating: score?.rating ?? 0,
+      reviewCount: score?.reviewCount ?? 0,
     };
   }
 
@@ -175,6 +191,7 @@ export class RentalsService {
       fleet.map((u) => u._id),
       days,
     );
+    const ratings = await this.modelRatings([...modelById.keys()]);
     const free = new Map<string, number>();
     for (const u of fleet) {
       if (locked.has(String(u._id))) continue;
@@ -186,7 +203,7 @@ export class RentalsService {
       .map((r) => {
         const branch = branchById.get(String(r.branchId))!;
         return {
-          offer: this.offerView(r, branch, free.get(`${String(r.branchId)}:${String(r.modelId)}`) ?? 0),
+          offer: this.offerView(r, branch, free.get(`${String(r.branchId)}:${String(r.modelId)}`) ?? 0, ratings),
           model: modelById.get(String(r.modelId))!,
           branch,
         };
@@ -196,13 +213,14 @@ export class RentalsService {
 
   async offer(id: string) {
     const { rate, branch, org, model } = await this.resolveOffer(id);
-    const [fleet, extras] = await Promise.all([
+    const [fleet, extras, ratings] = await Promise.all([
       this.availability.fleet(rate.branchId, rate.modelId),
       this.extras.find({ organizationId: rate.organizationId, active: true }).select(PUBLIC_EXTRA_FIELDS).sort({ kind: 1, pricePerDay: 1 }).lean(),
+      this.modelRatings([String(rate.modelId)]),
     ]);
     const publicBranch = Object.fromEntries(PUBLIC_BRANCH_FIELDS.split(' ').map((k) => [k, (branch as Record<string, unknown>)[k]]));
     return {
-      offer: this.offerView(rate, branch, fleet.length),
+      offer: this.offerView(rate, branch, fleet.length, ratings),
       model,
       branch: { _id: branch._id, ...publicBranch },
       organization: org,

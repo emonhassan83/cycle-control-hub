@@ -36,6 +36,16 @@ export class FinanceService {
     });
   }
 
+  /** One of the caller's own payments; someone else's id is a 404. */
+  async myPayment(user: AuthUser, id: string) {
+    const payment = await this.payments
+      .findOne({ _id: id, customerId: new Types.ObjectId(user.id) })
+      .select(`${HIDDEN_PAYMENT_FIELDS} -transfers -stripeChargeId`)
+      .lean();
+    if (!payment) throw new NotFoundException('Payment not found');
+    return payment;
+  }
+
   /* --------------------------------------------------------------- admin */
 
   adminPayments(q: AdminPaymentQueryDto) {

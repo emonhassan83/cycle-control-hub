@@ -1,15 +1,15 @@
 import { ReviewsModeration } from "@/components/admin/ReviewsModeration";
 import { PageHeader } from "@/components/portal/ui";
-import { getReviewQueue } from "@/lib/data/admin";
+import { getAdminReviews } from "@/lib/data/admin";
 
 export const metadata = { title: "Reviews" };
 
 export default async function ReviewsPage() {
-  const queue = await getReviewQueue();
+  const rows = await getAdminReviews();
   return (
     <>
-      <PageHeader title="Review moderation" description="Approve, hide or flag customer reviews. Pending and flagged items surface first." />
-      <ReviewsModeration initial={queue} />
+      <PageHeader title="Review moderation" description="Publish, hide or flag customer reviews. Hidden and flagged reviews are removed from the storefront." />
+      <ReviewsModeration rows={rows} />
     </>
   );
 }

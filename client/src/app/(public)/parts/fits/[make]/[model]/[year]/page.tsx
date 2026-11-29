@@ -7,15 +7,10 @@ import { PageIntro } from "@/components/layout/PageIntro";
 import { Reveal } from "@/components/motion/Reveal";
 import { ButtonLink } from "@/components/ui/Button";
 import { SelectVehicleButton } from "@/components/shop/SelectVehicleButton";
-import { getBrands, getCategories, getMakes, getProductsForVehicle, resolveVehicle } from "@/lib/data/catalog";
-import { slugify, vehicleLabel } from "@/lib/utils";
+import { getBrands, getCategories, getProductsForVehicle, resolveVehicle } from "@/lib/data/catalog";
+import { vehicleLabel } from "@/lib/utils";
 
 type Params = Promise<{ make: string; model: string; year: string }>;
-
-export async function generateStaticParams() {
-  const makes = await getMakes();
-  return makes.flatMap((mk) => mk.models.flatMap((md) => md.years.map((y) => ({ make: mk.slug, model: slugify(md.name), year: String(y) }))));
-}
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { make, model, year } = await params;

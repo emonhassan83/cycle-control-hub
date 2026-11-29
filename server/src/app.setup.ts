@@ -1,3 +1,4 @@
+import { requestContextMiddleware } from './common/throttle.js';
 import { ValidationPipe, type INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { NestExpressApplication } from '@nestjs/platform-express';
@@ -19,11 +20,12 @@ export function configureApp(app: INestApplication) {
   express.disable('x-powered-by');
   app.use(helmet());
   app.use(cookieParser());
+  app.use(requestContextMiddleware);
   app.enableCors({
     origin: config.get('CORS_ORIGINS', { infer: true }),
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-Organization-Id', 'X-Request-Id', 'Idempotency-Key'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Organization-Id', 'X-Request-Id', 'Idempotency-Key', 'X-Client-IP', 'X-Gateway-Secret'],
   });
   app.setGlobalPrefix(API_PREFIX);
   app.useGlobalPipes(

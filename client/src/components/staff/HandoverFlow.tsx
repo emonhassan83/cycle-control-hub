@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Checkbox, Input, InputNumber, Radio, Slider, Steps, Upload, type UploadFile } from "antd";
-import { Camera, Check, CheckCircle2 } from "lucide-react";
+import { Checkbox, Input, InputNumber, Radio, Slider, Steps } from "antd";
+import { Camera, CheckCircle2, Plus, X } from "lucide-react";
 import { Panel, StatusTag } from "@/components/portal/ui";
 import { Button, buttonClass } from "@/components/ui/Button";
-import { cn, formatPrice } from "@/lib/utils";
+import { checkoutBooking, returnBooking, type Settlement } from "@/lib/actions/staff";
+import { cn, formatDate, formatPrice } from "@/lib/utils";
 
 export interface HandoverBooking {
+  id: string;
   reference: string;
   customerName: string;
   bike: string;
@@ -16,20 +18,21 @@ export interface HandoverBooking {
   depositStatus: string;
   licenseVerified: boolean;
   days: number;
+  /** Included miles for the whole rental and the per-mile overage rate (dollars). */
+  mileageLimit: number;
+  overagePerMile: number;
+  agreementAcceptedAt: string | null;
 }
 
-const MILES_PER_DAY = 250;
-const OVERAGE_RATE = 0.35;
 const INSPECTION_ITEMS = ["Tyres", "Brakes", "Lights", "Bodywork"] as const;
 
-type StepId = "id" | "inspection" | "photos" | "agreement" | "deposit" | "done";
+type StepId = "id" | "inspection" | "photos" | "deposit" | "done";
 type CheckState = { ok: boolean | null; note: string };
 
 const titles: Record<StepId, string> = {
   id: "ID & licence",
   inspection: "Inspection",
   photos: "Photos",
-  agreement: "Agreement",
   deposit: "Deposit",
   done: "Complete",
 };
@@ -38,14 +41,15 @@ export function HandoverFlow({
   mode,
   booking,
   licenceOnFile,
-  pickupOdometer,
+  startOdometer,
 }: {
   mode: "pickup" | "return";
   booking: HandoverBooking;
   licenceOnFile: string;
-  pickupOdometer: number;
+  /** Pickup: the unit's current mileage. Return: the odometer recorded at handover. */
+  startOdometer: number;
 }) {
-  const stepIds: StepId[] = mode === "pickup" ? ["id", "inspection", "photos", "agreement", "deposit", "done"] : ["inspection", "photos", "deposit", "done"];
+  const stepIds: StepId[] = mode === "pickup" ? ["id", "inspection", "photos", "deposit", "done"] : ["inspection", "photos", "deposit", "done"];
   const [step, setStep] = useState(0);
   const current = stepIds[step];
 
@@ -53,29 +57,30 @@ export function HandoverFlow({
   const [licenceInput, setLicenceInput] = useState("");
   const [checks, setChecks] = useState<Record<string, CheckState>>(() => Object.fromEntries(INSPECTION_ITEMS.map((k) => [k, { ok: null, note: "" }])));
   const [fuel, setFuel] = useState(mode === "pickup" ? 100 : 60);
-  const [odometer, setOdometer] = useState<number | null>(mode === "pickup" ? pickupOdometer : null);
-  const [files, setFiles] = useState<UploadFile[]>([]);
-  const [signName, setSignName] = useState("");
-  const [agreed, setAgreed] = useState(false);
-  const [signedAt, setSignedAt] = useState<string | null>(null);
-  const [holdPlaced, setHoldPlaced] = useState(booking.depositStatus === "held");
-  const [decision, setDecision] = useState<"release" | "capture">("release");
-  const [captureAmount, setCaptureAmount] = useState<number | null>(null);
-  const [reason, setReason] = useState("");
+  const [odometer, setOdometer] = useState<number | null>(mode === "pickup" ? startOdometer : null);
+  const [photos, setPhotos] = useState<string[]>([]);
+  const [photoUrl, setPhotoUrl] = useState("");
+  const [damageCharge, setDamageCharge] = useState<number | null>(null);
+  const [damageNotes, setDamageNotes] = useState("");
+  const [notes, setNotes] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [settlement, setSettlement] = useState<Settlement | null>(null);
   const [finished, setFinished] = useState(false);
 
-  const driven = odometer !== null ? odometer - pickupOdometer : 0;
-  const allowance = MILES_PER_DAY * booking.days;
-  const extraMiles = mode === "return" ? Math.max(0, driven - allowance) : 0;
-  const extraCharge = Math.round(extraMiles * OVERAGE_RATE * 100) / 100;
+  const driven = odometer !== null ? odometer - startOdometer : 0;
+  const extraMiles = mode === "return" ? Math.max(0, driven - booking.mileageLimit) : 0;
+  const extraCharge = Math.round(extraMiles * booking.overagePerMile * 100) / 100;
   const damaged = Object.values(checks).some((c) => c.ok === false);
-  const licenceMatches = licenceInput.trim().toUpperCase() === licenceOnFile.toUpperCase() && licenceOnFile !== "";
+  const licenceMatches = licenceOnFile
+    ? licenceInput.trim().toUpperCase() === licenceOnFile.toUpperCase()
+    : licenceInput.trim().length > 0;
 
   const issues = (id: StepId): string[] => {
     const out: string[] = [];
     if (id === "id") {
       if (!idChecked) out.push("Confirm you have checked the customer's photo ID.");
-      if (!licenceMatches) out.push(`Licence number must match the number on file${licenceInput ? "" : " (enter it from the card)"}.`);
+      if (!licenceMatches) out.push(licenceOnFile ? "Licence number must match the number on file (enter it from the card)." : "Enter the licence number from the card.");
     }
     if (id === "inspection") {
       Object.entries(checks).forEach(([k, c]) => {
@@ -83,20 +88,7 @@ export function HandoverFlow({
         else if (c.ok === false && !c.note.trim()) out.push(`Describe the damage for ${k.toLowerCase()}.`);
       });
       if (odometer === null) out.push("Enter the odometer reading.");
-      else if (mode === "return" && odometer < pickupOdometer) out.push(`Odometer cannot be below the pickup reading (${pickupOdometer.toLocaleString()} mi).`);
-    }
-    if (id === "photos" && files.length === 0) out.push("Add at least one photo of the motorcycle.");
-    if (id === "agreement") {
-      if (signName.trim().toLowerCase() !== booking.customerName.toLowerCase()) out.push(`Type the full name: ${booking.customerName}.`);
-      if (!agreed) out.push("The customer must accept the rental agreement.");
-    }
-    if (id === "deposit") {
-      if (mode === "pickup" && !holdPlaced) out.push("Place the deposit hold before releasing the keys.");
-      if (mode === "return" && decision === "capture") {
-        if (!captureAmount || captureAmount <= 0) out.push("Enter the amount to capture.");
-        else if (captureAmount > booking.deposit) out.push(`Capture cannot exceed the deposit (${formatPrice(booking.deposit)}).`);
-        if (!reason.trim()) out.push("A reason is required to capture part of the deposit.");
-      }
+      else if (mode === "return" && odometer < startOdometer) out.push(`Odometer cannot be below the pickup reading (${startOdometer.toLocaleString()} mi).`);
     }
     return out;
   };
@@ -104,17 +96,65 @@ export function HandoverFlow({
   const currentIssues = issues(current);
   const isLast = stepIds[step + 1] === "done";
 
+  const checklist = () =>
+    INSPECTION_ITEMS.map((k) => ({
+      label: k,
+      result: checks[k].ok ? ("pass" as const) : ("fail" as const),
+      ...(checks[k].note.trim() ? { note: checks[k].note.trim() } : {}),
+    }));
+
+  const submit = async () => {
+    setSaving(true);
+    setError("");
+    if (mode === "pickup") {
+      const res = await checkoutBooking({ bookingId: booking.id, licenceNumber: licenceInput.trim(), odometer: odometer ?? 0, fuelPercent: fuel, checklist: checklist(), photos, notes });
+      setSaving(false);
+      if (!res.ok) return setError(res.status === 402 ? `Deposit hold failed: ${res.error}. Ask the customer for another card or try again.` : res.error);
+    } else {
+      const damageNote = [damageNotes.trim(), ...INSPECTION_ITEMS.filter((k) => checks[k].ok === false).map((k) => `${k}: ${checks[k].note.trim()}`)].filter(Boolean).join("; ");
+      const res = await returnBooking({ bookingId: booking.id, odometer: odometer ?? 0, fuelPercent: fuel, checklist: checklist(), photos, damageNotes: damageNote, damageCharge: damageCharge ?? 0 });
+      setSaving(false);
+      if (!res.ok) return setError(res.error);
+      setSettlement(res.data);
+    }
+    setFinished(true);
+    setStep(stepIds.length - 1);
+  };
+
   const next = () => {
-    if (currentIssues.length) return;
-    if (current === "agreement" && !signedAt) setSignedAt(new Date().toLocaleString("en-US"));
-    if (isLast) setFinished(true);
+    if (currentIssues.length || saving) return;
+    if (isLast) return void submit();
     setStep((s) => s + 1);
   };
 
   const setCheck = (k: string, patch: Partial<CheckState>) => setChecks((c) => ({ ...c, [k]: { ...c[k], ...patch } }));
+  const addPhoto = () => {
+    const u = photoUrl.trim();
+    if (!/^https?:\/\//i.test(u)) return setError("Enter a full photo URL starting with http:// or https://.");
+    setError("");
+    setPhotos((p) => [...p, u].slice(0, 8));
+    setPhotoUrl("");
+  };
 
   if (current === "done" && finished) {
-    const captured = mode === "return" && decision === "capture" ? captureAmount ?? 0 : 0;
+    const rows: [string, string][] = [
+      ["Odometer", `${(odometer ?? 0).toLocaleString()} mi`],
+      ["Fuel level", `${fuel}%`],
+      ["Inspection", damaged ? "Damage recorded" : "No damage"],
+      ["Photos", `${photos.length} attached`],
+    ];
+    if (mode === "pickup") {
+      rows.push(["Licence", `${licenceInput.trim().toUpperCase()} verified`], ["Deposit", `${formatPrice(booking.deposit)} hold in place`]);
+    } else if (settlement) {
+      rows.push(
+        ["Miles driven", `${driven.toLocaleString()} mi (included ${booking.mileageLimit.toLocaleString()})`],
+        ["Extra miles", `${settlement.extraMiles} mi · ${formatPrice(settlement.overageCharge, { cents: true })}`],
+        ["Damage charge", formatPrice(damageCharge ?? 0, { cents: true })],
+        ["Total owed", formatPrice(settlement.owed, { cents: true })],
+        ["Deposit", settlement.captured > 0 ? `Captured ${formatPrice(settlement.captured, { cents: true })}, rest released (${settlement.depositStatus})` : `Released (${settlement.depositStatus})`],
+      );
+      if (settlement.owed > settlement.captured) rows.push(["Not collected", formatPrice(settlement.owed - settlement.captured, { cents: true })]);
+    }
     return (
       <Panel>
         <div className="flex flex-col items-center py-6 text-center">
@@ -123,26 +163,13 @@ export function HandoverFlow({
           <p className="mt-1 text-sm text-muted">{booking.reference} · {booking.customerName} · {booking.bike}</p>
         </div>
         <dl className="mx-auto max-w-lg divide-y divide-line text-sm">
-          {[
-            ["Odometer", `${(odometer ?? 0).toLocaleString()} mi`],
-            ["Fuel level", `${fuel}%`],
-            ["Inspection", damaged ? "Damage recorded" : "No damage"],
-            ["Photos", `${files.length} uploaded`],
-            ...(mode === "pickup"
-              ? [["Agreement", `Signed by ${signName.trim()} on ${signedAt}`], ["Licence", `${licenceInput.trim().toUpperCase()} verified`], ["Deposit", `${formatPrice(booking.deposit)} hold in place`]]
-              : [
-                  ["Miles driven", `${driven.toLocaleString()} mi (allowance ${allowance.toLocaleString()})`],
-                  ["Extra mile charge", `${extraMiles} mi × ${formatPrice(OVERAGE_RATE, { cents: true })} = ${formatPrice(extraCharge, { cents: true })}`],
-                  ["Deposit", captured > 0 ? `Captured ${formatPrice(captured, { cents: true })}, ${formatPrice(booking.deposit - captured, { cents: true })} released` : `${formatPrice(booking.deposit)} released`],
-                ]),
-          ].map(([k, v]) => (
+          {rows.map(([k, v]) => (
             <div key={k} className="flex justify-between gap-4 py-2.5">
               <dt className="text-muted">{k}</dt>
               <dd className="text-right font-medium">{v}</dd>
             </div>
           ))}
         </dl>
-        <p className="mt-4 text-center text-xs text-muted">Phase 1 demo: nothing is saved to a server.</p>
         <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
           <Link href="/staff/handover" className={buttonClass({ variant: "brass", size: "lg" })}>Back to queue</Link>
           <Link href={`/staff/bookings/${booking.reference}`} className={buttonClass({ variant: "outline", size: "lg" })}>View booking</Link>
@@ -171,10 +198,13 @@ export function HandoverFlow({
             </Checkbox>
             <div>
               <label htmlFor="licence-no" className="mb-1 block text-sm font-semibold">Licence number from the card</label>
-              <Input id="licence-no" size="large" className="h-12 max-w-sm" value={licenceInput} onChange={(e) => setLicenceInput(e.target.value)} placeholder="e.g. D-4471-9902" autoComplete="off" />
+              <Input id="licence-no" size="large" className="h-12 max-w-sm" value={licenceInput} onChange={(e) => setLicenceInput(e.target.value)} placeholder="e.g. CO-M-4471920" autoComplete="off" />
               <p className="mt-2 flex items-center gap-2 text-xs text-muted">
-                {licenceOnFile ? "A licence number is on file for this customer." : "No licence on file. Ask the customer to update their profile."}
-                {licenceInput && <StatusTag status={licenceMatches ? "approved" : "failed"} label={licenceMatches ? "Matches" : "No match"} />}
+                {licenceOnFile ? "A licence number is on file for this customer." : "No licence on file. The number you enter will be saved to the customer."}
+                {licenceInput && licenceOnFile && <StatusTag status={licenceMatches ? "approved" : "failed"} label={licenceMatches ? "Matches" : "No match"} />}
+              </p>
+              <p className="mt-1 text-xs text-muted">
+                {booking.agreementAcceptedAt ? `Rental agreement accepted online on ${formatDate(booking.agreementAcceptedAt)}.` : "Rental agreement not recorded."}
               </p>
             </div>
           </div>
@@ -209,11 +239,11 @@ export function HandoverFlow({
               <InputNumber id="odometer" size="large" className="!h-12 !w-full max-w-xs" min={0} value={odometer} onChange={setOdometer} controls={false} inputMode="numeric" />
               {mode === "return" && (
                 <div className="mt-3 rounded-md bg-bone p-3 text-sm">
-                  <p>Pickup reading: <strong>{pickupOdometer.toLocaleString()} mi</strong> · Allowance: {allowance.toLocaleString()} mi ({MILES_PER_DAY}/day × {booking.days})</p>
-                  {odometer !== null && odometer >= pickupOdometer && (
+                  <p>Pickup reading: <strong>{startOdometer.toLocaleString()} mi</strong> · Included: {booking.mileageLimit.toLocaleString()} mi ({booking.days} days)</p>
+                  {odometer !== null && odometer >= startOdometer && (
                     <p className="mt-1">
                       Driven {driven.toLocaleString()} mi · Extra miles {extraMiles} ·{" "}
-                      <strong className={extraCharge > 0 ? "text-signal" : "text-trail"}>{formatPrice(extraCharge, { cents: true })}</strong> at {formatPrice(OVERAGE_RATE, { cents: true })}/mi
+                      <strong className={extraCharge > 0 ? "text-signal" : "text-trail"}>{formatPrice(extraCharge, { cents: true })}</strong> at {formatPrice(booking.overagePerMile, { cents: true })}/mi
                     </p>
                   )}
                 </div>
@@ -223,61 +253,49 @@ export function HandoverFlow({
         )}
 
         {current === "photos" && (
-          <div>
-            <p className="mb-3 flex items-center gap-2 text-sm text-muted"><Camera className="h-4 w-4" aria-hidden="true" /> Photograph all four sides, the dash and any damage.</p>
-            <Upload listType="picture-card" multiple accept="image/*" fileList={files} beforeUpload={() => false} onChange={({ fileList }) => setFiles(fileList)}>
-              {files.length < 8 && <span className="text-sm">+ Add photo</span>}
-            </Upload>
-          </div>
-        )}
-
-        {current === "agreement" && (
           <div className="space-y-4">
-            <div className="max-h-40 overflow-y-auto rounded-md border border-line bg-paper p-3 text-xs leading-relaxed text-muted">
-              Rental agreement (sample). The renter accepts responsibility for the motorcycle from handover until return, agrees to the selected protection
-              terms and deductible, to ride only with a valid licence, to stay within the daily mileage allowance ({MILES_PER_DAY} mi/day, then {formatPrice(OVERAGE_RATE, { cents: true })}/mi),
-              and authorises the deposit hold of {formatPrice(booking.deposit)}.
+            <p className="flex items-center gap-2 text-sm text-muted"><Camera className="h-4 w-4" aria-hidden="true" /> Photograph all four sides, the dash and any damage. Paste image links (direct upload arrives with media storage).</p>
+            <div className="flex max-w-xl gap-2">
+              <Input size="large" value={photoUrl} onChange={(e) => setPhotoUrl(e.target.value)} onPressEnter={addPhoto} placeholder="https://…" aria-label="Photo URL" />
+              <Button variant="ink" size="md" className="h-10" onClick={addPhoto}><Plus className="h-4 w-4" aria-hidden="true" /> Add</Button>
             </div>
-            <div>
-              <label htmlFor="sign-name" className="mb-1 block text-sm font-semibold">Type full name to sign</label>
-              <Input id="sign-name" size="large" className="h-12 max-w-sm" value={signName} onChange={(e) => setSignName(e.target.value)} placeholder={booking.customerName} autoComplete="off" />
-            </div>
-            <Checkbox checked={agreed} onChange={(e) => setAgreed(e.target.checked)}>
-              <span className="text-base">I have read and accept the rental agreement.</span>
-            </Checkbox>
-            {signedAt && <p className="text-xs text-muted">Signed {signedAt}</p>}
+            {photos.length > 0 && (
+              <ul className="divide-y divide-line rounded-md border border-line">
+                {photos.map((u, i) => (
+                  <li key={`${u}-${i}`} className="flex items-center gap-3 px-3 py-2 text-sm">
+                    <span className="min-w-0 flex-1 truncate">{u}</span>
+                    <button type="button" aria-label="Remove photo" className="text-muted hover:text-signal" onClick={() => setPhotos((l) => l.filter((_, j) => j !== i))}><X className="h-4 w-4" /></button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Input.TextArea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Notes (optional)" aria-label="Notes" />
           </div>
         )}
 
         {current === "deposit" && mode === "pickup" && (
-          <div className="space-y-4">
-            <p className="text-sm">Deposit: <strong>{formatPrice(booking.deposit)}</strong> <StatusTag status={holdPlaced ? "held" : "pending"} label={holdPlaced ? "Hold in place" : "No hold"} /></p>
-            {!holdPlaced && (
-              <Button variant="ink" size="lg" onClick={() => setHoldPlaced(true)}>Place {formatPrice(booking.deposit)} hold (simulated)</Button>
-            )}
-            {holdPlaced && <p className="flex items-center gap-2 text-sm text-trail"><Check className="h-4 w-4" aria-hidden="true" /> Hold confirmed. You can release the keys.</p>}
+          <div className="space-y-3">
+            <p className="text-sm">Deposit: <strong>{formatPrice(booking.deposit)}</strong> <StatusTag status={booking.depositStatus === "held" ? "held" : "pending"} label={booking.depositStatus === "held" ? "Hold in place" : "No hold yet"} /></p>
+            <p className="text-sm text-muted">
+              {booking.depositStatus === "held" ? "The hold is already in place. Completing the handover releases the keys." : "Completing the handover places the deposit hold on the customer's card. If the card is declined you will see the error here."}
+            </p>
           </div>
         )}
 
         {current === "deposit" && mode === "return" && (
           <div className="space-y-4">
-            <p className="text-sm">Deposit held: <strong>{formatPrice(booking.deposit)}</strong></p>
+            <p className="text-sm">Deposit held: <strong>{formatPrice(booking.deposit)}</strong> <StatusTag status={booking.depositStatus} /></p>
+            <p className="text-sm text-muted">Extra-mile charges are calculated and taken from the deposit automatically. Add a damage charge if the inspection found damage.</p>
             {(extraCharge > 0 || damaged) && (
               <p className="rounded-md bg-caution-soft p-3 text-sm text-[#8a520f]">
                 {extraCharge > 0 && `Extra miles charge ${formatPrice(extraCharge, { cents: true })}. `}
-                {damaged && "Damage was recorded at inspection. "}Consider capturing part of the deposit.
+                {damaged && "Damage was recorded at inspection. "}
               </p>
             )}
-            <Radio.Group value={decision} onChange={(e) => setDecision(e.target.value)} className="flex flex-col gap-2">
-              <Radio value="release"><span className="text-base">Release the full deposit</span></Radio>
-              <Radio value="capture"><span className="text-base">Capture part of the deposit</span></Radio>
-            </Radio.Group>
-            {decision === "capture" && (
-              <div className="grid gap-3 sm:max-w-md">
-                <InputNumber size="large" className="!h-12 !w-full" min={0} max={booking.deposit} prefix="$" value={captureAmount} onChange={setCaptureAmount} placeholder={String(extraCharge || "")} aria-label="Amount to capture" />
-                <Input.TextArea rows={2} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Reason (required)" aria-label="Reason for capture" />
-              </div>
-            )}
+            <div className="grid gap-3 sm:max-w-md">
+              <InputNumber size="large" className="!h-12 !w-full" min={0} prefix="$" value={damageCharge} onChange={setDamageCharge} placeholder="Damage charge (optional)" aria-label="Damage charge" />
+              <Input.TextArea rows={2} value={damageNotes} onChange={(e) => setDamageNotes(e.target.value)} placeholder="Damage notes (optional)" aria-label="Damage notes" />
+            </div>
           </div>
         )}
 
@@ -286,14 +304,15 @@ export function HandoverFlow({
             {currentIssues.map((i) => <li key={i}>• {i}</li>)}
           </ul>
         )}
+        {error && <p role="alert" className="mt-4 rounded-md bg-signal-soft p-3 text-sm text-signal">{error}</p>}
       </Panel>
 
       <div className="sticky bottom-0 -mx-4 flex gap-3 border-t border-line bg-paper/95 p-4 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
-        <Button variant="outline" size="lg" className={cn("flex-1 sm:flex-none", step === 0 && "invisible")} onClick={() => setStep((s) => Math.max(0, s - 1))}>
+        <Button variant="outline" size="lg" className={cn("flex-1 sm:flex-none", step === 0 && "invisible")} onClick={() => { setError(""); setStep((s) => Math.max(0, s - 1)); }}>
           Back
         </Button>
-        <Button variant="brass" size="lg" className="flex-1 sm:flex-none" disabled={currentIssues.length > 0} onClick={next}>
-          {isLast ? (mode === "pickup" ? "Complete handover" : "Complete return") : "Continue"}
+        <Button variant="brass" size="lg" className="flex-1 sm:flex-none" disabled={currentIssues.length > 0 || saving} onClick={next}>
+          {saving ? "Saving…" : isLast ? (mode === "pickup" ? "Complete handover" : "Complete return") : "Continue"}
         </Button>
       </div>
     </div>

@@ -6,13 +6,9 @@ import { PageIntro } from "@/components/layout/PageIntro";
 import { Reveal } from "@/components/motion/Reveal";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState, SectionHeading } from "@/components/ui/primitives";
-import { getBranchBySlug, getBranches, getExperiences, searchRentals } from "@/lib/data/catalog";
+import { getBranchBySlug, getExperiences, searchRentals } from "@/lib/data/catalog";
 
 type Params = Promise<{ slug: string }>;
-
-export async function generateStaticParams() {
-  return (await getBranches()).map((b) => ({ slug: b.slug }));
-}
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const branch = await getBranchBySlug((await params).slug);

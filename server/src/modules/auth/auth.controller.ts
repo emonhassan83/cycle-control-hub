@@ -1,3 +1,4 @@
+import { clientIp } from '../../common/throttle.js';
 import { Body, Controller, ForbiddenException, Get, HttpCode, Post, Req, Res } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ApiBearerAuth, ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
@@ -132,6 +133,6 @@ export class AuthController {
   }
 
   private client(req: Request): ClientInfo {
-    return { ip: req.ip, userAgent: req.headers['user-agent'] };
+    return { ip: clientIp(req), userAgent: req.headers['user-agent'] };
   }
 }

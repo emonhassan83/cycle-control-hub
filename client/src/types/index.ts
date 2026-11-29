@@ -16,6 +16,10 @@ export interface SessionUser {
   email: string;
   role: Role;
   organizationId?: ID;
+  organizationName?: string;
+  organizationStatus?: string;
+  /** owner | staff | mechanic (business members only). */
+  membershipRole?: string;
   branchIds?: ID[];
   avatarInitials: string;
 }

@@ -1,13 +1,18 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { App, Form, Input, InputNumber, Modal, Table } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { StatusTag } from "@/components/portal/ui";
 import { Button } from "@/components/ui/Button";
+import { adjustStock } from "@/lib/actions/staff";
 import { cn } from "@/lib/utils";
 
 export interface StockRow {
+  id: string;
+  branchId: string;
+  branchName?: string;
   productId: string;
   name: string;
   sku: string;
@@ -18,14 +23,15 @@ export interface StockRow {
 
 export function StockTable({ rows }: { rows: StockRow[] }) {
   const { message } = App.useApp();
-  const [data, setData] = useState(rows);
+  const router = useRouter();
+  const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState<StockRow | null>(null);
   const [form] = Form.useForm<{ count: number; note?: string }>();
 
   const low = (r: StockRow) => r.onHand - r.reserved <= r.reorderPoint;
 
   const columns: ColumnsType<StockRow> = [
-    { title: "Part", dataIndex: "name", render: (v: string, r) => <span className={cn(low(r) && "font-semibold")}>{v}<span className="block text-xs font-normal text-muted">{r.sku}</span></span> },
+    { title: "Part", dataIndex: "name", render: (v: string, r) => <span className={cn(low(r) && "font-semibold")}>{v}<span className="block text-xs font-normal text-muted">{r.sku}{r.branchName ? ` · ${r.branchName}` : ""}</span></span> },
     { title: "On hand", dataIndex: "onHand", align: "right" },
     { title: "Reserved", dataIndex: "reserved", align: "right" },
     { title: "Reorder at", dataIndex: "reorderPoint", align: "right" },
@@ -51,9 +57,9 @@ export function StockTable({ rows }: { rows: StockRow[] }) {
   return (
     <>
       <Table<StockRow>
-        rowKey="productId"
+        rowKey="id"
         columns={columns}
-        dataSource={data}
+        dataSource={rows}
         size="middle"
         pagination={{ pageSize: 8, hideOnSinglePage: true }}
         scroll={{ x: 640 }}
@@ -64,13 +70,19 @@ export function StockTable({ rows }: { rows: StockRow[] }) {
         open={!!editing}
         onCancel={() => setEditing(null)}
         okText="Save count"
+        confirmLoading={saving}
         onOk={async () => {
           const v = await form.validateFields();
-          if (editing) {
-            setData((d) => d.map((r) => (r.productId === editing.productId ? { ...r, onHand: v.count } : r)));
-            message.success(`Count saved: ${v.count} on hand`);
-          }
+          if (!editing) return;
+          const delta = v.count - editing.onHand;
+          if (delta === 0) return setEditing(null);
+          setSaving(true);
+          const res = await adjustStock({ productId: editing.productId, branchId: editing.branchId, delta, reason: v.note?.trim() || "Stock count" });
+          setSaving(false);
+          if (!res.ok) return message.error(res.error);
+          message.success(`Count saved: ${v.count} on hand`);
           setEditing(null);
+          router.refresh();
         }}
         destroyOnHidden
       >

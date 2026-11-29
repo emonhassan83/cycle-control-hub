@@ -1,6 +1,6 @@
 "use client";
 
-import { App, Select } from "antd";
+import { Select } from "antd";
 import { useState } from "react";
 import type { Option } from "./kit";
 import { cn } from "@/lib/utils";
@@ -20,13 +20,12 @@ export interface CalBooking {
   customerName: string;
 }
 
-type Cell = { kind: "free" } | { kind: "booked"; title: string } | { kind: "maintenance" } | { kind: "hold" };
+type Cell = { kind: "free" } | { kind: "booked"; title: string } | { kind: "maintenance" };
 
 const cellStyle: Record<Cell["kind"], string> = {
-  free: "bg-trail-soft/60 hover:bg-trail-soft cursor-pointer",
+  free: "bg-trail-soft/60",
   booked: "bg-ink text-white cursor-not-allowed",
   maintenance: "bg-caution-soft text-[#8a520f] cursor-not-allowed",
-  hold: "bg-brass text-ink cursor-pointer",
 };
 
 export function AvailabilityCalendar({
@@ -40,29 +39,15 @@ export function AvailabilityCalendar({
   bookings: CalBooking[];
   branches: Option[];
 }) {
-  const { message } = App.useApp();
   const [branch, setBranch] = useState<string>();
-  const [holds, setHolds] = useState<Set<string>>(new Set());
 
   const visible = units.filter((u) => !branch || u.branchId === branch);
 
-  const cellFor = (u: CalUnit, day: string, dayIndex: number): Cell => {
+  const cellFor = (u: CalUnit, day: string): Cell => {
     const b = bookings.find((x) => x.unitId === u.id && x.start <= day && x.end >= day);
     if (b) return { kind: "booked", title: `${b.reference} · ${b.customerName}` };
-    if (u.status === "maintenance" && dayIndex < 4) return { kind: "maintenance" };
-    if (holds.has(`${u.id}|${day}`)) return { kind: "hold" };
+    if (u.status === "maintenance") return { kind: "maintenance" };
     return { kind: "free" };
-  };
-
-  const toggle = (u: CalUnit, day: string) => {
-    const key = `${u.id}|${day}`;
-    setHolds((prev) => {
-      const next = new Set(prev);
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
-      return next;
-    });
-    message.info(holds.has(key) ? `Hold released on ${u.label}, ${day}.` : `Hold placed on ${u.label} for ${day}.`);
   };
 
   return (
@@ -74,7 +59,6 @@ export function AvailabilityCalendar({
             ["bg-ink", "Booked"],
             ["bg-caution-soft border border-caution", "Maintenance"],
             ["bg-trail-soft", "Available"],
-            ["bg-brass", "Your hold"],
           ].map(([c, l]) => (
             <li key={l} className="flex items-center gap-1.5"><span className={cn("inline-block h-3 w-3 rounded-sm", c)} />{l}</li>
           ))}
@@ -103,19 +87,11 @@ export function AvailabilityCalendar({
                   <div className="whitespace-nowrap">{u.label}</div>
                   <div className="text-[11px] font-normal text-muted">{u.plate}</div>
                 </th>
-                {days.map((d, i) => {
-                  const c = cellFor(u, d, i);
-                  const interactive = c.kind === "free" || c.kind === "hold";
+                {days.map((d) => {
+                  const c = cellFor(u, d);
                   return (
                     <td key={d} className="border-b border-line p-0.5">
-                      <button
-                        type="button"
-                        disabled={!interactive}
-                        title={c.kind === "booked" ? c.title : c.kind === "free" ? "Available. Click to hold" : c.kind === "hold" ? "Your hold. Click to release" : "In maintenance"}
-                        aria-label={`${u.label} ${d} ${c.kind}`}
-                        onClick={() => toggle(u, d)}
-                        className={cn("h-7 w-full min-w-9 rounded-sm", cellStyle[c.kind])}
-                      />
+                      <div title={c.kind === "booked" ? c.title : c.kind === "free" ? "Available" : "In maintenance"} aria-label={`${u.label} ${d} ${c.kind}`} className={cn("h-7 w-full min-w-9 rounded-sm", cellStyle[c.kind])} />
                     </td>
                   );
                 })}
@@ -124,7 +100,7 @@ export function AvailabilityCalendar({
           </tbody>
         </table>
       </div>
-      <p className="mt-3 text-xs text-muted">Holds are local to this session in Phase 1 and are not saved.</p>
+      <p className="mt-3 text-xs text-muted">Showing confirmed, pending-payment and checked-out bookings. Placing manual holds is not available yet.</p>
     </div>
   );
 }

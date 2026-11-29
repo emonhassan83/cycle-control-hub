@@ -11,10 +11,6 @@ import { Badge, Price, SectionHeading } from "@/components/ui/primitives";
 import { getSaleListingBySlug, getSaleListings } from "@/lib/data/catalog";
 import { formatNumber, formatPrice, titleCase } from "@/lib/utils";
 
-export async function generateStaticParams() {
-  return (await getSaleListings()).map((r) => ({ slug: r.listing.slug }));
-}
-
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const r = await getSaleListingBySlug(slug);

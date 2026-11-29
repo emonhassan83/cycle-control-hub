@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { isBooked, rangeHasBooked, toIso } from "./dates";
+import { rentalAvailability } from "@/lib/actions/storefront";
+import { addDays, eachDay, toIso } from "./dates";
 import { useToday } from "./useToday";
 
 const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
@@ -12,8 +13,7 @@ function MonthGrid({
   year,
   month,
   today,
-  offerId,
-  units,
+  avail,
   start,
   end,
   hover,
@@ -23,8 +23,7 @@ function MonthGrid({
   year: number;
   month: number;
   today: string;
-  offerId: string;
-  units: number;
+  avail: Record<string, number>;
   start: string;
   end: string;
   hover: string;
@@ -52,8 +51,9 @@ function MonthGrid({
         {cells.map((iso, i) => {
           if (!iso) return <span key={`b${i}`} />;
           const past = iso < today;
-          const booked = isBooked(offerId, iso, units);
-          const disabled = past || booked;
+          const booked = avail[iso] === 0;
+          const choosingEnd = Boolean(start && !end);
+          const disabled = past || (booked && !(choosingEnd && iso > start));
           const isStart = iso === start;
           const isEnd = iso === end;
           const inRange = Boolean(start && rangeEnd && iso > start && iso < rangeEnd);
@@ -86,16 +86,14 @@ function MonthGrid({
   );
 }
 
-/** Controlled month-grid range picker. Booked (mock) and past days are disabled. */
+/** Controlled month-grid range picker with live availability. The return day is exclusive, so it may be a fully booked day. */
 export function AvailabilityCalendar({
   offerId,
-  unitsAvailable,
   start,
   end,
   onChange,
 }: {
   offerId: string;
-  unitsAvailable: number;
   start: string;
   end: string;
   onChange: (start: string, end: string) => void;
@@ -103,6 +101,30 @@ export function AvailabilityCalendar({
   const today = useToday();
   const [offset, setOffset] = useState(0);
   const [hover, setHover] = useState("");
+  const [avail, setAvail] = useState<Record<string, number>>({});
+  const [failed, setFailed] = useState(false);
+  const [loadedKey, setLoadedKey] = useState("");
+
+  const from = today ? toIso(new Date(new Date(`${today}T12:00:00`).getFullYear(), new Date(`${today}T12:00:00`).getMonth() + offset, 1)) : "";
+  const window0 = from && from < today ? today : from;
+  const toD = from ? toIso(new Date(Number(from.slice(0, 4)), Number(from.slice(5, 7)) + 1, 0)) : "";
+  const key = `${offerId}|${window0}|${toD}`;
+
+  useEffect(() => {
+    if (!window0 || !toD) return;
+    let live = true;
+    rentalAvailability(offerId, window0, toD).then((r) => {
+      if (!live) return;
+      if (r.ok) {
+        setAvail((a) => ({ ...a, ...r.data }));
+        setFailed(false);
+      } else setFailed(true);
+      setLoadedKey(`${offerId}|${window0}|${toD}`);
+    });
+    return () => {
+      live = false;
+    };
+  }, [offerId, window0, toD]);
 
   if (!today) return <div className="h-80 animate-pulse rounded-md bg-bone" aria-hidden="true" />;
 
@@ -115,7 +137,8 @@ export function AvailabilityCalendar({
   function pick(iso: string) {
     if (!start || end) return onChange(iso, "");
     if (iso < start) return onChange(iso, "");
-    if (rangeHasBooked(offerId, start, iso, unitsAvailable)) return onChange(iso, "");
+    if (eachDay(start, addDays(iso, -1)).some((d) => avail[d] === 0)) return avail[iso] === 0 ? undefined : onChange(iso, "");
+    if (iso === start) return;
     onChange(start, iso);
   }
 
@@ -132,7 +155,7 @@ export function AvailabilityCalendar({
           <ChevronLeft className="h-4 w-4" />
         </button>
         <p className="text-xs text-muted" aria-live="polite">
-          {!start ? "Select a pickup day" : !end ? "Now select your return day" : "Range selected"}
+          {failed ? "Availability unavailable, try again" : loadedKey !== key ? "Checking availability…" : !start ? "Select a pickup day" : !end ? "Now select your return day" : "Range selected"}
         </p>
         <button
           type="button"
@@ -146,7 +169,7 @@ export function AvailabilityCalendar({
       <div className="grid grid-cols-1 gap-8 md:grid-cols-2" onMouseLeave={() => setHover("")}>
         {months.map((m, i) => (
           <div key={`${m.year}-${m.month}`} className={i === 1 ? "hidden md:block" : undefined}>
-            <MonthGrid {...m} today={today} offerId={offerId} units={unitsAvailable} start={start} end={end} hover={hover} onPick={pick} onHover={setHover} />
+            <MonthGrid {...m} today={today} avail={avail} start={start} end={end} hover={hover} onPick={pick} onHover={setHover} />
           </div>
         ))}
       </div>

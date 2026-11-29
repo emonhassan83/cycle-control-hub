@@ -9,14 +9,11 @@ import { FitmentPanel } from "@/components/shop/FitmentPanel";
 import { ProductBuyBox } from "@/components/shop/ProductBuyBox";
 import { ProductGallery } from "@/components/shop/ProductGallery";
 import { ReviewList, ReviewSummary, WriteReviewButton } from "@/components/shop/Reviews";
-import { getBrands, getCategories, getMakes, getProductBySlug, getProducts, getReviews } from "@/lib/data/catalog";
+import { getBrands, getCategories, getMakes, getProductBySlug, getProducts, getReviewSummary, getReviews } from "@/lib/data/catalog";
+import { getSession } from "@/lib/session";
 import { titleCase } from "@/lib/utils";
 
 type Params = Promise<{ slug: string }>;
-
-export async function generateStaticParams() {
-  return (await getProducts()).map((p) => ({ slug: p.slug }));
-}
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { slug } = await params;
@@ -30,11 +27,13 @@ export default async function ProductPage({ params }: { params: Params }) {
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const [brands, categories, makes, reviews, all] = await Promise.all([
+  const [brands, categories, makes, reviews, summary, session, all] = await Promise.all([
     getBrands(),
     getCategories(),
     getMakes(),
     getReviews(product.id),
+    getReviewSummary(product.id),
+    getSession(),
     getProducts(),
   ]);
   const brand = brands.find((b) => b.id === product.brandId);
@@ -73,7 +72,7 @@ export default async function ProductPage({ params }: { params: Params }) {
             </div>
             <p className="mt-3 text-sm text-muted">SKU <span className="tabular font-semibold text-ink">{product.sku}</span></p>
             <div className="mt-3">
-              <a href="#reviews" className="inline-block"><Rating value={product.rating} count={product.reviewCount} /></a>
+              <a href="#reviews" className="inline-block">{summary.count > 0 ? <Rating value={summary.average} count={summary.count} /> : <span className="text-sm text-muted">No reviews yet</span>}</a>
             </div>
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <Price amount={product.price} compareAt={product.compareAtPrice} size="lg" />
@@ -142,10 +141,10 @@ export default async function ProductPage({ params }: { params: Params }) {
         <div className="container-page">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <h2 className="display text-3xl sm:text-4xl">Rider reviews</h2>
-            <WriteReviewButton productName={product.name} />
+            <WriteReviewButton productName={product.name} targetId={product.id} signedIn={Boolean(session)} path={`/parts/p/${product.slug}`} />
           </div>
           <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[360px_1fr] lg:gap-16">
-            <ReviewSummary rating={product.rating} count={product.reviewCount} reviews={reviews} />
+            <ReviewSummary rating={summary.average} count={summary.count} distribution={summary.distribution} />
             <ReviewList reviews={reviews} />
           </div>
         </div>

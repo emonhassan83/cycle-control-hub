@@ -15,6 +15,9 @@ import type { ChangePasswordDto, LoginDto, RegisterDto } from './auth.dto.js';
 export const sha256 = (v: string) => createHash('sha256').update(v).digest('hex');
 const randomToken = () => randomBytes(32).toString('base64url');
 
+/** Window in which re-presenting a just-rotated refresh token is treated as a parallel request. */
+const REFRESH_REUSE_GRACE_MS = 15_000;
+
 export interface ClientInfo {
   ip?: string;
   userAgent?: string;
@@ -77,13 +80,18 @@ export class AuthService {
     if (!raw) throw new UnauthorizedException('Missing refresh token');
     const token = await this.refreshTokens.findOne({ tokenHash: sha256(raw) }).lean();
     if (!token || token.expiresAt < new Date()) throw new UnauthorizedException('Invalid refresh token');
-    if (token.usedAt || token.revokedAt) {
-      await this.refreshTokens.updateMany({ family: token.family, revokedAt: null }, { revokedAt: new Date() });
-      throw new UnauthorizedException('Refresh token reuse detected; please sign in again');
+    if (token.revokedAt) throw new UnauthorizedException('Invalid refresh token');
+    if (token.usedAt) {
+      // Parallel requests from one browser (page + prefetches) can present the same token within
+      // moments of each other; that is not theft. Outside the grace window it is reuse.
+      if (Date.now() - token.usedAt.getTime() > REFRESH_REUSE_GRACE_MS) {
+        await this.refreshTokens.updateMany({ family: token.family, revokedAt: null }, { revokedAt: new Date() });
+        throw new UnauthorizedException('Refresh token reuse detected; please sign in again');
+      }
+    } else {
+      // Claim the token atomically; a parallel claim that loses falls into the grace path above next time.
+      await this.refreshTokens.updateOne({ _id: token._id, usedAt: null, revokedAt: null }, { usedAt: new Date() });
     }
-    // Claim the token atomically so two parallel refreshes can't both succeed.
-    const claimed = await this.refreshTokens.updateOne({ _id: token._id, usedAt: null, revokedAt: null }, { usedAt: new Date() });
-    if (claimed.modifiedCount !== 1) throw new UnauthorizedException('Invalid refresh token');
 
     const user = await this.users.findById(token.userId).select('role status').lean();
     if (!user || user.status === 'blocked') throw new UnauthorizedException('Session is no longer valid');

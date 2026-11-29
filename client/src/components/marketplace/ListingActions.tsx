@@ -122,7 +122,7 @@ export function ListingActions({ listingId, modelId, title, price, media, branch
       <div className="flex items-center gap-3">
         <CompareToggle modelId={modelId} />
         <span className="inline-flex items-center gap-2 text-xs text-muted">
-          <WishlistButton id={listingId} className="border border-line" /> Save to wishlist
+          <WishlistButton id={listingId} kind="listing" className="border border-line" /> Save to wishlist
         </span>
       </div>
 

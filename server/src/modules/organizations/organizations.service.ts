@@ -16,6 +16,7 @@ import type {
   ApplyOrganizationDto,
   CreateBranchDto,
   InviteMemberDto,
+  AdminUpdateOrganizationDto,
   SetOrganizationStatusDto,
   UpdateBranchDto,
   UpdateMemberDto,
@@ -229,6 +230,14 @@ export class OrganizationsService {
       this.memberships.find({ organizationId: id }).populate('userId', 'name email status').lean(),
     ]);
     return { ...org, branches, members };
+  }
+
+  /** Sets or clears a business's commission override without changing its status. */
+  async adminUpdate(actor: AuthUser, id: string, dto: AdminUpdateOrganizationDto) {
+    const org = found(await this.orgs.findById(id).lean(), 'Organization');
+    const updated = await this.orgs.findByIdAndUpdate(id, { commissionBps: dto.commissionBps }, { returnDocument: 'after' }).lean();
+    await this.audit.log({ actor, organizationId: id, action: 'organization.commission', entity: 'Organization', entityId: id, data: { from: org.commissionBps ?? null, to: dto.commissionBps } });
+    return updated;
   }
 
   async setStatus(actor: AuthUser, id: string, dto: SetOrganizationStatusDto) {

@@ -1,9 +1,12 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { Segmented } from "antd";
+import { App, Input, Segmented } from "antd";
+import { ClientModal } from "@/components/portal/ClientModal";
 import { StatusTag } from "@/components/portal/ui";
 import { Button } from "@/components/ui/Button";
+import { updateOrderStatus } from "@/lib/actions/staff";
 import { formatDate, formatPrice } from "@/lib/utils";
 
 export interface FulfilOrder {
@@ -15,35 +18,49 @@ export interface FulfilOrder {
   status: string;
   total: number;
   items: { name: string; quantity: number }[];
+  tracking?: { carrier: string; number: string };
 }
 
-/** 0 new, 1 picked, 2 packed, 3 ready/shipped, 4 handed over/delivered, -1 not actionable. */
-const initialStage = (status: string) =>
-  status === "paid" ? 0 : status === "processing" ? 1 : status === "ready_for_pickup" || status === "shipped" ? 3 : status === "delivered" ? 4 : -1;
+type Next = "processing" | "shipped" | "ready_for_pickup" | "delivered";
 
-const stageLabel = ["New", "Picked", "Packed", "Ready", "Done"];
+/** Next fulfilment step for an order, or null when nothing is left for staff to do. */
+function nextStep(o: FulfilOrder): { to: Next; label: string } | null {
+  switch (o.status) {
+    case "paid":
+      return { to: "processing", label: "Start picking" };
+    case "processing":
+      return o.fulfilment === "pickup" ? { to: "ready_for_pickup", label: "Mark ready for pickup" } : { to: "shipped", label: "Mark shipped" };
+    case "ready_for_pickup":
+      return { to: "delivered", label: "Hand over to customer" };
+    case "shipped":
+      return { to: "delivered", label: "Mark delivered" };
+    default:
+      return null;
+  }
+}
 
-const actionLabel = (stage: number, f: "ship" | "pickup") =>
-  stage === 0 ? "Pick items" : stage === 1 ? "Mark packed" : stage === 2 ? (f === "pickup" ? "Mark ready for pickup" : "Mark shipped") : stage === 3 && f === "pickup" ? "Hand over to customer" : null;
-
-const statusFor = (stage: number, f: "ship" | "pickup", original: string) =>
-  stage < 0 ? original : stage === 0 ? "paid" : stage <= 2 ? "processing" : stage === 3 ? (f === "pickup" ? "ready_for_pickup" : "shipped") : "delivered";
+const bucket = (s: string) => (s === "paid" || s === "processing" ? "todo" : s === "ready_for_pickup" || s === "shipped" ? "ready" : s === "delivered" ? "done" : "other");
 
 export function OrderBoard({ orders }: { orders: FulfilOrder[] }) {
-  const [stages, setStages] = useState<Record<string, number>>(() => Object.fromEntries(orders.map((o) => [o.id, initialStage(o.status)])));
+  const { message } = App.useApp();
+  const router = useRouter();
   const [filter, setFilter] = useState("todo");
+  const [busy, setBusy] = useState<string | null>(null);
+  const [shipping, setShipping] = useState<FulfilOrder | null>(null);
+  const [carrier, setCarrier] = useState("");
+  const [trackNo, setTrackNo] = useState("");
 
-  const view = useMemo(
-    () =>
-      orders.filter((o) => {
-        const s = stages[o.id];
-        if (filter === "todo") return s >= 0 && s <= 2;
-        if (filter === "ready") return s === 3;
-        if (filter === "done") return s === 4;
-        return true;
-      }),
-    [orders, stages, filter],
-  );
+  const view = useMemo(() => orders.filter((o) => filter === "all" || bucket(o.status) === filter), [orders, filter]);
+
+  const apply = async (o: FulfilOrder, to: Next, tracking?: { carrier: string; number: string }) => {
+    setBusy(o.id);
+    const res = await updateOrderStatus(o.id, to, tracking);
+    setBusy(null);
+    if (!res.ok) return message.error(res.error);
+    message.success(`${o.number} updated`);
+    setShipping(null);
+    router.refresh();
+  };
 
   return (
     <div>
@@ -64,28 +81,37 @@ export function OrderBoard({ orders }: { orders: FulfilOrder[] }) {
       ) : (
         <ul className="space-y-3">
           {view.map((o) => {
-            const stage = stages[o.id];
-            const label = stage >= 0 ? actionLabel(stage, o.fulfilment) : null;
+            const step = nextStep(o);
             return (
               <li key={o.id} className="rounded-md border border-line bg-white p-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <p className="text-sm font-bold">{o.number} <span className="font-normal text-muted">· {o.customerName}</span></p>
                     <p className="text-xs text-muted">{formatDate(o.createdAt)} · {o.fulfilment === "pickup" ? "Store pickup" : "Ship to customer"} · {formatPrice(o.total, { cents: true })}</p>
+                    {o.tracking && <p className="text-xs text-muted">{o.tracking.carrier} · {o.tracking.number}</p>}
                   </div>
-                  <div className="flex items-center gap-2">
-                    {stage >= 1 && stage <= 2 && <span className="text-xs text-muted">{stageLabel[stage]}</span>}
-                    <StatusTag status={statusFor(stage, o.fulfilment, o.status)} />
-                  </div>
+                  <StatusTag status={o.status} />
                 </div>
                 <ul className="mt-3 space-y-1 text-sm">
-                  {o.items.map((i) => (
-                    <li key={i.name}>{i.quantity} × {i.name}</li>
+                  {o.items.map((i, idx) => (
+                    <li key={`${i.name}-${idx}`}>{i.quantity} × {i.name}</li>
                   ))}
                 </ul>
-                {label && (
-                  <Button variant={stage === 3 ? "ink" : "brass"} size="lg" className="mt-4 w-full sm:w-auto" onClick={() => setStages((s) => ({ ...s, [o.id]: stage + 1 }))}>
-                    {label}
+                {step && (
+                  <Button
+                    variant={step.to === "delivered" ? "ink" : "brass"}
+                    size="lg"
+                    className="mt-4 w-full sm:w-auto"
+                    disabled={busy === o.id}
+                    onClick={() => {
+                      if (step.to === "shipped") {
+                        setCarrier("");
+                        setTrackNo("");
+                        setShipping(o);
+                      } else apply(o, step.to);
+                    }}
+                  >
+                    {step.label}
                   </Button>
                 )}
               </li>
@@ -93,6 +119,21 @@ export function OrderBoard({ orders }: { orders: FulfilOrder[] }) {
           })}
         </ul>
       )}
+      <ClientModal
+        title={shipping ? `Ship ${shipping.number}` : ""}
+        open={!!shipping}
+        onCancel={() => setShipping(null)}
+        okText="Mark shipped"
+        confirmLoading={!!busy}
+        okButtonProps={{ disabled: !carrier.trim() || !trackNo.trim() }}
+        onOk={() => shipping && apply(shipping, "shipped", { carrier: carrier.trim(), number: trackNo.trim() })}
+        destroyOnHidden
+      >
+        <div className="space-y-3 pt-2">
+          <Input size="large" placeholder="Carrier (e.g. UPS)" value={carrier} onChange={(e) => setCarrier(e.target.value)} aria-label="Carrier" />
+          <Input size="large" placeholder="Tracking number" value={trackNo} onChange={(e) => setTrackNo(e.target.value)} aria-label="Tracking number" />
+        </div>
+      </ClientModal>
     </div>
   );
 }

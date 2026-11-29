@@ -1,16 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { ArrowRight, Minus, Plus, ShoppingBag, Tag, Trash2, Truck } from "lucide-react";
+import { ArrowRight, Minus, Plus, ShoppingBag, Trash2, Truck } from "lucide-react";
 import { Media } from "@/components/media/Media";
-import { Button, ButtonLink } from "@/components/ui/Button";
+import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/primitives";
 import { formatPrice } from "@/lib/utils";
-import { removeLine, selectCartLines, setQuantity } from "@/store";
+import { removeLine, selectCartLines, selectHydrated, setQuantity } from "@/store";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { PROMO_CODE, FREE_SHIPPING_AT, computeTotals } from "./pricing";
-import { setPromoApplied, useCartReady, usePromoApplied } from "./store";
+import { FREE_SHIPPING_AT } from "./pricing";
 import { TotalsRows } from "./TotalsRows";
 
 function CartSkeleton() {
@@ -27,12 +25,10 @@ function CartSkeleton() {
 }
 
 export function CartView() {
-  const ready = useCartReady();
-  const lines = useAppSelector(selectCartLines);
+  const ready = useAppSelector(selectHydrated);
+  const all = useAppSelector(selectCartLines);
+  const lines = all.filter((l) => l.kind === "product");
   const dispatch = useAppDispatch();
-  const promo = usePromoApplied();
-  const [code, setCode] = useState("");
-  const [error, setError] = useState("");
 
   if (!ready) return <CartSkeleton />;
 
@@ -52,29 +48,19 @@ export function CartView() {
     );
   }
 
-  const t = computeTotals(lines, { promo });
-  const progress = Math.min(100, (t.productSubtotal / FREE_SHIPPING_AT) * 100);
-
-  const applyPromo = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (code.trim().toUpperCase() === PROMO_CODE) {
-      setPromoApplied(true);
-      setError("");
-      setCode("");
-    } else {
-      setError("That code isn't valid. Check the spelling and try again.");
-    }
-  };
+  const subtotal = lines.reduce((n, l) => n + l.unitPrice * l.quantity, 0);
+  const toFreeShipping = Math.max(0, FREE_SHIPPING_AT - subtotal);
+  const progress = Math.min(100, (subtotal / FREE_SHIPPING_AT) * 100);
 
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_380px] lg:items-start">
       <section aria-label="Cart items">
-        {t.hasProducts && (
+        {(
           <div className="mb-5 rounded-md border border-line bg-white p-4">
             <p className="flex items-center gap-2 text-sm font-semibold">
               <Truck className="h-4 w-4 text-brass-strong" aria-hidden="true" />
-              {t.toFreeShipping > 0 ? (
-                <>Add {formatPrice(t.toFreeShipping, { cents: true })} more for free shipping</>
+              {toFreeShipping > 0 ? (
+                <>Add {formatPrice(toFreeShipping, { cents: true })} more for free shipping</>
               ) : (
                 <>You&apos;ve unlocked free shipping</>
               )}
@@ -84,7 +70,7 @@ export function CartView() {
               role="progressbar"
               aria-valuemin={0}
               aria-valuemax={FREE_SHIPPING_AT}
-              aria-valuenow={Math.min(FREE_SHIPPING_AT, Math.round(t.productSubtotal))}
+              aria-valuenow={Math.min(FREE_SHIPPING_AT, Math.round(subtotal))}
               aria-label="Progress to free shipping"
             >
               <div className="h-full rounded-full bg-brass transition-[width] duration-500" style={{ width: `${progress}%` }} />
@@ -155,41 +141,11 @@ export function CartView() {
 
       <aside aria-label="Order summary" className="rounded-md border border-line bg-white p-6 lg:sticky lg:top-28">
         <h2 className="display text-3xl">Order summary</h2>
-        <div className="mt-5">
-          {promo ? (
-            <div className="flex items-center justify-between rounded-sm bg-trail-soft px-3 py-2 text-sm text-trail">
-              <span className="flex items-center gap-2 font-semibold"><Tag className="h-4 w-4" aria-hidden="true" /> RIDE10 applied</span>
-              <button type="button" className="text-xs underline" onClick={() => setPromoApplied(false)}>Remove</button>
-            </div>
-          ) : (
-            <form onSubmit={applyPromo} noValidate>
-              <label htmlFor="promo" className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.08em]">Promo code</label>
-              <div className="flex gap-2">
-                <input
-                  id="promo"
-                  value={code}
-                  onChange={(e) => {
-                    setCode(e.target.value);
-                    setError("");
-                  }}
-                  autoComplete="off"
-                  aria-invalid={!!error}
-                  aria-describedby={error ? "promo-err" : undefined}
-                  className="field-light h-11 min-w-0 flex-1 uppercase"
-                  placeholder="RIDE10"
-                />
-                <Button type="submit" variant="outline" size="md">Apply</Button>
-              </div>
-              {error && <p id="promo-err" role="alert" className="mt-1.5 text-xs font-medium text-signal">{error}</p>}
-            </form>
-          )}
-        </div>
         <div className="mt-6">
-          <TotalsRows t={t} />
+          <TotalsRows subtotal={subtotal} />
         </div>
         <p className="mt-3 text-xs text-muted">
-          Shipping is {formatPrice(12.5, { cents: true })}, free on parts and gear over {formatPrice(FREE_SHIPPING_AT)}. Pickup is free.
-          Rental deposits are a hold, not a charge.
+          Shipping is {formatPrice(9.99, { cents: true })}, free on orders over {formatPrice(FREE_SHIPPING_AT)}. Pickup is free. Coupons and tax are applied at checkout.
         </p>
         <ButtonLink href="/checkout" size="lg" className="mt-6 w-full">
           Checkout <ArrowRight className="h-4 w-4" />

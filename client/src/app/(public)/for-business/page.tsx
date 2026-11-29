@@ -7,7 +7,8 @@ import { PageIntro } from "@/components/layout/PageIntro";
 import { Reveal } from "@/components/motion/Reveal";
 import { ButtonLink } from "@/components/ui/Button";
 import { SectionHeading } from "@/components/ui/primitives";
-import { getPlans } from "@/lib/data/catalog";
+import { getBusinessPlans } from "@/lib/data/account";
+import { getSession } from "@/lib/session";
 import { formatPrice } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -41,7 +42,7 @@ const faqs: Faq[] = [
 ];
 
 export default async function ForBusinessPage() {
-  const plans = await getPlans("business");
+  const [plans, session] = await Promise.all([getBusinessPlans(), getSession()]);
   // The commission rate is declared in each plan's feature list ("10% platform commission").
   const commission = plans.map((p) => {
     const m = p.features.find((f) => /commission/i.test(f))?.match(/(\d+)%/);
@@ -128,7 +129,7 @@ export default async function ForBusinessPage() {
             <SectionHeading align="center" eyebrow="Business plans" title="Choose how you grow" />
           </Reveal>
           <div className="mt-10">
-            <PlanCards plans={plans} ctaHref="#apply" ctaLabel="Apply" note="Subscriptions are billed through Stripe Billing from Phase 3. Nothing is charged in this preview." />
+            <PlanCards plans={plans} ctaHref="#apply" ctaLabel="Apply" note="Plans are billed through Stripe Billing once your application is approved." />
           </div>
         </div>
       </section>
@@ -160,7 +161,7 @@ export default async function ForBusinessPage() {
             <p className="mt-4 text-muted">It takes about two minutes. We&apos;ll get back to you within two business days.</p>
           </Reveal>
           <Reveal delay={0.1}>
-            <BusinessApplication />
+            <BusinessApplication plans={plans} user={session ? { name: session.name, email: session.email, role: session.role } : null} />
           </Reveal>
         </div>
       </section>

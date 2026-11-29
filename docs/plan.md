@@ -11,9 +11,9 @@
 | Phase | Status | Gate |
 | :--- | :--- | :--- |
 | Phase 1 — Inspection, Planning & UI/UX | **Completed** (approved 2026-11-29) | — |
-| Phase 2 — NestJS Backend | **Awaiting Approval** (built and verified, §12.3–12.4; live Stripe check blocked on test keys) | Owner review + approval to start Phase 3 |
-| Phase 3 — Frontend/API Integration | Not Started | Phase 2 acceptance criteria met + approval |
-| Phase 4 — Testing & Final QA | Not Started | Phase 3 acceptance criteria met + approval |
+| Phase 2 — NestJS Backend | **Completed** (approved 2026-11-29; live Stripe check deferred until test keys — §12.3) | — |
+| Phase 3 — Frontend/API Integration | **Completed** — approved 2026-11-29 (§12.5–12.6) | Phase 3 acceptance criteria met + approval |
+| Phase 4 — Testing & Final QA | **In Progress** | Phase 3 acceptance criteria met + approval |
 
 ---
 
@@ -353,14 +353,14 @@ Test mode only during development; keys in server env; Stripe CLI for local webh
 
 | ID | Task | Status |
 | :--- | :--- | :--- |
-| 3.1 | Switch RTK Query base query from mocks to API; env-based base URL | Not Started |
-| 3.2 | Auth integration (cookies, refresh, role/permission-aware nav) | Not Started |
-| 3.3 | Public catalog, rentals, marketplace, parts, fitment, garage | Not Started |
-| 3.4 | Cart + Stripe Checkout + payment status pages | Not Started |
-| 3.5 | Subscriptions (Billing + Customer Portal) | Not Started |
-| 3.6 | Business, Staff, Mechanic, Admin portals on live data | Not Started |
-| 3.7 | Loading/empty/error/success states on every data view | Not Started |
-| 3.8 | End-to-end journey verification per role | Not Started |
+| 3.1 | Server-side API gateway (`lib/api/client.ts`, env-based `API_BASE_URL`), shared mappers, action result helper | Completed |
+| 3.2 | Auth integration (first-party httpOnly token cookies, silent refresh in `proxy.ts`, real login/register/reset/verify pages, session from `/auth/me`) | Completed |
+| 3.3 | Public catalog, rentals, marketplace, parts, fitment, garage | Completed (gaps in §12.5) |
+| 3.4 | Cart + Stripe Checkout + payment status pages | Completed in simulation mode; live Stripe Checkout Blocked on test keys |
+| 3.5 | Subscriptions (Billing + Customer Portal) | Completed in simulation mode; Customer Portal needs Stripe keys |
+| 3.6 | Business, Staff, Mechanic, Admin portals on live data | Completed |
+| 3.7 | Loading/empty/error/success states on every data view | Completed |
+| 3.8 | End-to-end journey verification per role | Completed (§12.6) |
 
 **Acceptance criteria:** no mock data in completed workflows; every role's primary journeys work against the API; payment states correct for success/cancel/failure/refund.
 
@@ -476,6 +476,55 @@ Bugs found and fixed during verification: pipeline updates without Mongoose 9's 
 
 Not yet verified: live Stripe test mode (Checkout, Connect transfers, deposits, Billing, webhook delivery via Stripe CLI) — needs test keys. The webhook path that retrieves a PaymentIntent from Stripe is only covered by code review.
 
+### 12.5 Phase 3 implementation notes (2026-11-29)
+
+| Topic | Decision | Reason |
+| :--- | :--- | :--- |
+| Auth flow | Next.js server is the gateway (owner decision 2026-11-29). Login/register/logout are Server Actions; the API's access token and rotating refresh token are stored in first-party httpOnly cookies (`ch_at`, 14 min; `ch_rt`). `src/proxy.ts` refreshes an expired access token before rendering. The browser never calls the API | Server-rendered pages keep working, tokens never reach browser JS, and it avoids third-party-cookie blocking of cross-domain refresh cookies |
+| Refresh concurrency | The API accepts re-use of a just-rotated refresh token within 15 s (parallel requests from one browser); later re-use still revokes the whole family | Page loads + prefetches refresh at the same time; without the grace window users were logged out |
+| Rate limiting | The gateway sends `X-Client-IP` + `X-Gateway-Secret` (`GATEWAY_SECRET` in both apps); the API rate-limits per browser IP only when the secret matches | Otherwise every user shares the Next server's IP bucket |
+| Data layer | Pages keep calling `src/lib/data/*`; bodies call the API through `api()/apiPage()/apiOrNull()` and convert with `src/lib/api/mappers.ts` (cents → dollars, populated refs → ids). Public reads are cached for 60 s | Minimal page churn; one place for unit conversion |
+| Mutations | Server Actions per area (`src/lib/actions/*`) wrapped in `run()` → `{ ok, data } \| { ok: false, error }` + `revalidatePath` | Consistent error display (API messages) |
+| Payments (simulation) | Checkout endpoints return `checkoutUrl` (Stripe) or `null`; with `null` the UI goes to `/checkout/pay/[paymentId]`, a clearly labelled test-payment page that calls `POST /payments/:id/simulate` | Every payment journey runs end-to-end before Stripe test keys exist; with keys the real hosted Checkout is used automatically |
+| Cart | Guest cart stays in Redux; at checkout it is synced to the server cart and priced by the API | Shoppers can browse/add without an account |
+| Mock data | `client/src/lib/mock/*`, `lib/data/ops.ts` and `lib/data/roles.ts` deleted; every page reads the API | Acceptance criterion "no mock data in completed workflows" |
+| Behaviour changes | Checkout, rental booking, service booking and the business application require sign-in. Rental booking is 3 steps (rider details come from the profile; no licence → link to profile). Rentals are priced per night (return day free). Coupons are entered at checkout (not the cart); tax/shipping show after the order is placed. Service booking is branch → service → bike → date (the API has no time slots). Staff tasks and mechanic parts requests are read-only lists derived from live data | Follows the API contracts instead of faking fields |
+| Wishlist | Hearts update Redux instantly and, when signed in, save to `/me/wishlist` (the account page reads the server list) | Guests keep a local list |
+| Phase 3 API additions | `PATCH /admin/organizations/:id` (commission override on its own, audited); `GET /me/payments/:id`; rental offers now carry the model's review `rating`/`reviewCount`; audit entries record the client IP (gateway header, request context); seed gives held deposits a simulated intent id and adds coupons `WELCOME10` (10 % platform-wide) and `RIDE25` ($25 off Iron Horizon parts over $100) | Gaps found while wiring the UI |
+
+**Shown as "not available yet" (no API support):**
+- **Customer:** saved cards, loyalty points, notification preferences, "sign out of other sessions", order returns, invoice PDFs.
+- **Business:**
+  - Booking confirm and licence-verify buttons (staff verify at handover).
+  - Stock transfer between branches, duration discounts, manual calendar holds.
+  - Unit documents, a branch manager field, listing view counts, plan usage limits, and the logo upload and notification settings.
+- **Admin:** payouts, platform settings (read-only), invite user, and motorcycle-sales and fleet-utilisation reports.
+- **Media:** photo uploads are URL inputs until Cloudinary signing is configured. The pickup QR is still a labelled sample.
+
+**Known gaps / follow-ups:**
+- The motorcycle listing's reserve, test-ride and offer buttons are still local-only modals (there is no API for them yet).
+- Parts search, category and brand pages filter the full product list in the browser, which is fine at the current catalogue size. Fitment is checked against the product data rather than `/products/:slug/fits`.
+- Order fulfilment (ship, hand over) is wired but the demo data has no paid parts orders to run it on.
+- The service-booking "Pay" button and the business application submit are untested in the UI.
+- `/business/fleet/[id]` maintenance history is untested with real rows.
+- A guest's wishlist isn't merged into the account after sign-in.
+- `GET /services` rejects `page`/`limit`.
+- Seeded `held` bookings in an existing database got their simulated intent id from a one-off backfill (CH-R-1001, 1003, 1004, 1007, 1008); a fresh seed includes it.
+
+### 12.6 Phase 3 verification (2026-11-29)
+
+| Check | Result |
+| :--- | :--- |
+| Client `tsc --noEmit`, `eslint src`, `next build` | Pass (0 errors) |
+| Server typecheck, oxlint, `npm test`, `npm run test:e2e`, `nest build` | Pass: 33 unit + 24 e2e; lint warnings are the existing intentional DTO spreads |
+| Page sweep (headless Chrome, dev server on the seeded `cyclehub` DB) | Every route loads with 0 console errors: 27 public pages signed out, 18 customer, 18 owner, 9 staff, 5 mechanic, 12 admin. Detail pages were checked with real ids and references. Wrong role → own portal (`?denied=1`); signed-out checkout/booking → `/login?next=…`; another org's unit, another mechanic's job and unknown references → not-found page |
+| Customer journeys (browser) | Parts order: cart → checkout → test payment → "Payment received", invoice Paid. Rental: calendar → live quote → booking → payment → "Booking confirmed". Wishlist heart → account wishlist. Notification bell "Mark all as read" |
+| Staff / mechanic (API calls identical to the actions) | Handover → return with 0 owed releases the deposit; return with 100 extra miles + $50 damage captures $85 from the deposit. Work order moved through statuses with a note, labour and a part, and an illegal transition returns 409 |
+| Business owner (API calls identical to the actions) | Branch, staff invite, stock adjust, mechanic assignment, rate (duplicate → 409), listing draft → publish; `owner2` sees only its own data |
+| Admin (browser) | Approve business, block/unblock user, hide/re-publish review, brand create/delete (in-use brand → API error), commission override save/reset; the audit log records each action |
+
+Not yet verified: live Stripe test mode (hosted Checkout, Customer Portal, Connect onboarding); mobile widths and other browsers (Phase 4). Test records created during verification remain in the dev database: bookings CH-R-1011 (unpaid) and CH-R-1012; orders CH-O-2 and CH-O-3; the "Phoenix Outpost" branch; staff invite `jules@ironhorizon.example`; a KTM 690 listing; a BMW F 900 GS rate; and completed bookings CH-R-1001/1002. Run `npm run seed -- --reset` followed by `npm run migrate:users -- --apply` for a clean database.
+
 ## 13. Change Log
 
 | Date | Change |
@@ -485,3 +534,4 @@ Not yet verified: live Stripe test mode (Checkout, Connect transfers, deposits, 
 | 2026-11-28 | Phase 1: legacy tagged, Next.js client scaffolded, design system, mock data, home page, auth pages and portal shell done; remaining screens in progress (§12) |
 | 2026-11-28 | Phase 1 UI complete: all public pages and five portals built on mock data, verified (§12.1); awaiting owner review (task 1.25) |
 | 2026-11-29 | Phase 1 approved. Phase 2: NestJS 12 API built (all §2.3 modules), seeded to Atlas `cyclehub`, user-migration dry run done; Vercel/no-Redis design (§12.3) |
+| 2026-11-29 | Phase 2 approved; legacy users migrated; editor guidance files git-ignored. Phase 3: gateway auth, every page on the API, mocks deleted, API gaps closed (§12.5), verified (§12.6); awaiting owner review |

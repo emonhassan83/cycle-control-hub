@@ -6,7 +6,8 @@ import { PageIntro } from "@/components/layout/PageIntro";
 import { Reveal } from "@/components/motion/Reveal";
 import { ButtonLink } from "@/components/ui/Button";
 import { SectionHeading } from "@/components/ui/primitives";
-import { getBranches, getMakes, getServiceOfferings } from "@/lib/data/catalog";
+import { getMyGarage, getPublicBranches, getPublicServices } from "@/lib/data/account";
+import { getSession } from "@/lib/session";
 import { formatPrice } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -22,8 +23,12 @@ const why = [
 ];
 
 export default async function ServicePage({ searchParams }: { searchParams: Promise<{ service?: string }> }) {
-  const [{ service }, services, branches, makes] = await Promise.all([searchParams, getServiceOfferings(), getBranches(), getMakes()]);
-  const preselect = services.find((s) => s.id === service)?.id;
+  const [{ service }, offerings, branches, session] = await Promise.all([searchParams, getPublicServices(), getPublicBranches(), getSession()]);
+  const garage = session ? await getMyGarage().catch(() => []) : [];
+  // The same service is offered by several businesses; the menu shows each name once.
+  const services = offerings.filter((s, i) => offerings.findIndex((x) => x.name === s.name) === i);
+  const preselect = services.find((s) => s.name === service)?.name;
+  const today = new Date().toISOString().slice(0, 10);
 
   return (
     <>
@@ -54,7 +59,7 @@ export default async function ServicePage({ searchParams }: { searchParams: Prom
                   </dl>
                   <div className="mt-4 flex items-center justify-between border-t border-line pt-4">
                     <p className="tabular"><span className="text-xs text-muted">from </span><span className="text-xl font-bold">{formatPrice(s.priceFrom)}</span></p>
-                    <Link href={`/service?service=${s.id}#book`} className="text-xs font-bold uppercase tracking-[0.12em] text-brass-strong hover:underline">Book</Link>
+                    <Link href={`/service?service=${encodeURIComponent(s.name)}#book`} className="text-xs font-bold uppercase tracking-[0.12em] text-brass-strong hover:underline">Book</Link>
                   </div>
                 </div>
               </Reveal>
@@ -69,7 +74,15 @@ export default async function ServicePage({ searchParams }: { searchParams: Prom
             <SectionHeading eyebrow="Book online" title="Reserve your slot" />
           </Reveal>
           <div className="mt-10">
-            <ServiceBooking key={preselect ?? "none"} services={services} branches={branches} makes={makes} preselect={preselect} />
+            <ServiceBooking
+              key={preselect ?? "none"}
+              services={offerings}
+              branches={branches}
+              garage={garage.map((g) => ({ id: g.id, label: `${g.nickname} · ${g.year} ${g.make} ${g.model}`, mileage: g.mileage }))}
+              signedIn={!!session}
+              preselect={preselect}
+              today={today}
+            />
           </div>
         </div>
       </section>

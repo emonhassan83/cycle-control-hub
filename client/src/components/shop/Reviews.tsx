@@ -3,13 +3,14 @@
 import { useState } from "react";
 import { Modal } from "antd";
 import { BadgeCheck, Star } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { submitReview } from "@/lib/actions/storefront";
 import { Rating } from "@/components/ui/primitives";
 import { cn, formatDate } from "@/lib/utils";
 import type { Review } from "@/types";
 
-export function ReviewSummary({ rating, count, reviews }: { rating: number; count: number; reviews: Review[] }) {
-  const total = reviews.length || 1;
+export function ReviewSummary({ rating, count, distribution }: { rating: number; count: number; distribution: Record<string, number> }) {
+  const total = count || 1;
   return (
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-[auto_1fr] sm:items-center">
       <div className="text-center sm:text-left">
@@ -19,7 +20,7 @@ export function ReviewSummary({ rating, count, reviews }: { rating: number; coun
       </div>
       <ul className="grid gap-2" aria-label="Rating breakdown">
         {[5, 4, 3, 2, 1].map((s) => {
-          const n = reviews.filter((r) => r.rating === s).length;
+          const n = distribution[String(s)] ?? 0;
           const pct = Math.round((n / total) * 100);
           return (
             <li key={s} className="flex items-center gap-3 text-sm">
@@ -60,8 +61,23 @@ export function ReviewList({ reviews }: { reviews: Review[] }) {
   );
 }
 
-export function WriteReviewButton({ productName }: { productName: string }) {
+export function WriteReviewButton({
+  productName,
+  targetType = "product",
+  targetId,
+  signedIn,
+  path,
+}: {
+  productName: string;
+  targetType?: "product" | "model";
+  targetId: string;
+  signedIn: boolean;
+  /** Page to refresh after submitting. */
+  path: string;
+}) {
   const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const [done, setDone] = useState(false);
   const [rating, setRating] = useState(0);
 
@@ -71,21 +87,30 @@ export function WriteReviewButton({ productName }: { productName: string }) {
     setRating(0);
   };
 
+  if (!signedIn) return <ButtonLink href={`/login?next=${encodeURIComponent(path)}`} variant="outline">Sign in to review</ButtonLink>;
+
   return (
     <>
       <Button variant="outline" onClick={() => setOpen(true)}>Write a review</Button>
       <Modal open={open} onCancel={close} footer={null} title={done ? "Thanks for your review" : `Review ${productName}`} destroyOnHidden>
         {done ? (
           <div className="py-4">
-            <p className="text-sm text-muted">Your review was submitted and will appear once it has been approved by our team.</p>
+            <p className="text-sm text-muted">Your review was submitted. It may appear after a quick moderation check.</p>
             <Button className="mt-6" onClick={close}>Close</Button>
           </div>
         ) : (
           <form
             className="grid gap-4 pt-2"
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
-              if (rating > 0) setDone(true);
+              if (rating === 0) return;
+              const f = new FormData(e.currentTarget);
+              setBusy(true);
+              setError("");
+              const r = await submitReview({ targetType, targetId, rating, title: String(f.get("title")), body: String(f.get("body")), path });
+              setBusy(false);
+              if (r.ok) setDone(true);
+              else setError(r.error);
             }}
           >
             <fieldset>
@@ -100,13 +125,14 @@ export function WriteReviewButton({ productName }: { productName: string }) {
             </fieldset>
             <div>
               <label htmlFor="rv-title" className="mb-1 block text-sm font-semibold">Headline</label>
-              <input id="rv-title" required className="field-light h-11 w-full" placeholder="Sum it up in a few words" />
+              <input id="rv-title" name="title" required className="field-light h-11 w-full" placeholder="Sum it up in a few words" />
             </div>
             <div>
               <label htmlFor="rv-body" className="mb-1 block text-sm font-semibold">Your review</label>
-              <textarea id="rv-body" required rows={4} className="field-light w-full py-2" placeholder="How did it fit, feel and perform?" />
+              <textarea id="rv-body" name="body" required rows={4} className="field-light w-full py-2" placeholder="How did it fit, feel and perform?" />
             </div>
-            <Button type="submit" disabled={rating === 0}>Submit review</Button>
+            {error && <p role="alert" className="text-sm font-medium text-signal">{error}</p>}
+            <Button type="submit" disabled={rating === 0 || busy}>{busy ? "Submitting…" : "Submit review"}</Button>
           </form>
         )}
       </Modal>
